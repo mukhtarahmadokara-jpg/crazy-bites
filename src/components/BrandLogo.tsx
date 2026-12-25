@@ -9,7 +9,7 @@ interface BrandLogoProps {
 const LOGO_SRC = '/src/assets/images/logo_option_burger_1798058867064.jpg';
 
 /**
- * Crazy Bites logo using the selected Bite Burger Emblem icon paired with the Fraunces wordmark.
+ * Chaska Bites logo using the selected Bite Burger Emblem icon paired with the Fraunces wordmark.
  */
 export const BrandLogo: React.FC<BrandLogoProps> = ({ inverted = false, compact = false }) => {
   const [imgFailed, setImgFailed] = useState(false);
@@ -26,7 +26,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ inverted = false, compact 
         ) : (
           <img
             src={LOGO_SRC}
-            alt="Crazy Bites logo"
+            alt="Chaska Bites logo"
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
             className="w-full h-full object-cover scale-[1.55]"
@@ -38,7 +38,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ inverted = false, compact 
           inverted ? 'text-white' : 'text-[#0F172A]'
         }`}
       >
-        Crazy Bites
+        Chaska Bites
       </span>
     </span>
   );

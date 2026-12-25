@@ -1,10 +1,10 @@
 /**
- * Easy-to-update business configuration for Crazy Bites.
+ * Easy-to-update business configuration for Chaska Bites.
  * Update WhatsApp number, contact details, delivery fees, and promo codes here.
  */
 export const STORE_CONFIG = {
-  brandName: 'Crazy Bites',
-  domain: 'crazybytes.pk',
+  brandName: 'Chaska Bites',
+  domain: 'Chaska Bites',
   tagline: 'Fresh. Hot. Delivered Fast.',
   currencySymbol: 'Rs.',
   currencyCode: 'PKR',

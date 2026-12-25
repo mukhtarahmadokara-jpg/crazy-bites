@@ -120,7 +120,7 @@ export const HomePage: React.FC = () => {
                       className="pointer-events-none absolute left-0 -bottom-1.5 w-[96%] h-4 sm:h-5 overflow-visible"
                     >
                       <defs>
-                        <linearGradient id="crazySwoosh" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <linearGradient id="chaskaSwoosh" x1="0%" y1="0%" x2="100%" y2="0%">
                           <stop offset="0%" stopColor="#0F172A" />
                           <stop offset="48%" stopColor="#EA580C" />
                           <stop offset="100%" stopColor="#F59E0B" />
@@ -128,7 +128,7 @@ export const HomePage: React.FC = () => {
                       </defs>
                       <path
                         d="M6 15 C 62 24, 148 22, 212 8"
-                        stroke="url(#crazySwoosh)"
+                        stroke="url(#chaskaSwoosh)"
                         strokeWidth="5"
                         strokeLinecap="round"
                       />
@@ -522,7 +522,7 @@ export const HomePage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/about')}
-              aria-label="About Crazy Bites"
+              aria-label="About Chaska Bites"
               className="w-9 h-9 rounded-full bg-[#F8F5F0] hover:bg-[#0F172A] text-[#0F172A] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               <Facebook className="w-4 h-4" />

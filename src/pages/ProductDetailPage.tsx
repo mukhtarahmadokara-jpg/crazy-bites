@@ -424,7 +424,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
               </div>
               <a
                 href={buildWhatsAppUrl(
-                  `Hello *Crazy Bites*! Please share the price and availability for *${product.name}*.`
+                  `Hello *Chaska Bites*! Please share the price and availability for *${product.name}*.`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

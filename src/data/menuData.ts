@@ -212,7 +212,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Juicy seared single halal patty with melted cheddar, crisp lettuce, tomato, and creamy house sauce on a toasted sesame bun.',
     longDescription:
-      'Freshly seasoned and seared on a hot griddle until tender and juicy. Served with melted cheddar cheese, crunchy iceberg lettuce, ripe tomato slice, dill pickles, and Crazy Bites signature sauce in a warm sesame brioche bun.',
+      'Freshly seasoned and seared on a hot griddle until tender and juicy. Served with melted cheddar cheese, crunchy iceberg lettuce, ripe tomato slice, dill pickles, and Chaska Bites signature sauce in a warm sesame brioche bun.',
     image: CATEGORY_IMAGES.burgers,
     isFlagship: false,
     rating: 4.8,

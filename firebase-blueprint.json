@@ -2,7 +2,7 @@
   "entities": {
     "ProductOverride": {
       "title": "ProductOverride",
-      "description": "Catalog customization overrides for a Crazy Bites product (name, serving size, price, compare-at price, description, sub-category, badge, and image URL).",
+      "description": "Catalog customization overrides for a Chaska Bites product (name, serving size, price, compare-at price, description, sub-category, badge, and image URL).",
       "type": "object",
       "properties": {
         "productId": {

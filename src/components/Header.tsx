@@ -57,7 +57,7 @@ export const Header: React.FC = () => {
             navigate('/');
           }}
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C] rounded-lg"
-          aria-label="Crazy Bites Home"
+          aria-label="Chaska Bites Home"
         >
           <BrandLogo />
         </a>

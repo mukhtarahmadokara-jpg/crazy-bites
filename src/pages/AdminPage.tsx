@@ -254,7 +254,7 @@ export const AdminPage: React.FC = () => {
                 Signed in as {user.email}
               </p>
               <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A]">
-                Crazy Bites Admin Panel
+                Chaska Bites Admin Panel
               </h1>
               <p className="text-sm text-[#52525B] mt-1">
                 Edit any product’s name, size, price, or description. Saved changes appear live for all customers on every device.

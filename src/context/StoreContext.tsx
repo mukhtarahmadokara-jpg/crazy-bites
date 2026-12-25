@@ -146,12 +146,12 @@ function getSeoMeta(path: string, products: Product[]): { title: string; descrip
     case '/admin':
       return {
         title: `Admin Panel — ${brand}`,
-        description: 'Manage Crazy Bites product names, sizes, prices, and descriptions.',
+        description: 'Manage Chaska Bites product names, sizes, prices, and descriptions.',
       };
     case '/menu':
       return {
         title: `Full Catalog — ${brand}`,
-        description: 'Shop Ready to Eat meals, frozen Ready to Cook packs, fresh Bakery items, and daily Grocery essentials at Crazy Bites.',
+        description: 'Shop Ready to Eat meals, frozen Ready to Cook packs, fresh Bakery items, and daily Grocery essentials at Chaska Bites.',
       };
     case '/ready-to-eat':
       return {
@@ -196,12 +196,12 @@ function getSeoMeta(path: string, products: Product[]): { title: string; descrip
     case '/about':
       return {
         title: `About Us — ${brand}`,
-        description: 'Discover the story, fresh spice blends, and kitchen craft behind Crazy Bites.',
+        description: 'Discover the story, fresh spice blends, and kitchen craft behind Chaska Bites.',
       };
     case '/contact':
       return {
         title: `Contact Us — ${brand}`,
-        description: 'Reach Crazy Bites for delivery inquiries, catering orders, or direct WhatsApp support.',
+        description: 'Reach Chaska Bites for delivery inquiries, catering orders, or direct WhatsApp support.',
       };
     case '/cart':
       return {
@@ -211,27 +211,27 @@ function getSeoMeta(path: string, products: Product[]): { title: string; descrip
     case '/checkout':
       return {
         title: `Checkout — ${brand}`,
-        description: 'Complete your Crazy Bites delivery order in seconds.',
+        description: 'Complete your Chaska Bites delivery order in seconds.',
       };
     case '/order-confirmation':
       return {
         title: `Order Confirmed — ${brand}`,
-        description: 'Your Crazy Bites order receipt and delivery details.',
+        description: 'Your Chaska Bites order receipt and delivery details.',
       };
     case '/wishlist':
       return {
         title: `Saved Favorites — ${brand}`,
-        description: 'Your favorite items saved from Crazy Bites.',
+        description: 'Your favorite items saved from Chaska Bites.',
       };
     case '/privacy':
       return {
         title: `Privacy Policy — ${brand}`,
-        description: 'How Crazy Bites handles your personal and order information.',
+        description: 'How Chaska Bites handles your personal and order information.',
       };
     case '/terms':
       return {
         title: `Terms & Conditions — ${brand}`,
-        description: 'Ordering, delivery, and usage terms for Crazy Bites.',
+        description: 'Ordering, delivery, and usage terms for Chaska Bites.',
       };
     default:
       return {

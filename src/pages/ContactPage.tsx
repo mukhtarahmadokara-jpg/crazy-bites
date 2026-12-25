@@ -29,7 +29,7 @@ export const ContactPage: React.FC = () => {
       <div className="max-w-2xl mb-12">
         <p className="text-xs font-semibold text-[#C2271D] mb-2">Get in Touch</p>
         <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#0F172A] mb-3">
-          Contact Crazy Bites
+          Contact Chaska Bites
         </h1>
         <p className="text-base text-[#52525B] leading-relaxed">
           Questions about delivery zones, large family karahi packs, office lunch catering, or feedback on a recent order? Reach our kitchen team directly.

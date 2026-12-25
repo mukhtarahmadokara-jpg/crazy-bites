@@ -459,7 +459,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
         <div className="mb-8">
           <p className="text-xs font-bold text-[#EA580C] mb-2">All Departments</p>
           <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#0F172A] mb-3">
-            Full Crazy Bites Catalog
+            Full Chaska Bites Catalog
           </h1>
           <p className="text-base text-[#52525B] max-w-2xl">
             Browse all {products.length} items across Ready to Eat hot meals, frozen Ready to Cook packs, fresh Bakery items, and daily Grocery essentials.

@@ -156,7 +156,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} {STORE_CONFIG.domain} — {STORE_CONFIG.brandName}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {STORE_CONFIG.brandName}. All rights reserved.</p>
           <div className="flex items-center gap-5">
             <button type="button" onClick={() => navigate('/privacy')} className="hover:text-white transition-colors cursor-pointer">
               Privacy Policy

@@ -1,4 +1,4 @@
-# Security Specification — Crazy Bites Admin Panel
+# Security Specification — Chaska Bites Admin Panel
 
 ## Data Invariants
 1. Public catalog overrides in `/productOverrides/{productId}` contain only non-PII product metadata (`productId`, `name`, `serving`, `price`, `compareAtPrice`, `description`, `subCategory`, `badge`, `image`, `updatedBy`, `createdAt`, `updatedAt`).

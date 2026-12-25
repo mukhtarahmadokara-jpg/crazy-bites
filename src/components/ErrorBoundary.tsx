@@ -31,7 +31,7 @@ export class ErrorBoundary extends React.Component<
               Something went wrong
             </h1>
             <p className="text-sm text-[#52525B] mb-6">
-              Please reload the page to continue browsing Crazy Bites.
+              Please reload the page to continue browsing Chaska Bites.
             </p>
             <button
               type="button"
