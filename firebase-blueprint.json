@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "ProductOverride": {
+      "title": "ProductOverride",
+      "description": "Catalog customization overrides for a Crazy Bites product (name, serving size, price, compare-at price, description, sub-category, badge, and image URL).",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "description": "Unique product identifier matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Customer-facing product display name.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "serving": {
+          "type": "string",
+          "description": "Pack size or serving weight (e.g., 210ml Bottle, Half Kg).",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "price": {
+          "type": "number",
+          "description": "Active selling price in PKR."
+        },
+        "compareAtPrice": {
+          "type": "number",
+          "description": "Optional crossed-out original price in PKR (0 to clear)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short product summary shown on menu cards.",
+          "minLength": 5,
+          "maxLength": 400
+        },
+        "subCategory": {
+          "type": "string",
+          "description": "Optional sub-category filter label.",
+          "maxLength": 60
+        },
+        "badge": {
+          "type": "string",
+          "description": "Optional highlight badge.",
+          "enum": [
+            "",
+            "Bestseller",
+            "Popular",
+            "Chef Special",
+            "Family Pack",
+            "Fresh Daily",
+            "Daily Essential"
+          ]
+        },
+        "image": {
+          "type": "string",
+          "description": "Product photo URL or bundled local asset path.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Authenticated admin UID who saved this override.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when override was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": [
+        "productId",
+        "name",
+        "serving",
+        "price",
+        "description",
+        "image",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted allowlist entry granting store admin privileges.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether admin privileges are currently enabled."
+        }
+      },
+      "required": [
+        "uid",
+        "active"
+      ]
+    }
+  },
+  "firestore": {
+    "/productOverrides/{productId}": {
+      "schema": {
+        "$ref": "#/entities/ProductOverride"
+      },
+      "description": "Publicly readable catalog overrides writable strictly by verified store administrators."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Read-self, client-immutable administrator allowlist."
+    }
+  }
+}

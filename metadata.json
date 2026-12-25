@@ -1,0 +1,8 @@
+{
+  "name": "Remix Spice Avenue",
+  "description": "Fresh burgers, charcoal seekh kebabs, sizzling chicken karahi, and aromatic dum biryani delivered hot to your door. Order online or via WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,78 @@
+/**
+ * Easy-to-update business configuration for Crazy Bites.
+ * Update WhatsApp number, contact details, delivery fees, and promo codes here.
+ */
+export const STORE_CONFIG = {
+  brandName: 'Crazy Bites',
+  domain: 'crazybytes.pk',
+  tagline: 'Fresh. Hot. Delivered Fast.',
+  currencySymbol: 'Rs.',
+  currencyCode: 'PKR',
+
+  // Digits only with country code (no +, spaces, or dashes)
+  whatsappNumber: '923090991870',
+  displayPhone: '+92 309 099 1870',
+  email: 'mukhtar.ahmad.okara@gmail.com',
+
+  address: {
+    street: 'G. T Road',
+    city: 'Okara, Pakistan',
+    deliveryRadius: 'G. T Road, Civil Lines, Satellite Town, Shadman Town, Depalpur Road, Cantt & Model City Okara',
+  },
+
+  hours: {
+    weekdays: '12:00 PM – 1:00 AM',
+    weekends: '12:00 PM – 2:30 AM',
+    note: 'Fresh charcoal & karahi kitchen runs right up to closing.',
+  },
+
+  delivery: {
+    standardFee: 180,
+    freeThreshold: 2000,
+    estimatedWindow: '30–40 min',
+  },
+
+  promoOffer: {
+    code: 'KARAHIFREE',
+    headline: 'Buy 1 Karahi, Get Raita FREE',
+    subtext: 'Order any Chicken Karahi half or full and we add a chilled bowl of fresh mint-coriander raita on the house.',
+    discountLabel: 'Complimentary Add-On',
+  },
+
+  promoCodes: {
+    SPICE10: {
+      type: 'percent' as const,
+      value: 10,
+      label: '10% off your entire order',
+    },
+    KARAHIFREE: {
+      type: 'free_raita' as const,
+      value: 0,
+      label: 'Free fresh Mint Raita with any Karahi',
+    },
+    WELCOME200: {
+      type: 'flat' as const,
+      value: 200,
+      minSubtotal: 1500,
+      label: 'Rs. 200 off orders above Rs. 1,500',
+    },
+  },
+
+  heroImages: {
+    feast: '/src/assets/images/hero_warm_combo_drink_1798113355781.jpg',
+    promoBanner: '/src/assets/images/promo_karahi_raita_1798055713782.jpg',
+  },
+};
+
+export const DELIVERY_AREAS = [
+  'G. T Road, Okara',
+  'Civil Lines',
+  'Satellite Town',
+  'Shadman Town',
+  'Depalpur Road',
+  'Okara Cantt',
+  'Faisalabad Road',
+  'Benazir Avenue',
+  'Model City',
+  'Other Nearby Area',
+];

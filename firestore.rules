@@ -1,0 +1,142 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'mukhtar.ahmad.okara@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        isBootstrappedAdmin() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidBadge(val) {
+      return val is string && val in [
+        '',
+        'Bestseller',
+        'Popular',
+        'Chef Special',
+        'Family Pack',
+        'Fresh Daily',
+        'Daily Essential'
+      ];
+    }
+
+    function isValidProductOverride(data) {
+      let requiredKeys = [
+        'productId',
+        'name',
+        'serving',
+        'price',
+        'description',
+        'image',
+        'updatedBy',
+        'createdAt',
+        'updatedAt'
+      ];
+      let allowedKeys = [
+        'productId',
+        'name',
+        'serving',
+        'price',
+        'compareAtPrice',
+        'description',
+        'subCategory',
+        'badge',
+        'image',
+        'updatedBy',
+        'createdAt',
+        'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && isValidId(data.productId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.serving is string && data.serving.size() >= 1 && data.serving.size() <= 80
+        && data.price is number && data.price > 0 && data.price <= 500000
+        && (!('compareAtPrice' in data) || (data.compareAtPrice is number && data.compareAtPrice >= 0 && data.compareAtPrice <= 500000))
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 400
+        && (!('subCategory' in data) || (data.subCategory is string && data.subCategory.size() <= 60))
+        && (!('badge' in data) || isValidBadge(data.badge))
+        && data.image is string && data.image.size() >= 1 && data.image.size() <= 500
+        && data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Admin Allowlist (client-immutable, read-self only) ---
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // --- Public Catalog Product Overrides (Admin write only) ---
+    match /productOverrides/{productId} {
+      // Catalog metadata contains no PII and is intentionally public for storefront shoppers
+      allow get: if isValidId(productId);
+      allow list: if resource.data.price > 0;
+
+      allow create: if isVerifiedUser()
+        && isValidId(productId)
+        && isValidProductOverride(incoming())
+        && incoming().productId == productId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(productId)
+        && isValidProductOverride(incoming())
+        && incoming().productId == existing().productId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'serving',
+          'price',
+          'compareAtPrice',
+          'description',
+          'subCategory',
+          'badge',
+          'image',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidId(productId)
+        && isAdmin();
+    }
+  }
+}

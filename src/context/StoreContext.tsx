@@ -1,0 +1,662 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  limit,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import {
+  AddOn,
+  CartItem,
+  CategoryInfo,
+  CustomerProfile,
+  OrderRecord,
+  PRODUCT_BADGES,
+  PRODUCT_LIMITS,
+  Product,
+  ProductBadge,
+  ProductOverride,
+  SpiceLevel,
+} from '../types';
+import { useLocalStorage } from '../hooks/useLocalStorage';
+import { buildCartKey, calculateCartSummary, generateOrderId } from '../utils/format';
+import {
+  CATEGORIES as BASE_CATEGORIES,
+  PRODUCTS as BASE_PRODUCTS,
+  mergeProductWithOverride,
+  setLiveProductOverrides,
+} from '../data/menuData';
+import { STORE_CONFIG } from '../data/storeConfig';
+import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
+
+export interface ProductOverrideInput {
+  productId: string;
+  name: string;
+  serving: string;
+  price: number;
+  compareAtPrice?: number;
+  description: string;
+  subCategory?: string;
+  badge?: ProductBadge | '';
+  image: string;
+}
+
+interface ToastState {
+  id: number;
+  message: string;
+  tone: 'success' | 'info' | 'error';
+}
+
+interface StoreContextValue {
+  currentPath: string;
+  navigate: (path: string) => void;
+
+  products: Product[];
+  categories: CategoryInfo[];
+  overridesMap: Record<string, ProductOverride>;
+  getProductById: (id: string) => Product | undefined;
+  getProductBySlug: (slug: string) => Product | undefined;
+  saveProductOverride: (input: ProductOverrideInput) => Promise<void>;
+  resetProductOverride: (productId: string) => Promise<void>;
+
+  cart: CartItem[];
+  cartCount: number;
+  cartSummary: ReturnType<typeof calculateCartSummary>;
+  promoCode: string;
+  setPromoCode: (code: string) => void;
+  addToCart: (
+    productId: string,
+    options?: {
+      quantity?: number;
+      spiceLevel?: SpiceLevel;
+      addOns?: AddOn[];
+      notes?: string;
+      openDrawer?: boolean;
+    }
+  ) => void;
+  removeFromCart: (cartKey: string) => void;
+  updateCartQuantity: (cartKey: string, delta: number) => void;
+  clearCart: () => void;
+
+  wishlist: string[];
+  toggleWishlist: (productId: string) => void;
+  isWishlisted: (productId: string) => boolean;
+
+  profile: CustomerProfile;
+  updateProfile: (next: CustomerProfile) => void;
+
+  orders: OrderRecord[];
+  lastOrder: OrderRecord | null;
+  placeOrder: (payload: {
+    customer: CustomerProfile;
+    paymentMethod: OrderRecord['paymentMethod'];
+    notes?: string;
+  }) => OrderRecord;
+  reorder: (order: OrderRecord) => void;
+
+  isSearchOpen: boolean;
+  setSearchOpen: (open: boolean) => void;
+  isCartDrawerOpen: boolean;
+  setCartDrawerOpen: (open: boolean) => void;
+  isAccountDrawerOpen: boolean;
+  setAccountDrawerOpen: (open: boolean) => void;
+  isMobileMenuOpen: boolean;
+  setMobileMenuOpen: (open: boolean) => void;
+
+  toast: ToastState | null;
+  showToast: (message: string, tone?: ToastState['tone']) => void;
+}
+
+const StoreContext = createContext<StoreContextValue | null>(null);
+
+const DEFAULT_PROFILE: CustomerProfile = {
+  fullName: '',
+  phone: '',
+  email: '',
+  area: 'G. T Road, Okara',
+  address: '',
+};
+
+function readHashPath(): string {
+  if (typeof window === 'undefined') return '/';
+  const raw = window.location.hash.replace(/^#/, '');
+  if (!raw || raw === '') return '/';
+  return raw.startsWith('/') ? raw : `/${raw}`;
+}
+
+function getSeoMeta(path: string, products: Product[]): { title: string; description: string } {
+  const brand = STORE_CONFIG.domain || STORE_CONFIG.brandName;
+  if (path.startsWith('/product/')) {
+    const slug = path.replace('/product/', '');
+    const product = products.find((p) => p.slug === slug);
+    if (product) {
+      return {
+        title: `${product.name} — ${brand}`,
+        description: product.description,
+      };
+    }
+  }
+  switch (path) {
+    case '/admin':
+      return {
+        title: `Admin Panel — ${brand}`,
+        description: 'Manage Crazy Bites product names, sizes, prices, and descriptions.',
+      };
+    case '/menu':
+      return {
+        title: `Full Catalog — ${brand}`,
+        description: 'Shop Ready to Eat meals, frozen Ready to Cook packs, fresh Bakery items, and daily Grocery essentials at Crazy Bites.',
+      };
+    case '/ready-to-eat':
+      return {
+        title: `Ready to Eat — ${brand}`,
+        description: 'Freshly cooked Burgers, Seekh Kebab, Chicken Karahi, and Dum Biryani delivered hot to your door.',
+      };
+    case '/ready-to-cook':
+      return {
+        title: `Ready to Cook (Frozen Food) — ${brand}`,
+        description: 'Blast-frozen seekh kebabs, chicken nuggets, samosas, shami kebabs, zinger fillets, and lachha parathas.',
+      };
+    case '/bakery':
+      return {
+        title: `Bakery Items — ${brand}`,
+        description: 'Freshly baked butter biscuits, almond cake rusk, rich fruit cake, marble cake, and puff khari.',
+      };
+    case '/grocery':
+      return {
+        title: `Grocery Essentials — ${brand}`,
+        description: 'Daily pantry staples including shampoos, soaps, sauces, pickle, tea, basmati rice, cooking oil, and atta.',
+      };
+    case '/burgers':
+      return {
+        title: `Burgers — ${brand}`,
+        description: 'Crispy buttermilk zingers and flame-seared smash burgers delivered hot to your door.',
+      };
+    case '/seekh-kebab':
+      return {
+        title: `Seekh Kebab & Charcoal Grill — ${brand}`,
+        description: 'Hand-minced chicken and beef seekh kebabs blistered over live hardwood coals.',
+      };
+    case '/karahi':
+      return {
+        title: `Chicken Karahi — ${brand}`,
+        description: 'Wok-seared chicken karahi with ripe tomatoes, fresh ginger, and complimentary mint raita.',
+      };
+    case '/biryani':
+      return {
+        title: `Biryani — ${brand}`,
+        description: 'Saffron-steamed long-grain basmati chicken biryani crafted in sealed degs.',
+      };
+    case '/about':
+      return {
+        title: `About Us — ${brand}`,
+        description: 'Discover the story, fresh spice blends, and kitchen craft behind Crazy Bites.',
+      };
+    case '/contact':
+      return {
+        title: `Contact Us — ${brand}`,
+        description: 'Reach Crazy Bites for delivery inquiries, catering orders, or direct WhatsApp support.',
+      };
+    case '/cart':
+      return {
+        title: `Shopping Cart — ${brand}`,
+        description: 'Review your selected dishes and order directly or via WhatsApp.',
+      };
+    case '/checkout':
+      return {
+        title: `Checkout — ${brand}`,
+        description: 'Complete your Crazy Bites delivery order in seconds.',
+      };
+    case '/order-confirmation':
+      return {
+        title: `Order Confirmed — ${brand}`,
+        description: 'Your Crazy Bites order receipt and delivery details.',
+      };
+    case '/wishlist':
+      return {
+        title: `Saved Favorites — ${brand}`,
+        description: 'Your favorite items saved from Crazy Bites.',
+      };
+    case '/privacy':
+      return {
+        title: `Privacy Policy — ${brand}`,
+        description: 'How Crazy Bites handles your personal and order information.',
+      };
+    case '/terms':
+      return {
+        title: `Terms & Conditions — ${brand}`,
+        description: 'Ordering, delivery, and usage terms for Crazy Bites.',
+      };
+    default:
+      return {
+        title: `${brand} — Burgers, Seekh Kebab, Karahi & Biryani Delivered Fresh`,
+        description:
+          'Fresh burgers, charcoal seekh kebabs, sizzling chicken karahi, and aromatic dum biryani delivered hot to your door. Order online or via WhatsApp.',
+      };
+  }
+}
+
+export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [currentPath, setCurrentPath] = useState<string>(readHashPath);
+  const [overridesMap, setOverridesMap] = useState<Record<string, ProductOverride>>({});
+  const [cart, setCart] = useLocalStorage<CartItem[]>('spice_avenue_cart_v1', []);
+  const [wishlist, setWishlist] = useLocalStorage<string[]>('spice_avenue_wishlist_v1', []);
+  const [promoCode, setPromoCode] = useLocalStorage<string>('spice_avenue_promo_v1', '');
+  const [profile, setProfile] = useLocalStorage<CustomerProfile>('spice_avenue_profile_v1', DEFAULT_PROFILE);
+  const [orders, setOrders] = useLocalStorage<OrderRecord[]>('spice_avenue_orders_v1', []);
+  const [lastOrder, setLastOrder] = useLocalStorage<OrderRecord | null>('spice_avenue_last_order_v1', null);
+
+  const [isSearchOpen, setSearchOpen] = useState(false);
+  const [isCartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [isAccountDrawerOpen, setAccountDrawerOpen] = useState(false);
+  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [toast, setToast] = useState<ToastState | null>(null);
+
+  const showToast = useCallback((message: string, tone: ToastState['tone'] = 'success') => {
+    setToast({ id: Date.now(), message, tone });
+  }, []);
+
+  // Subscribe to live public product overrides from Firestore so admin edits appear everywhere instantly
+  useEffect(() => {
+    const colPath = 'productOverrides';
+    const liveQuery = query(
+      collection(db, colPath),
+      where('price', '>', 0),
+      limit(100)
+    );
+    const unsubscribe = onSnapshot(
+      liveQuery,
+      (snapshot) => {
+        const next: Record<string, ProductOverride> = {};
+        snapshot.forEach((snap) => {
+          const data = snap.data() as ProductOverride;
+          next[snap.id] = { ...data, productId: snap.id };
+        });
+        setLiveProductOverrides(next);
+        setOverridesMap(next);
+      },
+      (error) => {
+        console.error('Could not load live product overrides:', error);
+      }
+    );
+    return unsubscribe;
+  }, []);
+
+  const products = useMemo<Product[]>(
+    () => BASE_PRODUCTS.map((p) => mergeProductWithOverride(p, overridesMap[p.id])),
+    [overridesMap]
+  );
+
+  const categories = useMemo<CategoryInfo[]>(
+    () =>
+      BASE_CATEGORIES.map((cat) => {
+        const catItems = products.filter((p) => p.category === cat.slug);
+        return {
+          ...cat,
+          itemCount: catItems.length,
+          startingPrice: catItems.length > 0 ? Math.min(...catItems.map((p) => p.price)) : cat.startingPrice,
+        };
+      }),
+    [products]
+  );
+
+  const getProductById = useCallback(
+    (id: string) => products.find((p) => p.id === id),
+    [products]
+  );
+
+  const getProductBySlug = useCallback(
+    (slug: string) => products.find((p) => p.slug === slug),
+    [products]
+  );
+
+  const saveProductOverride = useCallback(
+    async (input: ProductOverrideInput) => {
+      const uid = auth.currentUser?.uid;
+      if (!uid) {
+        throw new Error('Please sign in with the admin Google account first.');
+      }
+
+      const productId = input.productId.trim();
+      const name = input.name.trim().slice(0, PRODUCT_LIMITS.nameMaxLength);
+      const serving = input.serving.trim().slice(0, PRODUCT_LIMITS.servingMaxLength);
+      const price = Math.round(Number(input.price));
+      const compareAtRaw = input.compareAtPrice !== undefined ? Math.round(Number(input.compareAtPrice)) : 0;
+      const compareAtPrice = Number.isFinite(compareAtRaw) && compareAtRaw >= 0 ? Math.min(compareAtRaw, PRODUCT_LIMITS.priceMax) : 0;
+      const description = input.description.trim().slice(0, PRODUCT_LIMITS.descriptionMaxLength);
+      const subCategory = (input.subCategory || '').trim().slice(0, PRODUCT_LIMITS.subCategoryMaxLength);
+      const badge = (input.badge && (PRODUCT_BADGES as string[]).includes(input.badge) ? input.badge : '') as ProductBadge | '';
+      const image = input.image.trim().slice(0, PRODUCT_LIMITS.imageMaxLength);
+
+      if (!PRODUCT_LIMITS.idPattern.test(productId) || productId.length > PRODUCT_LIMITS.idMaxLength) {
+        throw new Error('Invalid product ID.');
+      }
+      if (name.length < PRODUCT_LIMITS.nameMinLength) {
+        throw new Error('Product name must be at least 2 characters.');
+      }
+      if (serving.length < PRODUCT_LIMITS.servingMinLength) {
+        throw new Error('Size / serving is required.');
+      }
+      if (!Number.isFinite(price) || price < PRODUCT_LIMITS.priceMin || price > PRODUCT_LIMITS.priceMax) {
+        throw new Error(`Price must be between Rs. ${PRODUCT_LIMITS.priceMin} and Rs. ${PRODUCT_LIMITS.priceMax}.`);
+      }
+      if (description.length < PRODUCT_LIMITS.descriptionMinLength) {
+        throw new Error('Description must be at least 5 characters.');
+      }
+      if (!image) {
+        throw new Error('Image path or URL is required.');
+      }
+
+      const docPath = `productOverrides/${productId}`;
+      const docRef = doc(db, 'productOverrides', productId);
+      const existsAlready = Boolean(overridesMap[productId]);
+
+      try {
+        if (existsAlready) {
+          await updateDoc(docRef, {
+            name,
+            serving,
+            price,
+            compareAtPrice,
+            description,
+            subCategory,
+            badge,
+            image,
+            updatedBy: uid,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await setDoc(docRef, {
+            productId,
+            name,
+            serving,
+            price,
+            compareAtPrice,
+            description,
+            subCategory,
+            badge,
+            image,
+            updatedBy: uid,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+        showToast(`Saved "${name}" live for all customers!`);
+      } catch (error) {
+        handleFirestoreError(error, existsAlready ? OperationType.UPDATE : OperationType.CREATE, docPath);
+      }
+    },
+    [overridesMap, showToast]
+  );
+
+  const resetProductOverride = useCallback(
+    async (productId: string) => {
+      const uid = auth.currentUser?.uid;
+      if (!uid) {
+        throw new Error('Please sign in with the admin Google account first.');
+      }
+      const docPath = `productOverrides/${productId}`;
+      try {
+        await deleteDoc(doc(db, 'productOverrides', productId));
+        showToast('Restored product to default details', 'info');
+      } catch (error) {
+        handleFirestoreError(error, OperationType.DELETE, docPath);
+      }
+    },
+    [showToast]
+  );
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 2800);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  // Sync hash routing for seamless static/Hostinger deployment
+  useEffect(() => {
+    const handleHashChange = () => {
+      setCurrentPath(readHashPath());
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  // Update SEO document title & description on route change
+  useEffect(() => {
+    const meta = getSeoMeta(currentPath, products);
+    document.title = meta.title;
+    const descTag = document.querySelector('meta[name="description"]');
+    if (descTag) {
+      descTag.setAttribute('content', meta.description);
+    }
+  }, [currentPath, products]);
+
+  // Close overlays on Escape key
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setCartDrawerOpen(false);
+        setAccountDrawerOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
+
+  const navigate = useCallback((path: string) => {
+    const normalized = path.startsWith('/') ? path : `/${path}`;
+    if (window.location.hash !== `#${normalized}`) {
+      window.location.hash = `#${normalized}`;
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    setCurrentPath(normalized);
+    setMobileMenuOpen(false);
+    setSearchOpen(false);
+    setCartDrawerOpen(false);
+    setAccountDrawerOpen(false);
+  }, []);
+
+  const cartSummary = useMemo(
+    () => calculateCartSummary(cart, promoCode),
+    [cart, promoCode, overridesMap]
+  );
+  const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart]);
+
+  const addToCart = useCallback(
+    (
+      productId: string,
+      options?: {
+        quantity?: number;
+        spiceLevel?: SpiceLevel;
+        addOns?: AddOn[];
+        notes?: string;
+        openDrawer?: boolean;
+      }
+    ) => {
+      const product = getProductById(productId);
+      if (!product) return;
+
+      const quantity = Math.max(1, options?.quantity ?? 1);
+      const spiceLevel = options?.spiceLevel ?? product.defaultSpice;
+      const selectedAddOns = options?.addOns ?? [];
+      const specialInstructions = options?.notes?.trim() || undefined;
+      const cartKey = buildCartKey(productId, spiceLevel, selectedAddOns, specialInstructions);
+
+      setCart((prev) => {
+        const idx = prev.findIndex((i) => i.cartKey === cartKey);
+        if (idx >= 0) {
+          const copy = [...prev];
+          copy[idx] = { ...copy[idx], quantity: copy[idx].quantity + quantity };
+          return copy;
+        }
+        return [
+          ...prev,
+          { cartKey, productId, quantity, spiceLevel, selectedAddOns, specialInstructions },
+        ];
+      });
+
+      showToast(`Added ${product.name} to your cart`);
+      if (options?.openDrawer) {
+        setCartDrawerOpen(true);
+      }
+    },
+    [getProductById, setCart, showToast]
+  );
+
+  const removeFromCart = useCallback(
+    (cartKey: string) => {
+      setCart((prev) => prev.filter((i) => i.cartKey !== cartKey));
+      showToast('Item removed from cart', 'info');
+    },
+    [setCart, showToast]
+  );
+
+  const updateCartQuantity = useCallback(
+    (cartKey: string, delta: number) => {
+      setCart((prev) =>
+        prev
+          .map((item) =>
+            item.cartKey === cartKey ? { ...item, quantity: item.quantity + delta } : item
+          )
+          .filter((item) => item.quantity > 0)
+      );
+    },
+    [setCart]
+  );
+
+  const clearCart = useCallback(() => {
+    setCart([]);
+    setPromoCode('');
+  }, [setCart, setPromoCode]);
+
+  const toggleWishlist = useCallback(
+    (productId: string) => {
+      const product = getProductById(productId);
+      setWishlist((prev) => {
+        const exists = prev.includes(productId);
+        if (exists) {
+          showToast(product ? `Removed ${product.name} from favorites` : 'Removed from favorites', 'info');
+          return prev.filter((id) => id !== productId);
+        }
+        showToast(product ? `Saved ${product.name} to favorites` : 'Saved to favorites');
+        return [...prev, productId];
+      });
+    },
+    [getProductById, setWishlist, showToast]
+  );
+
+  const isWishlisted = useCallback((productId: string) => wishlist.includes(productId), [wishlist]);
+
+  const updateProfile = useCallback(
+    (next: CustomerProfile) => {
+      setProfile(next);
+      showToast('Account details saved');
+    },
+    [setProfile, showToast]
+  );
+
+  const placeOrder = useCallback(
+    (payload: {
+      customer: CustomerProfile;
+      paymentMethod: OrderRecord['paymentMethod'];
+      notes?: string;
+    }): OrderRecord => {
+      const summary = calculateCartSummary(cart, promoCode);
+      const order: OrderRecord = {
+        id: generateOrderId(),
+        createdAt: new Date().toISOString(),
+        items: [...cart],
+        subtotal: summary.subtotal,
+        discount: summary.discount,
+        promoCode: promoCode.trim().toUpperCase() || undefined,
+        deliveryFee: summary.deliveryFee,
+        freeRaitaIncluded: summary.freeRaitaIncluded,
+        total: summary.total,
+        customer: payload.customer,
+        paymentMethod: payload.paymentMethod,
+        notes: payload.notes?.trim() || undefined,
+        estimatedMinutes: STORE_CONFIG.delivery.estimatedWindow,
+      };
+
+      setOrders((prev) => [order, ...prev].slice(0, 20));
+      setLastOrder(order);
+      setProfile(payload.customer);
+      setCart([]);
+      setPromoCode('');
+      return order;
+    },
+    [cart, promoCode, setCart, setLastOrder, setOrders, setProfile, setPromoCode]
+  );
+
+  const reorder = useCallback(
+    (order: OrderRecord) => {
+      setCart(order.items);
+      showToast(`Loaded items from Order ${order.id}`);
+      setAccountDrawerOpen(false);
+      setCartDrawerOpen(true);
+    },
+    [setCart, showToast]
+  );
+
+  return (
+    <StoreContext.Provider
+      value={{
+        currentPath,
+        navigate,
+        products,
+        categories,
+        overridesMap,
+        getProductById,
+        getProductBySlug,
+        saveProductOverride,
+        resetProductOverride,
+        cart,
+        cartCount,
+        cartSummary,
+        promoCode,
+        setPromoCode,
+        addToCart,
+        removeFromCart,
+        updateCartQuantity,
+        clearCart,
+        wishlist,
+        toggleWishlist,
+        isWishlisted,
+        profile,
+        updateProfile,
+        orders,
+        lastOrder,
+        placeOrder,
+        reorder,
+        isSearchOpen,
+        setSearchOpen,
+        isCartDrawerOpen,
+        setCartDrawerOpen,
+        isAccountDrawerOpen,
+        setAccountDrawerOpen,
+        isMobileMenuOpen,
+        setMobileMenuOpen,
+        toast,
+        showToast,
+      }}
+    >
+      {children}
+    </StoreContext.Provider>
+  );
+};
+
+export function useStore(): StoreContextValue {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error('useStore must be used inside StoreProvider');
+  return ctx;
+}
