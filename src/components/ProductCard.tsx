@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Heart, Plus, Check, Star, ArrowRight } from 'lucide-react';
-import { Product } from '../types';
+import { Product, WeightOption } from '../types';
 import { formatPrice } from '../utils/format';
 import { useStore } from '../context/StoreContext';
 import { SmartImage } from './SmartImage';
@@ -32,11 +32,15 @@ function getBadgeStyle(badge: string): string {
 export const ProductCard: React.FC<ProductCardProps> = ({ product, showImage = true }) => {
   const { navigate, addToCart, toggleWishlist, isWishlisted } = useStore();
   const [justAdded, setJustAdded] = useState(false);
+  const [selectedWeight, setSelectedWeight] = useState<WeightOption | undefined>(
+    product.weightOptions?.[0]
+  );
   const saved = isWishlisted(product.id);
+  const activePrice = selectedWeight ? selectedWeight.price : product.price;
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
-    addToCart(product.id, { quantity: 1 });
+    addToCart(product.id, { quantity: 1, weight: selectedWeight });
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1200);
   };
@@ -104,12 +108,44 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, showImage = t
           {product.description}
         </p>
 
+        {product.weightOptions && product.weightOptions.length > 0 && (
+          <div
+            className="flex flex-wrap gap-1.5 mb-3"
+            role="radiogroup"
+            aria-label={`Select weight for ${product.name}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {product.weightOptions.map((option) => {
+              const isSelected = selectedWeight?.id === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedWeight(option);
+                  }}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                      : 'bg-[#FFF6EC] text-[#334155] border-[#EFE7DC] hover:border-[#EA580C]'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         <div className="mt-auto pt-2 flex items-center justify-between gap-2">
-          {product.price > 0 ? (
+          {activePrice > 0 ? (
             <>
               <div className="flex items-baseline gap-1.5 tabular-nums">
-                <span className="text-base font-extrabold text-[#0F172A]">{formatPrice(product.price)}</span>
-                {product.compareAtPrice && (
+                <span className="text-base font-extrabold text-[#0F172A]">{formatPrice(activePrice)}</span>
+                {product.compareAtPrice && !selectedWeight && (
                   <span className="text-[11px] text-[#94A3B8] line-through">
                     {formatPrice(product.compareAtPrice)}
                   </span>
@@ -119,8 +155,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, showImage = t
               <button
                 type="button"
                 onClick={handleAdd}
-                aria-label={`Add ${product.name} to cart`}
-                title={`Add ${product.name} to cart`}
+                aria-label={
+                  selectedWeight
+                    ? `Add ${product.name} (${selectedWeight.label}) to cart`
+                    : `Add ${product.name} to cart`
+                }
+                title={
+                  selectedWeight
+                    ? `Add ${product.name} (${selectedWeight.label}) to cart`
+                    : `Add ${product.name} to cart`
+                }
                 className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#EA580C] ${
                   justAdded
                     ? 'bg-[#16A34A] text-white scale-105'

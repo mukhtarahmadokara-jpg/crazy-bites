@@ -15,6 +15,12 @@ export interface AddOn {
   price: number;
 }
 
+export interface WeightOption {
+  id: string;
+  label: string;
+  price: number;
+}
+
 export interface ProductReview {
   id: string;
   author: string;
@@ -96,6 +102,7 @@ export interface Product {
   availableSpiceLevels: SpiceLevel[];
   ingredients: string[];
   addOns: AddOn[];
+  weightOptions?: WeightOption[];
   reviews: ProductReview[];
 }
 
@@ -117,6 +124,7 @@ export interface CartItem {
   quantity: number;
   spiceLevel: SpiceLevel;
   selectedAddOns: AddOn[];
+  selectedWeight?: WeightOption;
   specialInstructions?: string;
 }
 

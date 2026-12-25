@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Heart, Plus, Check, Search, Star, SlidersHorizontal, ArrowRight, ArrowLeft, Home } from 'lucide-react';
-import { CategorySlug, Product } from '../types';
+import { CategorySlug, Product, WeightOption } from '../types';
 import { useStore } from '../context/StoreContext';
 import { SmartImage } from '../components/SmartImage';
-import { formatPrice } from '../utils/format';
+import { formatOptionServing, formatPrice, isPieceOption } from '../utils/format';
 import { GROCERY_BRAND_SIZE_SUB_CATEGORIES, toSubCategorySlug } from '../data/grocerySubMenus';
 
 interface MenuPageProps {
@@ -14,11 +14,15 @@ interface MenuPageProps {
 const MenuDishTile: React.FC<{ product: Product }> = ({ product }) => {
   const { navigate, addToCart, toggleWishlist, isWishlisted } = useStore();
   const [added, setAdded] = useState(false);
+  const [selectedWeight, setSelectedWeight] = useState<WeightOption | undefined>(
+    product.weightOptions?.[0]
+  );
   const saved = isWishlisted(product.id);
+  const activePrice = selectedWeight ? selectedWeight.price : product.price;
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
-    addToCart(product.id, { quantity: 1 });
+    addToCart(product.id, { quantity: 1, weight: selectedWeight });
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1100);
   };
@@ -64,7 +68,7 @@ const MenuDishTile: React.FC<{ product: Product }> = ({ product }) => {
             {product.subCategory && product.menuGroup && <span aria-hidden="true">·</span>}
             {product.menuGroup && <span className="text-[#EA580C] font-semibold">{product.menuGroup}</span>}
             {(product.subCategory || product.menuGroup) && <span aria-hidden="true">·</span>}
-            <span>{product.sizeLabel || product.serving}</span>
+            <span>{selectedWeight ? formatOptionServing(selectedWeight) : product.sizeLabel || product.serving}</span>
           </div>
           <h3 className="font-sans text-base font-bold text-[#0F172A] group-hover:text-[#EA580C] transition-colors leading-snug mb-1.5">
             {product.name}
@@ -72,16 +76,47 @@ const MenuDishTile: React.FC<{ product: Product }> = ({ product }) => {
           <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed line-clamp-2">
             {product.description}
           </p>
+          {product.weightOptions && product.weightOptions.length > 0 && (
+            <div
+              className="flex flex-wrap gap-1.5 mt-3"
+              role="radiogroup"
+              aria-label={`Select ${isPieceOption(product.weightOptions[0]) ? 'pack' : 'weight'} for ${product.name}`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {product.weightOptions.map((option) => {
+                const isSelected = selectedWeight?.id === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedWeight(option);
+                    }}
+                    className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                        : 'bg-[#FFF6EC] text-[#334155] border-[#EFE7DC] hover:border-[#EA580C]'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
       <div className="px-4 py-3 border-t border-[#F3EFE8] flex items-center justify-between gap-3">
-        {product.price > 0 ? (
+        {activePrice > 0 ? (
           <>
             <div className="flex flex-col">
               <div className="flex items-baseline gap-2 tabular-nums">
-                <span className="text-base font-extrabold text-[#0F172A]">{formatPrice(product.price)}</span>
-                {product.compareAtPrice && (
+                <span className="text-base font-extrabold text-[#0F172A]">{formatPrice(activePrice)}</span>
+                {product.compareAtPrice && !selectedWeight && (
                   <span className="text-xs text-[#94A3B8] line-through">
                     {formatPrice(product.compareAtPrice)}
                   </span>

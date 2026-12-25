@@ -2,7 +2,7 @@ import React from 'react';
 import { X, Plus, Minus, Trash2, ShoppingBag, MessageCircle, ArrowRight, Gift } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { getProductById } from '../data/menuData';
-import { calculateItemUnitPrice, formatPrice } from '../utils/format';
+import { calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice } from '../utils/format';
 import { buildWhatsAppUrl, createCartWhatsAppMessage } from '../utils/whatsapp';
 import { STORE_CONFIG } from '../data/storeConfig';
 import { SmartImage } from './SmartImage';
@@ -127,18 +127,19 @@ export const CartDrawer: React.FC = () => {
                             onClick={() => navigate(`/product/${product.slug}`)}
                             className="text-sm font-semibold text-[#0F172A] hover:text-[#C2271D] text-left truncate cursor-pointer"
                           >
-                            {product.name}
+                            {formatCartItemName(product.name, item.selectedWeight)}
                           </button>
                           <button
                             type="button"
                             onClick={() => removeFromCart(item.cartKey)}
-                            aria-label={`Remove ${product.name}`}
+                            aria-label={`Remove ${formatCartItemName(product.name, item.selectedWeight)}`}
                             className="text-[#71717A] hover:text-[#C2271D] p-1 cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                         <p className="text-xs text-[#52525B] mt-0.5">
+                          {item.selectedWeight && `${formatOptionPrefix(item.selectedWeight)}: ${item.selectedWeight.label} · `}
                           Spice: {item.spiceLevel}
                           {item.selectedAddOns.length > 0 && ` · +${item.selectedAddOns.map((a) => a.name).join(', ')}`}
                         </p>

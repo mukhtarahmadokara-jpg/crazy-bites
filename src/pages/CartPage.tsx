@@ -13,7 +13,7 @@ import {
 import { useStore } from '../context/StoreContext';
 import { getProductById } from '../data/menuData';
 import { STORE_CONFIG } from '../data/storeConfig';
-import { calculateItemUnitPrice, formatPrice } from '../utils/format';
+import { calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice } from '../utils/format';
 import { buildWhatsAppUrl, createCartWhatsAppMessage } from '../utils/whatsapp';
 import { SmartImage } from '../components/SmartImage';
 
@@ -145,18 +145,19 @@ export const CartPage: React.FC = () => {
                         onClick={() => navigate(`/product/${product.slug}`)}
                         className="font-display text-lg font-bold text-[#0F172A] hover:text-[#C2271D] text-left cursor-pointer"
                       >
-                        {product.name}
+                        {formatCartItemName(product.name, item.selectedWeight)}
                       </button>
                       <button
                         type="button"
                         onClick={() => removeFromCart(item.cartKey)}
-                        aria-label={`Remove ${product.name}`}
+                        aria-label={`Remove ${formatCartItemName(product.name, item.selectedWeight)}`}
                         className="p-1.5 text-[#71717A] hover:text-[#C2271D] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                     <p className="text-xs text-[#52525B] mt-0.5">
+                      {item.selectedWeight && `${formatOptionPrefix(item.selectedWeight)}: ${item.selectedWeight.label} · `}
                       Spice: {item.spiceLevel}
                       {item.selectedAddOns.length > 0 && ` · Add-ons: ${item.selectedAddOns.map((a) => a.name).join(', ')}`}
                     </p>

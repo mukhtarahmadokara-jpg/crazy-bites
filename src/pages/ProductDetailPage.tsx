@@ -14,9 +14,9 @@ import {
   Star,
   Users,
 } from 'lucide-react';
-import { AddOn, ProductReview, SpiceLevel } from '../types';
+import { AddOn, ProductReview, SpiceLevel, WeightOption } from '../types';
 import { useStore } from '../context/StoreContext';
-import { formatPrice } from '../utils/format';
+import { formatOptionServing, formatPrice, isPieceOption } from '../utils/format';
 import { buildWhatsAppUrl, createSingleProductWhatsAppMessage } from '../utils/whatsapp';
 import { SmartImage } from '../components/SmartImage';
 import { ProductCard } from '../components/ProductCard';
@@ -33,6 +33,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
 
   const [spiceLevel, setSpiceLevel] = useState<SpiceLevel>(product?.defaultSpice || 'Medium');
   const [selectedAddOns, setSelectedAddOns] = useState<AddOn[]>([]);
+  const [selectedWeight, setSelectedWeight] = useState<WeightOption | undefined>(
+    product?.weightOptions?.[0]
+  );
   const [quantity, setQuantity] = useState(1);
   const [notes, setNotes] = useState('');
   const [justAdded, setJustAdded] = useState(false);
@@ -50,6 +53,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
     if (product) {
       setSpiceLevel(product.defaultSpice);
       setSelectedAddOns([]);
+      setSelectedWeight(product.weightOptions?.[0]);
       setQuantity(1);
       setNotes('');
     }
@@ -80,8 +84,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
   }
 
   const saved = isWishlisted(product.id);
+  const activePrice = selectedWeight ? selectedWeight.price : product.price;
   const addOnTotal = selectedAddOns.reduce((sum, a) => sum + a.price, 0);
-  const unitPrice = product.price + addOnTotal;
+  const unitPrice = activePrice + addOnTotal;
   const lineTotal = unitPrice * quantity;
 
   const allReviews = [...(customReviews[product.id] || []), ...product.reviews];
@@ -97,6 +102,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
       quantity,
       spiceLevel,
       addOns: selectedAddOns,
+      weight: selectedWeight,
       notes,
       openDrawer: true,
     });
@@ -129,7 +135,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
   };
 
   const waHref = buildWhatsAppUrl(
-    createSingleProductWhatsAppMessage(product, quantity, spiceLevel, selectedAddOns, notes)
+    createSingleProductWhatsAppMessage(product, quantity, spiceLevel, selectedAddOns, notes, selectedWeight)
   );
 
   return (
@@ -221,12 +227,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
               {product.name}
             </h1>
 
-            {product.price > 0 ? (
+            {activePrice > 0 ? (
               <div className="flex items-baseline gap-3 tabular-nums mb-4">
                 <span className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
-                  {formatPrice(product.price)}
+                  {formatPrice(activePrice)}
                 </span>
-                {product.compareAtPrice && (
+                {product.compareAtPrice && !selectedWeight && (
                   <span className="text-base text-[#71717A] line-through">
                     {formatPrice(product.compareAtPrice)}
                   </span>
@@ -252,7 +258,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Users className="w-4 h-4 text-[#D95F18]" />
-                {product.serving}
+                {selectedWeight ? formatOptionServing(selectedWeight) : product.serving}
               </span>
               {product.calories && (
                 <span className="inline-flex items-center gap-1.5 tabular-nums">
@@ -267,6 +273,54 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
             <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#15803D]/10 text-[#166534] text-sm font-medium">
               <Gift className="w-4 h-4 shrink-0 mt-0.5" />
               <span>Included Offer: Buy 1 Karahi and receive a chilled Fresh Mint Raita FREE.</span>
+            </div>
+          )}
+
+          {/* Weight / Pack Selector (when product has options) */}
+          {product.weightOptions && product.weightOptions.length > 0 && (
+            <div>
+              <p className="text-sm font-semibold text-[#0F172A] mb-2.5">
+                Select {isPieceOption(product.weightOptions[0]) ? 'Pack' : 'Weight'}:{' '}
+                {selectedWeight && (
+                  <span className="text-[#C2271D]">
+                    {selectedWeight.label} — {formatPrice(selectedWeight.price)}
+                  </span>
+                )}
+              </p>
+              <div
+                className={`grid gap-2.5 ${
+                  product.weightOptions.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+                }`}
+                role="radiogroup"
+                aria-label={`Select ${isPieceOption(product.weightOptions[0]) ? 'pack' : 'weight'} for ${product.name}`}
+              >
+                {product.weightOptions.map((option) => {
+                  const isSelected = selectedWeight?.id === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      onClick={() => setSelectedWeight(option)}
+                      className={`px-3 py-3 rounded-xl border text-center transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                          : 'bg-white border-[#E6DFD3] text-[#111827] hover:border-[#0F172A]'
+                      }`}
+                    >
+                      <span className="block text-sm font-bold">{option.label}</span>
+                      <span
+                        className={`block text-xs font-semibold tabular-nums mt-0.5 ${
+                          isSelected ? 'text-[#FDE68A]' : 'text-[#52525B]'
+                        }`}
+                      >
+                        {formatPrice(option.price)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
 

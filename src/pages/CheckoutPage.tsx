@@ -4,7 +4,7 @@ import { useStore } from '../context/StoreContext';
 import { DELIVERY_AREAS, STORE_CONFIG } from '../data/storeConfig';
 import { getProductById } from '../data/menuData';
 import { CustomerProfile, PaymentMethod } from '../types';
-import { calculateItemUnitPrice, formatPrice } from '../utils/format';
+import { calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice } from '../utils/format';
 import { buildWhatsAppUrl, createCartWhatsAppMessage } from '../utils/whatsapp';
 
 const PAYMENT_OPTIONS: Array<{ id: PaymentMethod; label: string; desc: string; icon: React.ReactNode }> = [
@@ -239,9 +239,10 @@ export const CheckoutPage: React.FC = () => {
                 <li key={item.cartKey} className="py-3 flex items-start justify-between gap-3 text-sm">
                   <div className="min-w-0">
                     <p className="font-semibold text-[#0F172A]">
-                      {item.quantity}x {product.name}
+                      {item.quantity}x {formatCartItemName(product.name, item.selectedWeight)}
                     </p>
                     <p className="text-xs text-[#52525B]">
+                      {item.selectedWeight && `${formatOptionPrefix(item.selectedWeight)}: ${item.selectedWeight.label} · `}
                       {item.spiceLevel}
                       {item.selectedAddOns.length > 0 && ` · +${item.selectedAddOns.map((a) => a.name).join(', ')}`}
                     </p>

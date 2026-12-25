@@ -2,7 +2,7 @@ import React from 'react';
 import { CheckCircle2, Clock, MapPin, MessageCircle, Printer, ArrowRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { getProductById } from '../data/menuData';
-import { calculateItemUnitPrice, formatPrice } from '../utils/format';
+import { calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice } from '../utils/format';
 import { buildWhatsAppUrl, createOrderRecordWhatsAppMessage } from '../utils/whatsapp';
 
 export const OrderConfirmationPage: React.FC = () => {
@@ -80,9 +80,10 @@ export const OrderConfirmationPage: React.FC = () => {
                 <li key={item.cartKey} className="flex justify-between gap-4">
                   <div>
                     <p className="font-semibold text-[#0F172A]">
-                      {item.quantity}x {product.name}
+                      {item.quantity}x {formatCartItemName(product.name, item.selectedWeight)}
                     </p>
                     <p className="text-xs text-[#52525B]">
+                      {item.selectedWeight && `${formatOptionPrefix(item.selectedWeight)}: ${item.selectedWeight.label} · `}
                       Spice: {item.spiceLevel}
                       {item.selectedAddOns.length > 0 && ` · +${item.selectedAddOns.map((a) => a.name).join(', ')}`}
                     </p>

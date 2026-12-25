@@ -1,4 +1,4 @@
-import { AddOn, CategoryInfo, Product, Testimonial } from '../types';
+import { AddOn, CategoryInfo, Product, Testimonial, WeightOption } from '../types';
 import { buildGroceryBrandSizeProducts } from './grocerySubMenus';
 
 export const CATEGORY_IMAGES = {
@@ -30,6 +30,7 @@ export const PRODUCT_IMAGES = {
   shampooVatika: '/src/assets/images/shampoo_vatika_1798102835349.jpg',
   shampooBiotique: '/src/assets/images/shampoo_biotique_1798102835066.jpg',
   doublePattyBurger: '/src/assets/images/rte_double_patty_burger_1798106981525.jpg',
+  shamiEggBurger: '/src/assets/images/shami_egg_burger_1798229165882.jpg',
   acharGosht: '/src/assets/images/rte_achar_gosht_1798106982416.jpg',
   korma: '/src/assets/images/rte_korma_1798106983191.jpg',
   kofta: '/src/assets/images/rte_kofta_1798106983048.jpg',
@@ -98,6 +99,12 @@ const FROZEN_ADDONS: AddOn[] = [
   { id: 'ice-pack', name: 'Extra Insulated Cold Pack', price: 60 },
 ];
 
+const FROZEN_WEIGHT_OPTIONS: WeightOption[] = [
+  { id: '250g', label: '250g', price: 350 },
+  { id: '500g', label: '500g', price: 700 },
+  { id: '1kg', label: '1 KG', price: 1400 },
+];
+
 const BAKERY_ADDONS: AddOn[] = [
   { id: 'chai-pack', name: 'Cardamom Black Tea Pack (200g)', price: 390 },
   { id: 'gift-box', name: 'Bakery Gift Ribbon Box', price: 120 },
@@ -105,7 +112,7 @@ const BAKERY_ADDONS: AddOn[] = [
 
 export const PRODUCTS: Product[] = [
   // =========================================================
-  // 1. READY TO EAT (Exact 12-item Menu)
+  // 1. READY TO EAT (Exact 13-item Menu)
   // =========================================================
   {
     id: 'classic-zinger-burger',
@@ -228,6 +235,39 @@ export const PRODUCTS: Product[] = [
       'Crisp lettuce & ripe tomato',
       'Dill pickles & creamy house sauce',
       'Toasted sesame brioche bun',
+    ],
+    addOns: BURGER_ADDONS,
+    reviews: [],
+  },
+  {
+    id: 'shami-kebab-egg-burger',
+    slug: 'shami-kebab-egg-burger',
+    name: 'Shami Kebab & Egg Burger',
+    category: 'ready-to-eat',
+    categoryLabel: 'Ready to Eat',
+    subCategory: 'Burgers',
+    price: 250,
+    description:
+      'Classic Anda Shami style burger with a golden spiced shami kebab patty, folded fried egg, tangy green mint chutney, crisp slaw, and red onions in a toasted sesame bun.',
+    longDescription:
+      'A beloved Pakistani street-style bun kabab elevated with fresh kitchen ingredients: our house-spiced chicken and chana daal shami kebab patty pan-seared crisp, topped with a fluffy folded omelette egg, fresh mint-coriander chutney, crunchy shredded cabbage, sliced red onions, and juicy tomato inside a butter-toasted sesame bun.',
+    image: PRODUCT_IMAGES.shamiEggBurger,
+    isFlagship: false,
+    badge: 'Popular',
+    rating: 4.9,
+    reviewCount: 164,
+    prepTime: '10 min',
+    serving: 'Single Burger · 240g',
+    calories: '480 kcal',
+    defaultSpice: 'Medium',
+    availableSpiceLevels: ['Mild', 'Medium', 'Spicy'],
+    ingredients: [
+      'Spiced shami kebab patty',
+      'Folded pan-fried egg',
+      'Toasted sesame burger bun',
+      'Green mint-coriander chutney',
+      'Shredded cabbage & red onions',
+      'Fresh tomato slice',
     ],
     addOns: BURGER_ADDONS,
     reviews: [],
@@ -547,7 +587,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-cook',
     categoryLabel: 'Ready to Cook',
     subCategory: 'Snacks',
-    price: 890,
+    price: 350,
     description:
       'Tender whole-breast chicken nuggets coated in light golden breadcrumbs—a kid-friendly school lunch and tea-time favorite.',
     longDescription:
@@ -558,7 +598,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.9,
     reviewCount: 236,
     prepTime: '6 min fry',
-    serving: '24 Pieces · 500g Pack',
+    serving: '250g Pack',
     defaultSpice: 'Mild',
     availableSpiceLevels: ['Mild'],
     ingredients: [
@@ -568,6 +608,7 @@ export const PRODUCTS: Product[] = [
       'Keep frozen at -18°C',
     ],
     addOns: FROZEN_ADDONS,
+    weightOptions: FROZEN_WEIGHT_OPTIONS,
     reviews: [],
   },
   {
@@ -577,7 +618,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-cook',
     categoryLabel: 'Ready to Cook',
     subCategory: 'Snacks',
-    price: 790,
+    price: 350,
     description:
       'Seasoned elongated chicken fry strips coated in crispy herb crumbs—ready to fry or air-fry straight from the freezer.',
     longDescription:
@@ -588,7 +629,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.8,
     reviewCount: 174,
     prepTime: '6 min fry',
-    serving: '500g Frozen Pack',
+    serving: '250g Pack',
     defaultSpice: 'Medium',
     availableSpiceLevels: ['Mild', 'Medium', 'Spicy'],
     ingredients: [
@@ -598,6 +639,7 @@ export const PRODUCTS: Product[] = [
       'Keep frozen at -18°C',
     ],
     addOns: FROZEN_ADDONS,
+    weightOptions: FROZEN_WEIGHT_OPTIONS,
     reviews: [],
   },
   {
@@ -607,8 +649,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-cook',
     categoryLabel: 'Ready to Cook',
     subCategory: 'Frozen Kebabs',
-    price: 1150,
-    compareAtPrice: 1290,
+    price: 350,
     description:
       'Pre-seasoned hand-minced seekh kebabs blast-frozen to lock in freshness. Ready in 8 minutes on pan or air fryer.',
     longDescription:
@@ -619,7 +660,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.9,
     reviewCount: 184,
     prepTime: '8 min cook',
-    serving: '12 Pieces · 600g Pack',
+    serving: '250g Pack',
     defaultSpice: 'Medium',
     availableSpiceLevels: ['Mild', 'Medium', 'Spicy'],
     ingredients: [
@@ -629,6 +670,7 @@ export const PRODUCTS: Product[] = [
       'Zero preservatives · Keep frozen',
     ],
     addOns: FROZEN_ADDONS,
+    weightOptions: FROZEN_WEIGHT_OPTIONS,
     reviews: [
       {
         id: 'rf1',
@@ -646,7 +688,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-cook',
     categoryLabel: 'Ready to Cook',
     subCategory: 'Frozen Kebabs',
-    price: 1190,
+    price: 350,
     description:
       'Authentic Peshawari flat round minced kebabs studded with crushed coriander seeds, chilies, and tomato—ready to pan-fry.',
     longDescription:
@@ -656,7 +698,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.9,
     reviewCount: 148,
     prepTime: '8 min pan-fry',
-    serving: '6 Large Patties · 600g Pack',
+    serving: '250g Pack',
     defaultSpice: 'Medium',
     availableSpiceLevels: ['Mild', 'Medium', 'Spicy'],
     ingredients: [
@@ -666,6 +708,7 @@ export const PRODUCTS: Product[] = [
       'Keep frozen at -18°C',
     ],
     addOns: FROZEN_ADDONS,
+    weightOptions: FROZEN_WEIGHT_OPTIONS,
     reviews: [],
   },
   {
@@ -675,7 +718,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-cook',
     categoryLabel: 'Ready to Cook',
     subCategory: 'Frozen Kebabs',
-    price: 950,
+    price: 350,
     description:
       'Thick evenly pressed seasoned halal burger patties interleaved with wax paper for easy single-patty cooking.',
     longDescription:
@@ -686,7 +729,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.8,
     reviewCount: 162,
     prepTime: '6 min griddle',
-    serving: '6 Patties · 540g Pack',
+    serving: '250g Pack',
     defaultSpice: 'Medium',
     availableSpiceLevels: ['Mild', 'Medium', 'Spicy'],
     ingredients: [
@@ -696,6 +739,7 @@ export const PRODUCTS: Product[] = [
       'Keep frozen at -18°C',
     ],
     addOns: FROZEN_ADDONS,
+    weightOptions: FROZEN_WEIGHT_OPTIONS,
     reviews: [],
   },
   {
@@ -705,7 +749,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-cook',
     categoryLabel: 'Ready to Cook',
     subCategory: 'Frozen Kebabs',
-    price: 980,
+    price: 350,
     description:
       'Uniform hand-rolled spiced meatballs seasoned with fresh herbs—simply simmer straight into your favorite masala gravy.',
     longDescription:
@@ -715,7 +759,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.8,
     reviewCount: 129,
     prepTime: '15 min simmer',
-    serving: '12 Koftas · 500g Pack',
+    serving: '250g Pack',
     defaultSpice: 'Medium',
     availableSpiceLevels: ['Mild', 'Medium'],
     ingredients: [
@@ -725,6 +769,7 @@ export const PRODUCTS: Product[] = [
       'Keep frozen at -18°C',
     ],
     addOns: FROZEN_ADDONS,
+    weightOptions: FROZEN_WEIGHT_OPTIONS,
     reviews: [],
   },
   {
@@ -734,7 +779,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-cook',
     categoryLabel: 'Ready to Cook',
     subCategory: 'Frozen Kebabs',
-    price: 980,
+    price: 180,
     description:
       'Slow-simmered chicken and chana daal patties blended with whole garam masala, ready to dip in egg and shallow fry.',
     longDescription:
@@ -745,7 +790,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.9,
     reviewCount: 142,
     prepTime: '7 min pan-fry',
-    serving: '12 Patties · 550g Pack',
+    serving: '6 Pieces',
     defaultSpice: 'Medium',
     availableSpiceLevels: ['Mild', 'Medium'],
     ingredients: [
@@ -755,6 +800,10 @@ export const PRODUCTS: Product[] = [
       'No artificial fillers',
     ],
     addOns: FROZEN_ADDONS,
+    weightOptions: [
+      { id: '6pcs', label: '6 Pieces', price: 180 },
+      { id: '12pcs', label: '12 Pieces', price: 350 },
+    ],
     reviews: [],
   },
   {
@@ -2235,7 +2284,7 @@ export const CATEGORIES: CategoryInfo[] = [
     shortName: 'Ready to Eat',
     tagline: 'Burgers, Biryani, Kebabs, Fries, Karahi & Korma',
     description:
-      'Hot freshly cooked restaurant meals delivered straight to your door — Zinger, Double & Single Patty Burgers, Biryani, Seekh & Chapli Kebabs, Nuggets, Chicken Fries, Karahi Gosht, Achar Gosht, Korma, and Kofta.',
+      'Hot freshly cooked restaurant meals delivered straight to your door — Zinger, Double & Single Patty Burgers, Shami Kebab & Egg Burger, Biryani, Seekh & Chapli Kebabs, Nuggets, Chicken Fries, Karahi Gosht, Achar Gosht, Korma, and Kofta.',
     image: CATEGORY_IMAGES.burgers,
     itemCount: PRODUCTS.filter((p) => p.category === 'ready-to-eat').length,
     startingPrice: Math.min(...PRODUCTS.filter((p) => p.category === 'ready-to-eat').map((p) => p.price)),

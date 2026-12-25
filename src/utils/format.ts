@@ -1,16 +1,33 @@
 import { STORE_CONFIG } from '../data/storeConfig';
-import { AddOn, CartItem } from '../types';
+import { AddOn, CartItem, WeightOption } from '../types';
 import { getProductById } from '../data/menuData';
 
 export function formatPrice(amount: number): string {
   return `${STORE_CONFIG.currencySymbol} ${Math.round(amount).toLocaleString('en-PK')}`;
 }
 
+export function formatCartItemName(productName: string, selectedWeight?: WeightOption): string {
+  return selectedWeight ? `${productName} (${selectedWeight.label})` : productName;
+}
+
+export function isPieceOption(option?: WeightOption): boolean {
+  return Boolean(option && /\bpieces?\b/i.test(option.label));
+}
+
+export function formatOptionServing(option: WeightOption): string {
+  return isPieceOption(option) ? option.label : `${option.label} Pack`;
+}
+
+export function formatOptionPrefix(option: WeightOption): string {
+  return isPieceOption(option) ? 'Pack' : 'Weight';
+}
+
 export function calculateItemUnitPrice(item: CartItem): number {
   const product = getProductById(item.productId);
   if (!product) return 0;
+  const basePrice = item.selectedWeight ? item.selectedWeight.price : product.price;
   const addOnsSum = item.selectedAddOns.reduce((sum, a) => sum + a.price, 0);
-  return product.price + addOnsSum;
+  return basePrice + addOnsSum;
 }
 
 export function calculateCartSummary(items: CartItem[], promoCodeInput?: string) {
@@ -82,10 +99,11 @@ export function buildCartKey(
   productId: string,
   spiceLevel: string,
   addOns: AddOn[],
-  instructions?: string
+  instructions?: string,
+  weightId?: string
 ): string {
   const sortedIds = [...addOns].map((a) => a.id).sort().join(',');
-  return `${productId}__${spiceLevel}__${sortedIds}__${(instructions || '').trim()}`;
+  return `${productId}__${weightId || ''}__${spiceLevel}__${sortedIds}__${(instructions || '').trim()}`;
 }
 
 export function generateOrderId(): string {

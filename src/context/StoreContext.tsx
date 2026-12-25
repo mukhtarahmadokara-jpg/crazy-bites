@@ -23,9 +23,10 @@ import {
   ProductBadge,
   ProductOverride,
   SpiceLevel,
+  WeightOption,
 } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { buildCartKey, calculateCartSummary, generateOrderId } from '../utils/format';
+import { buildCartKey, calculateCartSummary, formatCartItemName, generateOrderId } from '../utils/format';
 import {
   CATEGORIES as BASE_CATEGORIES,
   PRODUCTS as BASE_PRODUCTS,
@@ -76,6 +77,7 @@ interface StoreContextValue {
       quantity?: number;
       spiceLevel?: SpiceLevel;
       addOns?: AddOn[];
+      weight?: WeightOption;
       notes?: string;
       openDrawer?: boolean;
     }
@@ -479,6 +481,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         quantity?: number;
         spiceLevel?: SpiceLevel;
         addOns?: AddOn[];
+        weight?: WeightOption;
         notes?: string;
         openDrawer?: boolean;
       }
@@ -489,8 +492,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const quantity = Math.max(1, options?.quantity ?? 1);
       const spiceLevel = options?.spiceLevel ?? product.defaultSpice;
       const selectedAddOns = options?.addOns ?? [];
+      const selectedWeight = options?.weight ?? product.weightOptions?.[0];
       const specialInstructions = options?.notes?.trim() || undefined;
-      const cartKey = buildCartKey(productId, spiceLevel, selectedAddOns, specialInstructions);
+      const cartKey = buildCartKey(
+        productId,
+        spiceLevel,
+        selectedAddOns,
+        specialInstructions,
+        selectedWeight?.id
+      );
 
       setCart((prev) => {
         const idx = prev.findIndex((i) => i.cartKey === cartKey);
@@ -501,11 +511,20 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
         return [
           ...prev,
-          { cartKey, productId, quantity, spiceLevel, selectedAddOns, specialInstructions },
+          {
+            cartKey,
+            productId,
+            quantity,
+            spiceLevel,
+            selectedAddOns,
+            ...(selectedWeight ? { selectedWeight } : {}),
+            specialInstructions,
+          },
         ];
       });
 
-      showToast(`Added ${product.name} to your cart`);
+      const displayName = formatCartItemName(product.name, selectedWeight);
+      showToast(`Added ${displayName} to your cart`);
       if (options?.openDrawer) {
         setCartDrawerOpen(true);
       }
