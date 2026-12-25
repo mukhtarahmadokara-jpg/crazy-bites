@@ -12,7 +12,6 @@ import {
   where,
 } from 'firebase/firestore';
 import {
-  AddOn,
   CartItem,
   CategoryInfo,
   CustomerProfile,
@@ -76,7 +75,6 @@ interface StoreContextValue {
     options?: {
       quantity?: number;
       spiceLevel?: SpiceLevel;
-      addOns?: AddOn[];
       weight?: WeightOption;
       notes?: string;
       openDrawer?: boolean;
@@ -480,7 +478,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       options?: {
         quantity?: number;
         spiceLevel?: SpiceLevel;
-        addOns?: AddOn[];
         weight?: WeightOption;
         notes?: string;
         openDrawer?: boolean;
@@ -488,16 +485,18 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     ) => {
       const product = getProductById(productId);
       if (!product) return;
+      if (!product.inStock) {
+        showToast(`${product.name} is currently out of stock`, 'error');
+        return;
+      }
 
       const quantity = Math.max(1, options?.quantity ?? 1);
       const spiceLevel = options?.spiceLevel ?? product.defaultSpice;
-      const selectedAddOns = options?.addOns ?? [];
       const selectedWeight = options?.weight ?? product.weightOptions?.[0];
       const specialInstructions = options?.notes?.trim() || undefined;
       const cartKey = buildCartKey(
         productId,
         spiceLevel,
-        selectedAddOns,
         specialInstructions,
         selectedWeight?.id
       );
@@ -516,14 +515,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             productId,
             quantity,
             spiceLevel,
-            selectedAddOns,
+            selectedAddOns: [],
             ...(selectedWeight ? { selectedWeight } : {}),
             specialInstructions,
           },
         ];
       });
 
-      const displayName = formatCartItemName(product.name, selectedWeight);
+      const displayName = formatCartItemName(product.name, selectedWeight, product.cartDisplayName);
       showToast(`Added ${displayName} to your cart`);
       if (options?.openDrawer) {
         setCartDrawerOpen(true);

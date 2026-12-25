@@ -1,6 +1,6 @@
 import { STORE_CONFIG } from '../data/storeConfig';
 import { getProductById } from '../data/menuData';
-import { CartItem, CustomerProfile, OrderRecord, Product, SpiceLevel, AddOn, WeightOption } from '../types';
+import { CartItem, CustomerProfile, OrderRecord, Product, SpiceLevel, WeightOption } from '../types';
 import { calculateCartSummary, calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice } from './format';
 
 export function buildWhatsAppUrl(message: string): string {
@@ -20,21 +20,18 @@ export function createSingleProductWhatsAppMessage(
   product: Product,
   quantity: number,
   spiceLevel: SpiceLevel,
-  selectedAddOns: AddOn[],
   notes?: string,
   selectedWeight?: WeightOption
 ): string {
-  const basePrice = selectedWeight ? selectedWeight.price : product.price;
-  const addOnCost = selectedAddOns.reduce((s, a) => s + a.price, 0);
-  const unitPrice = basePrice + addOnCost;
+  const unitPrice = selectedWeight ? selectedWeight.price : product.price;
   const lineTotal = unitPrice * quantity;
   const freeRaita = product.subCategory === 'Chicken Karahi';
-  const displayName = formatCartItemName(product.name, selectedWeight);
+  const displayName = formatCartItemName(product.name, selectedWeight, product.cartDisplayName);
 
   const lines = [
     `*New Order — ${STORE_CONFIG.brandName}*`,
     '-------------------------',
-    selectedWeight
+    selectedWeight || product.cartDisplayName
       ? `• *${quantity}x ${displayName}* - ${formatPrice(lineTotal)}`
       : `• *${quantity}x ${displayName}*`,
     selectedWeight
@@ -42,9 +39,6 @@ export function createSingleProductWhatsAppMessage(
       : `  Spice: ${spiceLevel}`,
   ];
 
-  if (selectedAddOns.length > 0) {
-    lines.push(`  Add-ons: ${selectedAddOns.map((a) => `${a.name} (+${formatPrice(a.price)})`).join(', ')}`);
-  }
   if (notes && notes.trim()) {
     lines.push(`  Note: ${notes.trim()}`);
   }
@@ -85,17 +79,14 @@ export function createCartWhatsAppMessage(
     const product = getProductById(item.productId);
     if (!product) return;
     const unitPrice = calculateItemUnitPrice(item);
-    const displayName = formatCartItemName(product.name, item.selectedWeight);
-    const separator = item.selectedWeight ? '-' : '—';
+    const displayName = formatCartItemName(product.name, item.selectedWeight, product.cartDisplayName);
+    const separator = item.selectedWeight || product.cartDisplayName ? '-' : '—';
     lines.push(`${idx + 1}. *${item.quantity}x ${displayName}* ${separator} ${formatPrice(unitPrice * item.quantity)}`);
     lines.push(
       item.selectedWeight
         ? `   Unit: ${formatPrice(unitPrice)} | ${formatOptionPrefix(item.selectedWeight)}: ${item.selectedWeight.label} | Spice: ${item.spiceLevel}`
         : `   Unit: ${formatPrice(unitPrice)} | Spice: ${item.spiceLevel}`
     );
-    if (item.selectedAddOns.length > 0) {
-      lines.push(`   Add-ons: ${item.selectedAddOns.map((a) => a.name).join(', ')}`);
-    }
     if (item.specialInstructions) {
       lines.push(`   Note: ${item.specialInstructions}`);
     }

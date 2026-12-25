@@ -36,10 +36,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, showImage = t
     product.weightOptions?.[0]
   );
   const saved = isWishlisted(product.id);
+  const outOfStock = !product.inStock;
   const activePrice = selectedWeight ? selectedWeight.price : product.price;
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (outOfStock) return;
     addToCart(product.id, { quantity: 1, weight: selectedWeight });
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1200);
@@ -60,16 +62,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, showImage = t
           <SmartImage
             src={product.image}
             alt={product.name}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className={`w-full h-full object-cover transition-transform duration-300 ${
+              outOfStock ? 'grayscale opacity-50' : 'group-hover:scale-105'
+            }`}
           />
-          {product.badge && (
-            <span
-              className={`absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-tight shadow-xs ${getBadgeStyle(
-                product.badge
-              )}`}
-            >
-              {product.badge}
+          {outOfStock ? (
+            <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-tight shadow-xs bg-[#DC2626] text-white">
+              Out of Stock
             </span>
+          ) : (
+            product.badge && (
+              <span
+                className={`absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold tracking-tight shadow-xs ${getBadgeStyle(
+                  product.badge
+                )}`}
+              >
+                {product.badge}
+              </span>
+            )
           )}
           <button
             type="button"
@@ -152,27 +162,39 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, showImage = t
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={handleAdd}
-                aria-label={
-                  selectedWeight
-                    ? `Add ${product.name} (${selectedWeight.label}) to cart`
-                    : `Add ${product.name} to cart`
-                }
-                title={
-                  selectedWeight
-                    ? `Add ${product.name} (${selectedWeight.label}) to cart`
-                    : `Add ${product.name} to cart`
-                }
-                className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#EA580C] ${
-                  justAdded
-                    ? 'bg-[#16A34A] text-white scale-105'
-                    : 'bg-gradient-to-br from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#DC2626] text-white'
-                }`}
-              >
-                {justAdded ? <Check className="w-4 h-4 stroke-[2.6]" /> : <Plus className="w-4 h-4 stroke-[2.6]" />}
-              </button>
+              {outOfStock ? (
+                <button
+                  type="button"
+                  disabled
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label={`${product.name} is out of stock`}
+                  className="px-3 h-9 rounded-full flex items-center justify-center shrink-0 text-[11px] font-bold whitespace-nowrap bg-[#E2E8F0] text-[#64748B] cursor-not-allowed"
+                >
+                  Out of Stock
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  aria-label={
+                    selectedWeight
+                      ? `Add ${product.name} (${selectedWeight.label}) to cart`
+                      : `Add ${product.name} to cart`
+                  }
+                  title={
+                    selectedWeight
+                      ? `Add ${product.name} (${selectedWeight.label}) to cart`
+                      : `Add ${product.name} to cart`
+                  }
+                  className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#EA580C] ${
+                    justAdded
+                      ? 'bg-[#16A34A] text-white scale-105'
+                      : 'bg-gradient-to-br from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#DC2626] text-white'
+                  }`}
+                >
+                  {justAdded ? <Check className="w-4 h-4 stroke-[2.6]" /> : <Plus className="w-4 h-4 stroke-[2.6]" />}
+                </button>
+              )}
             </>
           ) : (
             <>

@@ -81,6 +81,7 @@ export interface Product {
   id: string;
   slug: string;
   name: string;
+  cartDisplayName?: string;
   category: CategorySlug;
   categoryLabel: string;
   subCategory?: string;
@@ -102,6 +103,7 @@ export interface Product {
   availableSpiceLevels: SpiceLevel[];
   ingredients: string[];
   addOns: AddOn[];
+  inStock: boolean;
   weightOptions?: WeightOption[];
   reviews: ProductReview[];
 }

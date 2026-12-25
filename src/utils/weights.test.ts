@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getProductById } from '../data/menuData';
+import { getProductById, PRODUCTS } from '../data/menuData';
+import { DELIVERY_AREAS } from '../data/storeConfig';
 import {
   buildCartKey,
   calculateCartSummary,
@@ -12,6 +13,12 @@ import {
   createSingleProductWhatsAppMessage,
 } from './whatsapp';
 import { CartItem } from '../types';
+
+test('no product anywhere in the catalog has optional add-ons', () => {
+  for (const product of PRODUCTS) {
+    assert.deepEqual(product.addOns, [], `${product.id} should not have any add-ons`);
+  }
+});
 
 test('all requested frozen products have exact 250g, 500g, and 1 KG weight options', () => {
   const expectedWeights = [
@@ -49,7 +56,6 @@ test('all requested frozen products have exact 250g, 500g, and 1 KG weight optio
     shami,
     1,
     'Medium',
-    [],
     undefined,
     shami.weightOptions[1]
   );
@@ -58,10 +64,10 @@ test('all requested frozen products have exact 250g, 500g, and 1 KG weight optio
 });
 
 test('different nugget weights generate distinct cart keys and stay separate items', () => {
-  const key250 = buildCartKey('frozen-chicken-nuggets', 'Mild', [], '', '250g');
-  const key500 = buildCartKey('frozen-chicken-nuggets', 'Mild', [], '', '500g');
-  const key1kg = buildCartKey('frozen-chicken-nuggets', 'Mild', [], '', '1kg');
-  const key500Repeat = buildCartKey('frozen-chicken-nuggets', 'Mild', [], '', '500g');
+  const key250 = buildCartKey('frozen-chicken-nuggets', 'Mild', '', '250g');
+  const key500 = buildCartKey('frozen-chicken-nuggets', 'Mild', '', '500g');
+  const key1kg = buildCartKey('frozen-chicken-nuggets', 'Mild', '', '1kg');
+  const key500Repeat = buildCartKey('frozen-chicken-nuggets', 'Mild', '', '500g');
 
   assert.notEqual(key250, key500);
   assert.notEqual(key500, key1kg);
@@ -69,7 +75,7 @@ test('different nugget weights generate distinct cart keys and stay separate ite
   assert.equal(key500, key500Repeat);
 });
 
-test('cart item name and unit price respect selected weight and fallback safely', () => {
+test('cart item name and unit price respect selected weight and ignore any legacy add-ons', () => {
   const nuggets = getProductById('frozen-chicken-nuggets')!;
   const w500 = nuggets.weightOptions![1];
   const w1kg = nuggets.weightOptions![2];
@@ -78,15 +84,15 @@ test('cart item name and unit price respect selected weight and fallback safely'
   assert.equal(formatCartItemName(nuggets.name), 'Chicken Nuggets');
 
   const item500: CartItem = {
-    cartKey: buildCartKey(nuggets.id, 'Mild', [], '', w500.id),
+    cartKey: buildCartKey(nuggets.id, 'Mild', '', w500.id),
     productId: nuggets.id,
     quantity: 1,
     spiceLevel: 'Mild',
     selectedAddOns: [],
     selectedWeight: w500,
   };
-  const item1kg: CartItem = {
-    cartKey: buildCartKey(nuggets.id, 'Mild', [], '', w1kg.id),
+  const item1kgLegacy: CartItem = {
+    cartKey: buildCartKey(nuggets.id, 'Mild', '', w1kg.id),
     productId: nuggets.id,
     quantity: 2,
     spiceLevel: 'Mild',
@@ -95,32 +101,33 @@ test('cart item name and unit price respect selected weight and fallback safely'
   };
 
   assert.equal(calculateItemUnitPrice(item500), 700);
-  assert.equal(calculateItemUnitPrice(item1kg), 1480);
+  assert.equal(calculateItemUnitPrice(item1kgLegacy), 1400);
 
-  const summary = calculateCartSummary([item500, item1kg]);
-  assert.equal(summary.subtotal, 700 + 2 * 1480);
+  const summary = calculateCartSummary([item500, item1kgLegacy]);
+  assert.equal(summary.subtotal, 700 + 2 * 1400);
 });
 
-test('WhatsApp messages clearly include selected weight and price', () => {
+test('WhatsApp messages clearly include selected weight and price with no add-ons', () => {
   const nuggets = getProductById('frozen-chicken-nuggets')!;
   const w250 = nuggets.weightOptions![0];
   const w500 = nuggets.weightOptions![1];
 
-  const singleMsg = createSingleProductWhatsAppMessage(nuggets, 1, 'Mild', [], undefined, w500);
+  const singleMsg = createSingleProductWhatsAppMessage(nuggets, 1, 'Mild', undefined, w500);
   assert.match(singleMsg, /Chicken Nuggets \(500g\)\* - Rs\. 700/);
   assert.match(singleMsg, /Weight: 500g/);
+  assert.doesNotMatch(singleMsg, /Add-ons:/i);
 
   const cartItems: CartItem[] = [
     {
-      cartKey: buildCartKey(nuggets.id, 'Mild', [], '', w250.id),
+      cartKey: buildCartKey(nuggets.id, 'Mild', '', w250.id),
       productId: nuggets.id,
       quantity: 1,
       spiceLevel: 'Mild',
-      selectedAddOns: [],
+      selectedAddOns: [{ id: 'ice-pack', name: 'Extra Insulated Cold Pack', price: 60 }],
       selectedWeight: w250,
     },
     {
-      cartKey: buildCartKey(nuggets.id, 'Mild', [], '', w500.id),
+      cartKey: buildCartKey(nuggets.id, 'Mild', '', w500.id),
       productId: nuggets.id,
       quantity: 1,
       spiceLevel: 'Mild',
@@ -132,6 +139,8 @@ test('WhatsApp messages clearly include selected weight and price', () => {
   assert.match(cartMsg, /1\. \*1x Chicken Nuggets \(250g\)\* - Rs\. 350/);
   assert.match(cartMsg, /2\. \*1x Chicken Nuggets \(500g\)\* - Rs\. 700/);
   assert.match(cartMsg, /Subtotal: Rs\. 1,050/);
+  assert.doesNotMatch(cartMsg, /Add-ons:/i);
+  assert.doesNotMatch(cartMsg, /Extra Insulated Cold Pack/i);
 });
 
 test('Shami Kebab & Egg Burger is listed in Ready to Eat Burgers', () => {
@@ -142,4 +151,89 @@ test('Shami Kebab & Egg Burger is listed in Ready to Eat Burgers', () => {
   assert.equal(burger.name, 'Shami Kebab & Egg Burger');
   assert.equal(burger.price, 250);
   assert.equal(burger.image, '/src/assets/images/shami_egg_burger_1798229165882.jpg');
+});
+
+test('DELIVERY_AREAS includes all requested surrounding areas with no duplicates', () => {
+  const requested = [
+    'Sirki Mohalla',
+    'Madbura Road',
+    'Chungi Number 6',
+    'Chungi Number 7',
+    'Dipalpur Chowk',
+    'Kot Nihal Singh',
+    'Muzaffar Colony',
+    'Chak Number 5/4-L',
+    'Kot Jan Muhammad',
+    'Nehar Wala Pul',
+    'Faisal Mehmood Colony',
+    'Benazir Road',
+    'M.A Jinnah Road',
+  ];
+
+  for (const area of requested) {
+    assert.ok(DELIVERY_AREAS.includes(area), `${area} should be in DELIVERY_AREAS`);
+  }
+  assert.equal(new Set(DELIVERY_AREAS).size, DELIVERY_AREAS.length);
+  assert.equal(DELIVERY_AREAS[DELIVERY_AREAS.length - 1], 'Other Nearby Area');
+});
+
+test('Seekh Kabab and Chapli Kabab are Rs. 350 with Raita & Salad included', () => {
+  const seekh = getProductById('chicken-seekh-kebab')!;
+  const chapli = getProductById('chapli-kebab')!;
+
+  assert.equal(seekh.serving, '3 Skewers · Serves 1–2');
+  for (const [product, expectedCartName] of [
+    [seekh, 'Seekh Kabab (with Raita & Salad)'],
+    [chapli, 'Chapli Kabab (with Raita & Salad)'],
+  ] as const) {
+    assert.equal(product.category, 'ready-to-eat');
+    assert.equal(product.price, 350);
+    assert.deepEqual(product.addOns, []);
+    assert.match(product.description, /Served with Raita and Salad \(included in price\)\./);
+    assert.equal(
+      formatCartItemName(product.name, undefined, product.cartDisplayName),
+      expectedCartName
+    );
+    const singleMsg = createSingleProductWhatsAppMessage(product, 1, 'Medium');
+    assert.ok(singleMsg.includes(`*1x ${expectedCartName}* - Rs. 350`), singleMsg);
+    assert.doesNotMatch(singleMsg, /Add-ons:/i);
+  }
+
+  const cartItems: CartItem[] = [
+    {
+      cartKey: buildCartKey(seekh.id, 'Medium'),
+      productId: seekh.id,
+      quantity: 1,
+      spiceLevel: 'Medium',
+      selectedAddOns: [],
+    },
+    {
+      cartKey: buildCartKey(chapli.id, 'Medium'),
+      productId: chapli.id,
+      quantity: 1,
+      spiceLevel: 'Medium',
+      selectedAddOns: [],
+    },
+  ];
+  const cartMsg = createCartWhatsAppMessage(cartItems);
+  assert.ok(cartMsg.includes('1. *1x Seekh Kabab (with Raita & Salad)* - Rs. 350'), cartMsg);
+  assert.ok(cartMsg.includes('2. *1x Chapli Kabab (with Raita & Salad)* - Rs. 350'), cartMsg);
+  assert.ok(cartMsg.includes('Subtotal: Rs. 700'), cartMsg);
+});
+
+test('every product has an explicit inStock boolean with only Biryani marked out of stock', () => {
+  assert.ok(PRODUCTS.length > 0);
+  for (const product of PRODUCTS) {
+    assert.strictEqual(
+      typeof product.inStock,
+      'boolean',
+      `${product.id} must have a boolean inStock setting`
+    );
+    const expected = product.id !== 'chicken-biryani';
+    assert.strictEqual(
+      product.inStock,
+      expected,
+      `${product.id} should have inStock=${expected}`
+    );
+  }
 });

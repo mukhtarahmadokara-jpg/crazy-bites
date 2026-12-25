@@ -857,6 +857,7 @@ export function buildGroceryBrandSizeProducts(images: GroceryImagePalette): Prod
           availableSpiceLevels: ['Standard'],
           ingredients: [group.highlight],
           addOns: [],
+          inStock: true,
           reviews: [],
         });
       });

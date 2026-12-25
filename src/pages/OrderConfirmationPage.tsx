@@ -80,12 +80,11 @@ export const OrderConfirmationPage: React.FC = () => {
                 <li key={item.cartKey} className="flex justify-between gap-4">
                   <div>
                     <p className="font-semibold text-[#0F172A]">
-                      {item.quantity}x {formatCartItemName(product.name, item.selectedWeight)}
+                      {item.quantity}x {formatCartItemName(product.name, item.selectedWeight, product.cartDisplayName)}
                     </p>
                     <p className="text-xs text-[#52525B]">
                       {item.selectedWeight && `${formatOptionPrefix(item.selectedWeight)}: ${item.selectedWeight.label} · `}
                       Spice: {item.spiceLevel}
-                      {item.selectedAddOns.length > 0 && ` · +${item.selectedAddOns.map((a) => a.name).join(', ')}`}
                     </p>
                   </div>
                   <span className="font-semibold tabular-nums">{formatPrice(unit * item.quantity)}</span>

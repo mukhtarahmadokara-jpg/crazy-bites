@@ -18,10 +18,12 @@ const MenuDishTile: React.FC<{ product: Product }> = ({ product }) => {
     product.weightOptions?.[0]
   );
   const saved = isWishlisted(product.id);
+  const outOfStock = !product.inStock;
   const activePrice = selectedWeight ? selectedWeight.price : product.price;
 
   const handleAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (outOfStock) return;
     addToCart(product.id, { quantity: 1, weight: selectedWeight });
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1100);
@@ -38,12 +40,20 @@ const MenuDishTile: React.FC<{ product: Product }> = ({ product }) => {
           <SmartImage
             src={product.image}
             alt={product.name}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className={`w-full h-full object-cover transition-transform duration-500 ${
+              outOfStock ? 'grayscale opacity-50' : 'group-hover:scale-105'
+            }`}
           />
-          {product.badge && (
-            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-[#EA580C] text-[10px] font-extrabold tracking-wide shadow-xs">
-              {product.badge}
+          {outOfStock ? (
+            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#DC2626] text-white text-[10px] font-extrabold tracking-wide shadow-xs">
+              Out of Stock
             </span>
+          ) : (
+            product.badge && (
+              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-[#EA580C] text-[10px] font-extrabold tracking-wide shadow-xs">
+                {product.badge}
+              </span>
+            )
           )}
           <button
             type="button"
@@ -128,27 +138,39 @@ const MenuDishTile: React.FC<{ product: Product }> = ({ product }) => {
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={handleAdd}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                added
-                  ? 'bg-[#16A34A] text-white'
-                  : 'bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#DC2626] text-white'
-              }`}
-            >
-              {added ? (
-                <>
-                  <Check className="w-3.5 h-3.5" />
-                  Added
-                </>
-              ) : (
-                <>
-                  <Plus className="w-3.5 h-3.5" />
-                  Add
-                </>
-              )}
-            </button>
+            {outOfStock ? (
+              <button
+                type="button"
+                disabled
+                onClick={(e) => e.stopPropagation()}
+                aria-label={`${product.name} is out of stock`}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 bg-[#E2E8F0] text-[#64748B] cursor-not-allowed"
+              >
+                Out of Stock
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleAdd}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  added
+                    ? 'bg-[#16A34A] text-white'
+                    : 'bg-gradient-to-r from-[#F97316] to-[#EA580C] hover:from-[#EA580C] hover:to-[#DC2626] text-white'
+                }`}
+              >
+                {added ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    Added
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-3.5 h-3.5" />
+                    Add
+                  </>
+                )}
+              </button>
+            )}
           </>
         ) : (
           <>

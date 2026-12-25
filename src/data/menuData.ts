@@ -1,4 +1,4 @@
-import { AddOn, CategoryInfo, Product, Testimonial, WeightOption } from '../types';
+import { CategoryInfo, Product, Testimonial, WeightOption } from '../types';
 import { buildGroceryBrandSizeProducts } from './grocerySubMenus';
 
 export const CATEGORY_IMAGES = {
@@ -65,49 +65,10 @@ export const PRODUCT_IMAGES = {
   grocBabyFeedersDiapers: '/src/assets/images/groc_baby_feeders_diapers_1798120409651.jpg',
 };
 
-const BURGER_ADDONS: AddOn[] = [
-  { id: 'fries', name: 'Crispy Masala Fries', price: 240 },
-  { id: 'cheese-slice', name: 'Extra Melted Cheddar', price: 90 },
-  { id: 'garlic-mayo', name: 'Garlic Mayo Dip', price: 60 },
-  { id: 'cola-can', name: 'Chilled Drink (345ml)', price: 120 },
-];
-
-const KEBAB_ADDONS: AddOn[] = [
-  { id: 'garlic-naan', name: 'Fresh Garlic Naan', price: 90 },
-  { id: 'mint-chutney', name: 'Extra Mint-Coriander Chutney', price: 70 },
-  { id: 'roghni-naan', name: 'Butter Roghni Naan', price: 100 },
-  { id: 'fresh-lime', name: 'Fresh Lime Soda', price: 160 },
-];
-
-const KARAHI_ADDONS: AddOn[] = [
-  { id: 'mint-raita', name: 'Fresh Mint Raita', price: 140 },
-  { id: 'garlic-naan-2', name: '2x Tandoori Garlic Naan', price: 170 },
-  { id: 'roghni-naan-2', name: '2x Butter Roghni Naan', price: 190 },
-  { id: 'kachumber', name: 'Crisp Kachumber Salad', price: 120 },
-];
-
-const BIRYANI_ADDONS: AddOn[] = [
-  { id: 'mint-raita-b', name: 'Chilled Zeera Mint Raita', price: 140 },
-  { id: 'shami-kebab', name: 'Beef Shami Kebab (2 pcs)', price: 220 },
-  { id: 'salan', name: 'Mirchi Ka Salan', price: 130 },
-  { id: 'cola-500', name: 'Chilled Drink (500ml)', price: 160 },
-];
-
-const FROZEN_ADDONS: AddOn[] = [
-  { id: 'mint-dip-f', name: 'Green Chutney Pack', price: 90 },
-  { id: 'chili-garlic', name: 'Chili Garlic Sauce Bottle', price: 240 },
-  { id: 'ice-pack', name: 'Extra Insulated Cold Pack', price: 60 },
-];
-
 const FROZEN_WEIGHT_OPTIONS: WeightOption[] = [
   { id: '250g', label: '250g', price: 350 },
   { id: '500g', label: '500g', price: 700 },
   { id: '1kg', label: '1 KG', price: 1400 },
-];
-
-const BAKERY_ADDONS: AddOn[] = [
-  { id: 'chai-pack', name: 'Cardamom Black Tea Pack (200g)', price: 390 },
-  { id: 'gift-box', name: 'Bakery Gift Ribbon Box', price: 120 },
 ];
 
 export const PRODUCTS: Product[] = [
@@ -145,7 +106,8 @@ export const PRODUCTS: Product[] = [
       'Pickled jalapeños',
       'Smoked paprika garlic mayo',
     ],
-    addOns: BURGER_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [
       {
         id: 'r1',
@@ -196,7 +158,8 @@ export const PRODUCTS: Product[] = [
       'Smoky house burger sauce',
       'Toasted sesame brioche bun',
     ],
-    addOns: BURGER_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [
       {
         id: 'r-dp-1',
@@ -236,7 +199,8 @@ export const PRODUCTS: Product[] = [
       'Dill pickles & creamy house sauce',
       'Toasted sesame brioche bun',
     ],
-    addOns: BURGER_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -269,7 +233,8 @@ export const PRODUCTS: Product[] = [
       'Shredded cabbage & red onions',
       'Fresh tomato slice',
     ],
-    addOns: BURGER_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -301,7 +266,8 @@ export const PRODUCTS: Product[] = [
       'Crispy caramelized golden onions',
       'Fresh mint, lemon & whole spices',
     ],
-    addOns: BIRYANI_ADDONS,
+    addOns: [],
+    inStock: false,
     reviews: [
       {
         id: 'r8',
@@ -316,21 +282,22 @@ export const PRODUCTS: Product[] = [
     id: 'chicken-seekh-kebab',
     slug: 'chicken-seekh-kebab',
     name: 'Seekh Kebab',
+    cartDisplayName: 'Seekh Kabab (with Raita & Salad)',
     category: 'ready-to-eat',
     categoryLabel: 'Ready to Eat',
     subCategory: 'Seekh Kebab',
-    price: 780,
+    price: 350,
     description:
-      'Four hand-minced spiced skewers grilled over live charcoal with fresh mint, coriander, green chili, and melted herb butter.',
+      'Hand-minced spiced skewers grilled over live charcoal with fresh mint, coriander, green chili, and melted herb butter. Served with Raita and Salad (included in price).',
     longDescription:
-      'Hand-minced daily with fresh ginger, roasted cumin, coriander leaves, and green chilies, then threaded onto flat iron skewers and blistered over glowing hardwood charcoal. Brushed with spiced butter and served with vibrant mint chutney and pickled red onions.',
+      'Hand-minced daily with fresh ginger, roasted cumin, coriander leaves, and green chilies, then threaded onto flat iron skewers and blistered over glowing hardwood charcoal. Brushed with spiced butter. Served with Raita and Salad (included in price).',
     image: CATEGORY_IMAGES.kebab,
     isFlagship: false,
     badge: 'Bestseller',
     rating: 4.9,
     reviewCount: 356,
     prepTime: '18 min',
-    serving: '4 Skewers · Serves 1–2',
+    serving: '3 Skewers · Serves 1–2',
     calories: '520 kcal',
     defaultSpice: 'Medium',
     availableSpiceLevels: ['Mild', 'Medium', 'Spicy', 'Extra Hot'],
@@ -339,9 +306,10 @@ export const PRODUCTS: Product[] = [
       'Coriander, mint & green chilies',
       'Roasted cumin & black cardamom',
       'Brushed spiced herb butter',
-      'Green mint chutney & pickled onions',
+      'Raita & fresh salad (included in price)',
     ],
-    addOns: KEBAB_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [
       {
         id: 'r4',
@@ -356,14 +324,15 @@ export const PRODUCTS: Product[] = [
     id: 'chapli-kebab',
     slug: 'chapli-kebab',
     name: 'Chapli Kebab',
+    cartDisplayName: 'Chapli Kabab (with Raita & Salad)',
     category: 'ready-to-eat',
     categoryLabel: 'Ready to Eat',
     subCategory: 'Seekh Kebab',
-    price: 850,
+    price: 350,
     description:
-      'Three authentic Peshawari flat round minced kebabs studded with crushed coriander seeds and charred tomato slices, served with mint chutney.',
+      'Authentic Peshawari flat round minced kebabs studded with crushed coriander seeds and charred tomato slices. Served with Raita and Salad (included in price).',
     longDescription:
-      'Pan-seared crisp on the edges and succulent inside with bold roasted coriander, anardana tang, green chilies, and fresh tomato pressed right into every patty. Served hot with chilled mint chutney, lemon wedges, and pickled red onion rings.',
+      'Pan-seared crisp on the edges and succulent inside with bold roasted coriander, anardana tang, green chilies, and fresh tomato pressed right into every patty. Served with Raita and Salad (included in price).',
     image: PRODUCT_IMAGES.chapliKebab,
     isFlagship: false,
     badge: 'Popular',
@@ -378,9 +347,10 @@ export const PRODUCTS: Product[] = [
       'Coarsely minced spiced halal meat',
       'Crushed coriander seeds & anardana',
       'Embedded fresh red tomato slices',
-      'Mint chutney, lemon & onion rings',
+      'Raita & fresh salad (included in price)',
     ],
-    addOns: KEBAB_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -409,7 +379,8 @@ export const PRODUCTS: Product[] = [
       'Golden crisp breadcrumb coat',
       'Tomato ketchup & garlic mayo dips',
     ],
-    addOns: BURGER_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -439,7 +410,8 @@ export const PRODUCTS: Product[] = [
       'Crispy golden crumb coating',
       'Tomato ketchup & garlic mayo ramekins',
     ],
-    addOns: BURGER_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -471,7 +443,8 @@ export const PRODUCTS: Product[] = [
       'Garlic, julienned ginger & green chilies',
       'Pure clarified butter & cilantro',
     ],
-    addOns: KARAHI_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [
       {
         id: 'r6',
@@ -511,7 +484,8 @@ export const PRODUCTS: Product[] = [
       'Stuffed whole green chilies',
       'Fresh ginger & cilantro',
     ],
-    addOns: KARAHI_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -543,7 +517,8 @@ export const PRODUCTS: Product[] = [
       'Toasted almond slivers',
       'Fresh coriander leaves',
     ],
-    addOns: KARAHI_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -573,7 +548,8 @@ export const PRODUCTS: Product[] = [
       'Halved farm boiled eggs',
       'Fresh cilantro, ginger & green chili',
     ],
-    addOns: KARAHI_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
 
@@ -607,7 +583,8 @@ export const PRODUCTS: Product[] = [
       'Mild garlic & black pepper',
       'Keep frozen at -18°C',
     ],
-    addOns: FROZEN_ADDONS,
+    addOns: [],
+    inStock: true,
     weightOptions: FROZEN_WEIGHT_OPTIONS,
     reviews: [],
   },
@@ -638,7 +615,8 @@ export const PRODUCTS: Product[] = [
       'Garlic, paprika & mild herbs',
       'Keep frozen at -18°C',
     ],
-    addOns: FROZEN_ADDONS,
+    addOns: [],
+    inStock: true,
     weightOptions: FROZEN_WEIGHT_OPTIONS,
     reviews: [],
   },
@@ -669,7 +647,8 @@ export const PRODUCTS: Product[] = [
       'Roasted cumin & ginger garlic',
       'Zero preservatives · Keep frozen',
     ],
-    addOns: FROZEN_ADDONS,
+    addOns: [],
+    inStock: true,
     weightOptions: FROZEN_WEIGHT_OPTIONS,
     reviews: [
       {
@@ -707,7 +686,8 @@ export const PRODUCTS: Product[] = [
       'Green chilies & tomato slices',
       'Keep frozen at -18°C',
     ],
-    addOns: FROZEN_ADDONS,
+    addOns: [],
+    inStock: true,
     weightOptions: FROZEN_WEIGHT_OPTIONS,
     reviews: [],
   },
@@ -738,7 +718,8 @@ export const PRODUCTS: Product[] = [
       'Interleaved wax paper layers',
       'Keep frozen at -18°C',
     ],
-    addOns: FROZEN_ADDONS,
+    addOns: [],
+    inStock: true,
     weightOptions: FROZEN_WEIGHT_OPTIONS,
     reviews: [],
   },
@@ -768,7 +749,8 @@ export const PRODUCTS: Product[] = [
       'No artificial fillers',
       'Keep frozen at -18°C',
     ],
-    addOns: FROZEN_ADDONS,
+    addOns: [],
+    inStock: true,
     weightOptions: FROZEN_WEIGHT_OPTIONS,
     reviews: [],
   },
@@ -799,7 +781,8 @@ export const PRODUCTS: Product[] = [
       'Fresh mint & ginger',
       'No artificial fillers',
     ],
-    addOns: FROZEN_ADDONS,
+    addOns: [],
+    inStock: true,
     weightOptions: [
       { id: '6pcs', label: '6 Pieces', price: 180 },
       { id: '12pcs', label: '12 Pieces', price: 350 },
@@ -832,7 +815,8 @@ export const PRODUCTS: Product[] = [
       'Natural dairy cultures & salt',
       'Keep refrigerated / frozen',
     ],
-    addOns: FROZEN_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -861,7 +845,8 @@ export const PRODUCTS: Product[] = [
       'Natural dairy cultures & salt',
       'Keep refrigerated / frozen',
     ],
-    addOns: FROZEN_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
 
@@ -895,7 +880,8 @@ export const PRODUCTS: Product[] = [
       'Enriched baking flour',
       'Twice-baked golden crunch',
     ],
-    addOns: BAKERY_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -924,7 +910,8 @@ export const PRODUCTS: Product[] = [
       'Roasted cumin / almond varieties',
       'Light sea salt & raw sugar',
     ],
-    addOns: BAKERY_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -954,7 +941,8 @@ export const PRODUCTS: Product[] = [
       'Toasted almonds & citrus zest',
       'Premium bakery wheat flour',
     ],
-    addOns: BAKERY_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [
       {
         id: 'rb1',
@@ -991,7 +979,8 @@ export const PRODUCTS: Product[] = [
       'Bakery butter & sesame seeds',
       'Pinch of flaky salt',
     ],
-    addOns: BAKERY_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1019,7 +1008,8 @@ export const PRODUCTS: Product[] = [
       'Fresh milk & light sugar',
       'Active yeast & soft butter',
     ],
-    addOns: BAKERY_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1048,7 +1038,8 @@ export const PRODUCTS: Product[] = [
       'Filtered water & dairy milk',
       'Yeast, sea salt & vegetable oil',
     ],
-    addOns: BAKERY_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1077,7 +1068,8 @@ export const PRODUCTS: Product[] = [
       'Candied cherries, raisins & almonds',
       'Enriched bakery flour & vanilla',
     ],
-    addOns: BAKERY_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1105,7 +1097,8 @@ export const PRODUCTS: Product[] = [
       'Fresh milk & gentle yeast rise',
       'Hygienically sealed 4-slice pack',
     ],
-    addOns: BAKERY_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1134,7 +1127,8 @@ export const PRODUCTS: Product[] = [
       'Butter wash & fresh milk',
       'Optional sesame seed topping',
     ],
-    addOns: BAKERY_ADDONS,
+    addOns: [],
+    inStock: true,
     reviews: [],
   },
 
@@ -1167,6 +1161,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Dove moisturizing formula'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1193,6 +1188,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Dove moisturizing repair actives'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1220,6 +1216,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Dove moisturizing repair actives'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1247,6 +1244,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Dove moisturizing repair actives'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
 
@@ -1275,6 +1273,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Sunsilk shine & smooth blend'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1301,6 +1300,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Amla pearl / keratin / biotin blend'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1328,6 +1328,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Amla pearl / keratin / biotin blend'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1355,6 +1356,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Amla pearl / keratin / biotin blend'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
 
@@ -1383,6 +1385,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Milk protein & herbal extracts'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1409,6 +1412,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Milk protein & herbal extracts'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1436,6 +1440,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Milk protein & herbal extracts'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1463,6 +1468,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Milk protein & herbal extracts'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
 
@@ -1491,6 +1497,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Olive, almond & henna extracts'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1517,6 +1524,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Olive, almond & henna extracts'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1544,6 +1552,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Olive, almond & henna extracts'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
 
@@ -1572,6 +1581,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Green apple & botanical extracts'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1598,6 +1608,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Green apple & botanical extracts'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
 
@@ -1626,6 +1637,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Anti-dandruff cooling care'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1653,6 +1665,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Anti-dandruff cooling care'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1680,6 +1693,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Anti-dandruff cooling care'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
 
@@ -1708,6 +1722,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Pro-V nourishing formula'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1734,6 +1749,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Pro-V nourishing formula'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1761,6 +1777,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Pro-V nourishing formula'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
 
@@ -1789,6 +1806,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Triple anti-dandruff cooling care'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1815,6 +1833,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Triple anti-dandruff cooling care'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1842,6 +1861,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Triple anti-dandruff cooling care'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   ...buildGroceryBrandSizeProducts({
@@ -1876,6 +1896,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Menthol & eucalyptus extracts', 'Soothing herbal base'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1901,6 +1922,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['100% black CTC tea leaves', 'Available in multiple weights'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1926,6 +1948,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Vine-ripened tomatoes', 'Sugar, salt & natural spices'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1951,6 +1974,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Mango, carrot, lemon & chili', 'Pure mustard oil & spices'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -1976,6 +2000,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Soy sauce, chili sauce & vinegar', 'Chili garlic dipping sauce'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -2001,6 +2026,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['100% pure natural honey'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -2026,6 +2052,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Halal certified dairy & pantry staples'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -2050,6 +2077,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Real fruit pulp', 'Pure cane sugar'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -2075,6 +2103,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Creamy vegetable oil base', 'Balanced tangy seasoning'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -2100,6 +2129,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['100% durum wheat semolina'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -2124,6 +2154,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['100% durum wheat semolina'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -2149,6 +2180,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Pure ground & whole Pakistani spices'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -2174,6 +2206,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Fruit juice blends', 'Served chilled or sealed'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -2199,6 +2232,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Chilled non-alcoholic beverages', 'Pure mineral water'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -2223,6 +2257,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['BPA-free bottle', 'Soft silicone nipple'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -2248,6 +2283,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Ultra-soft breathable layers', 'High-absorbency core'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
   {
@@ -2273,6 +2309,7 @@ export const PRODUCTS: Product[] = [
     availableSpiceLevels: ['Standard'],
     ingredients: ['Custard powder mix', 'Fruity jelly crystals'],
     addOns: [],
+    inStock: true,
     reviews: [],
   },
 ];
