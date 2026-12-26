@@ -96,7 +96,7 @@ export const HomePage: React.FC = () => {
         {/* Full-width uncropped banner image at natural height */}
         <div className="w-full bg-[#120D0A]">
           <img
-            src="/assets/aistudio/IMG-20261226-WA0849_2a6e7d13.jpg"
+            src="/assets/hero-banner.webp"
             alt="Chaska Bites — Biryani, BBQ seekh kebabs, crispy zinger burger, fries, nuggets, cake and biscuits"
             loading="eager"
             decoding="async"
