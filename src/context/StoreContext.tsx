@@ -237,9 +237,9 @@ function getSeoMeta(path: string, products: Product[]): { title: string; descrip
       };
     default:
       return {
-        title: `${brand} Okara | Fast Food, Biryani, BBQ & Burgers`,
+        title: `${brand} Okara - Biryani, BBQ, Burgers & Bakery`,
         description:
-          'Order fresh fast food in Okara from Chaska Bites. Biryani, BBQ, burgers, nuggets and more, delivered hot.',
+          'Chaska Bites Okara. Fresh biryani, BBQ, burgers, crispy chicken, bakery items and more. Order online for fast home delivery in Okara.',
       };
   }
 }
