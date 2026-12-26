@@ -235,9 +235,9 @@ function getSeoMeta(path: string, products: Product[]): { title: string; descrip
       };
     default:
       return {
-        title: `${brand} — Burgers, Seekh Kebab, Karahi & Biryani Delivered Fresh`,
+        title: `${brand} Okara | Fast Food, Biryani, BBQ & Burgers`,
         description:
-          'Fresh burgers, charcoal seekh kebabs, sizzling chicken karahi, and aromatic dum biryani delivered hot to your door. Order online or via WhatsApp.',
+          'Order fresh fast food in Okara from Chaska Bites. Biryani, BBQ, burgers, nuggets and more, delivered hot.',
       };
   }
 }
@@ -428,7 +428,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // Update SEO document title & description on route change
+  // Update SEO document title, meta tags & canonical URL on route change
   useEffect(() => {
     const meta = getSeoMeta(currentPath, products);
     document.title = meta.title;
@@ -436,6 +436,37 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (descTag) {
       descTag.setAttribute('content', meta.description);
     }
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) {
+      ogTitle.setAttribute('content', meta.title);
+    }
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) {
+      ogDesc.setAttribute('content', meta.description);
+    }
+    const twTitle = document.querySelector('meta[name="twitter:title"]');
+    if (twTitle) {
+      twTitle.setAttribute('content', meta.title);
+    }
+    const twDesc = document.querySelector('meta[name="twitter:description"]');
+    if (twDesc) {
+      twDesc.setAttribute('content', meta.description);
+    }
+    const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+    let canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute('href', canonicalUrl);
+    let ogUrl = document.querySelector('meta[property="og:url"]');
+    if (!ogUrl) {
+      ogUrl = document.createElement('meta');
+      ogUrl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrl);
+    }
+    ogUrl.setAttribute('content', canonicalUrl);
   }, [currentPath, products]);
 
   // Close overlays on Escape key
