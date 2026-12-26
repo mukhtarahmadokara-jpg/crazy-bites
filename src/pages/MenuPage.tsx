@@ -353,8 +353,12 @@ export const MenuPage: React.FC<MenuPageProps> = ({
     return sorted;
   }, [products, initialCategory, subCategory, menuGroupFilter, sizeFilter, searchQuery, sortBy]);
 
+  const activeCategories = useMemo(() => categories.filter((c) => !c.comingSoon), [categories]);
+
   const categoriesToRender =
-    initialCategory === 'all' ? categories : categories.filter((c) => c.slug === initialCategory);
+    initialCategory === 'all'
+      ? activeCategories
+      : activeCategories.filter((c) => c.slug === initialCategory);
 
   const isFiltered =
     searchQuery.trim() !== '' ||
@@ -470,31 +474,25 @@ export const MenuPage: React.FC<MenuPageProps> = ({
 
       {/* Category Hero / Header */}
       {activeCategoryInfo ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-3xl bg-white border border-[#EFE7DC] overflow-hidden mb-8 shadow-2xs">
-          <div className="lg:col-span-7 p-8 sm:p-10 lg:p-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-8 items-center rounded-3xl bg-white border border-[#EFE7DC] overflow-hidden mb-8 shadow-2xs">
+          <div className="lg:col-span-7 px-6 pt-5 pb-4 sm:px-8 sm:pt-6 sm:pb-4 lg:p-12">
             {hasBrandSizeSubMenus && subCategory !== 'All' ? (
               <>
-                <p className="text-xs font-bold text-[#EA580C] mb-2">
+                <p className="text-xs font-bold text-[#EA580C] mb-1.5">
                   {activeCategoryInfo.name} · Brand &amp; Size Sub-Menus
                 </p>
-                <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#0F172A] mb-3">
+                <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#0F172A] mb-1.5">
                   {subCategory}
                 </h1>
-                <p className="text-base text-[#52525B] max-w-xl leading-relaxed mb-5">
-                  Browse {subCategory} brand-wise and size-wise. Select a brand or pack size below to view items — prices will be updated as rates are added.
-                </p>
                 <p className="text-xs font-semibold text-[#64748B] tabular-nums">
                   {availableMenuGroups.length} brands · {subCategoryProducts.length} sizes available
                 </p>
               </>
             ) : (
               <>
-                <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#0F172A] mb-3">
+                <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#0F172A] mb-1.5">
                   {activeCategoryInfo.name}
                 </h1>
-                <p className="text-base text-[#52525B] max-w-xl leading-relaxed mb-5">
-                  {activeCategoryInfo.description}
-                </p>
                 <p className="text-xs font-semibold text-[#64748B] tabular-nums">
                   {initialCategory === 'grocery'
                     ? `${availableSubCategories.length} grocery menus available`
@@ -538,7 +536,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
           >
             All ({products.length})
           </button>
-          {categories.map((cat) => (
+          {activeCategories.map((cat) => (
             <button
               key={cat.slug}
               type="button"

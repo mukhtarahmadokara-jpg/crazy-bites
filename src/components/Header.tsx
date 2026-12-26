@@ -14,6 +14,7 @@ import { BrandLogo } from './BrandLogo';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppUrl, createCartWhatsAppMessage, createGeneralWhatsAppMessage } from '../utils/whatsapp';
 import { STORE_CONFIG } from '../data/storeConfig';
+import { isCategoryComingSoon } from '../utils/availability';
 
 const NAV_ITEMS = [
   { label: 'Home', path: '/' },
@@ -21,7 +22,7 @@ const NAV_ITEMS = [
   { label: 'Ready to Eat', path: '/ready-to-eat' },
   { label: 'Ready to Cook', path: '/ready-to-cook' },
   { label: 'Bakery', path: '/bakery' },
-  { label: 'Grocery', path: '/grocery' },
+  ...(!isCategoryComingSoon('grocery') ? [{ label: 'Grocery', path: '/grocery' }] : []),
   { label: 'About Us', path: '/about' },
 ];
 

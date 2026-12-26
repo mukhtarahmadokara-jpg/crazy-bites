@@ -118,6 +118,7 @@ export interface CategoryInfo {
   itemCount: number;
   startingPrice: number;
   subCategories?: string[];
+  comingSoon?: boolean;
 }
 
 export interface CartItem {

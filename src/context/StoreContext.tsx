@@ -33,6 +33,7 @@ import {
   setLiveProductOverrides,
 } from '../data/menuData';
 import { STORE_CONFIG } from '../data/storeConfig';
+import { filterActiveProducts, isCategoryComingSoon } from '../utils/availability';
 import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
 
 export interface ProductOverrideInput {
@@ -289,17 +290,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const products = useMemo<Product[]>(
-    () => BASE_PRODUCTS.map((p) => mergeProductWithOverride(p, overridesMap[p.id])),
+    () => filterActiveProducts(BASE_PRODUCTS.map((p) => mergeProductWithOverride(p, overridesMap[p.id]))),
     [overridesMap]
   );
 
   const categories = useMemo<CategoryInfo[]>(
     () =>
       BASE_CATEGORIES.map((cat) => {
+        const comingSoon = isCategoryComingSoon(cat.slug);
         const catItems = products.filter((p) => p.category === cat.slug);
         return {
           ...cat,
-          itemCount: catItems.length,
+          comingSoon,
+          itemCount: comingSoon ? 0 : catItems.length,
           startingPrice: catItems.length > 0 ? Math.min(...catItems.map((p) => p.price)) : cat.startingPrice,
         };
       }),
@@ -485,6 +488,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const navigate = useCallback((path: string) => {
     const normalized = path.startsWith('/') ? path : `/${path}`;
+    if (
+      isCategoryComingSoon('grocery') &&
+      (normalized === '/grocery' || normalized.startsWith('/grocery/'))
+    ) {
+      return;
+    }
     if (window.location.hash !== `#${normalized}`) {
       window.location.hash = `#${normalized}`;
     } else {

@@ -4,6 +4,7 @@ import { BrandLogo } from './BrandLogo';
 import { STORE_CONFIG } from '../data/storeConfig';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppUrl, createGeneralWhatsAppMessage } from '../utils/whatsapp';
+import { isCategoryComingSoon } from '../utils/availability';
 
 export const Footer: React.FC = () => {
   const { navigate } = useStore();
@@ -68,11 +69,13 @@ export const Footer: React.FC = () => {
                   Bakery Items
                 </button>
               </li>
-              <li>
-                <button type="button" onClick={() => navigate('/grocery')} className={linkClass}>
-                  Grocery Essentials
-                </button>
-              </li>
+              {!isCategoryComingSoon('grocery') && (
+                <li>
+                  <button type="button" onClick={() => navigate('/grocery')} className={linkClass}>
+                    Grocery Essentials
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
 

@@ -77,16 +77,18 @@ export const SearchModal: React.FC = () => {
             <div className="mb-5">
               <p className="text-xs font-semibold text-[#52525B] mb-2.5">Browse by category</p>
               <div className="flex flex-wrap gap-2">
-                {categories.map((cat) => (
-                  <button
-                    key={cat.slug}
-                    type="button"
-                    onClick={() => navigate(`/${cat.slug}`)}
-                    className="px-3.5 py-1.5 rounded-lg bg-white border border-[#E6DFD3] text-xs font-semibold text-[#111827] hover:border-[#C2271D] hover:text-[#C2271D] transition-colors cursor-pointer"
-                  >
-                    {cat.name}
-                  </button>
-                ))}
+                {categories
+                  .filter((cat) => !cat.comingSoon)
+                  .map((cat) => (
+                    <button
+                      key={cat.slug}
+                      type="button"
+                      onClick={() => navigate(`/${cat.slug}`)}
+                      className="px-3.5 py-1.5 rounded-lg bg-white border border-[#E6DFD3] text-xs font-semibold text-[#111827] hover:border-[#C2271D] hover:text-[#C2271D] transition-colors cursor-pointer"
+                    >
+                      {cat.name}
+                    </button>
+                  ))}
               </div>
             </div>
           )}

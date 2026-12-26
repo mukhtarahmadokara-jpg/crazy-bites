@@ -9,6 +9,15 @@ export const STORE_CONFIG = {
   currencySymbol: 'Rs.',
   currencyCode: 'PKR',
 
+  // Single toggle to mark categories as "Coming Soon" without deleting any data.
+  // Change `grocery: true` to `grocery: false` to re-enable Grocery everywhere.
+  comingSoonCategories: {
+    'ready-to-eat': false,
+    'ready-to-cook': false,
+    bakery: false,
+    grocery: true,
+  },
+
   // Digits only with country code (no +, spaces, or dashes)
   whatsappNumber: '923090991870',
   displayPhone: '+92 309 099 1870',

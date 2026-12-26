@@ -192,21 +192,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
               )
             )}
           </div>
-
-          {/* Ingredients & Highlights */}
-          <div className="p-6 rounded-2xl bg-white border border-[#E6DFD3]">
-            <h2 className="font-display text-lg font-bold text-[#0F172A] mb-3">
-              {product.category === 'grocery' ? 'Product Highlights' : 'Inside This Dish'}
-            </h2>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-[#3F3F46]">
-              {product.ingredients.map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-[#15803D] shrink-0 mt-0.5" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
 
         {/* Right: Configuration & Purchase */}

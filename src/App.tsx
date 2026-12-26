@@ -19,8 +19,46 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { LegalPage } from './pages/LegalPage';
 import { AdminPage } from './pages/AdminPage';
+import { Clock } from 'lucide-react';
 import { CATEGORIES } from './data/menuData';
 import { toSubCategorySlug } from './data/grocerySubMenus';
+import { isCategoryComingSoon } from './utils/availability';
+
+const ComingSoonPage: React.FC<{ title: string }> = ({ title }) => {
+  const { navigate } = useStore();
+  return (
+    <div className="max-w-xl mx-auto px-4 py-24 text-center">
+      <div className="w-16 h-16 rounded-2xl bg-[#FEF9C3] text-[#B45309] flex items-center justify-center mx-auto mb-5">
+        <Clock className="w-8 h-8" />
+      </div>
+      <span className="inline-block px-3.5 py-1 rounded-full bg-[#0F172A] text-[#FACC15] text-xs font-extrabold tracking-wide mb-3">
+        Coming Soon
+      </span>
+      <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] mb-3">
+        {title}
+      </h1>
+      <p className="text-sm text-[#52525B] leading-relaxed mb-7">
+        This section is temporarily unavailable while we prepare it. Ready to Eat, Ready to Cook, and Bakery Items are open for ordering.
+      </p>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={() => navigate('/')}
+          className="px-6 py-3 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-bold cursor-pointer transition-colors"
+        >
+          Back to Home
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate('/menu')}
+          className="px-6 py-3 rounded-full bg-white border border-[#EFE7DC] hover:border-[#0F172A] text-[#0F172A] text-sm font-bold cursor-pointer transition-colors"
+        >
+          Browse Menu
+        </button>
+      </div>
+    </div>
+  );
+};
 
 const AppRouter: React.FC = () => {
   const { currentPath } = useStore();
@@ -32,6 +70,9 @@ const AppRouter: React.FC = () => {
     }
 
     if (currentPath.startsWith('/grocery/')) {
+      if (isCategoryComingSoon('grocery')) {
+        return <ComingSoonPage title="Grocery" />;
+      }
       const subSlug = currentPath.replace('/grocery/', '').replace(/\/+$/, '');
       const grocerySubs = CATEGORIES.find((c) => c.slug === 'grocery')?.subCategories || [];
       const matchedSub = grocerySubs.find((s) => toSubCategorySlug(s) === subSlug);
@@ -55,7 +96,11 @@ const AppRouter: React.FC = () => {
       case '/bakery':
         return <MenuPage initialCategory="bakery" />;
       case '/grocery':
-        return <MenuPage initialCategory="grocery" />;
+        return isCategoryComingSoon('grocery') ? (
+          <ComingSoonPage title="Grocery" />
+        ) : (
+          <MenuPage initialCategory="grocery" />
+        );
       case '/burgers':
         return <MenuPage initialCategory="ready-to-eat" initialSubCategory="Burgers" />;
       case '/seekh-kebab':

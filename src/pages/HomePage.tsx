@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
-  CheckCircle2,
+  Clock,
   Headphones,
-  Instagram,
   Leaf,
   MessageCircle,
-  Play,
   ShieldCheck,
   Star,
   Truck,
+  Instagram,
   Facebook,
 } from 'lucide-react';
 import { STORE_CONFIG } from '../data/storeConfig';
@@ -17,7 +16,6 @@ import { CategorySlug } from '../types';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
 import { SmartImage } from '../components/SmartImage';
-import { formatPrice } from '../utils/format';
 import { buildWhatsAppUrl, createGeneralWhatsAppMessage } from '../utils/whatsapp';
 
 const CATEGORY_THEMES: Record<
@@ -78,189 +76,97 @@ export const HomePage: React.FC = () => {
     `Hello *${STORE_CONFIG.brandName}*! I would like to order Chicken Karahi with the *Buy 1 Karahi, Get Raita FREE* offer (Code: ${STORE_CONFIG.promoOffer.code}).`
   );
 
+  const scrollToMenu = () => {
+    const el = document.getElementById('home-menu');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      navigate('/menu');
+    }
+  };
+
   return (
     <div className="w-full bg-[#FFFDF9]">
-      {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#FFFDF8] via-[#FFF7EE] to-[#FFF3E4] border-b border-[#F2E9DD]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-24 top-16 w-72 h-72 rounded-full bg-[#DCFCE7]/60 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/3 -top-20 w-80 h-80 rounded-full bg-[#FFEDD5]/70 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 w-[440px] h-[440px] rounded-full bg-[#FED7AA]/45 blur-3xl"
-        />
-        <span aria-hidden="true" className="hidden md:block absolute left-[43%] top-12 w-3 h-3 rounded-full bg-[#F97316]" />
-        <span aria-hidden="true" className="hidden md:block absolute left-[6%] bottom-16 w-3 h-3 rounded-full bg-[#DC2626]" />
-        <span aria-hidden="true" className="hidden md:block absolute left-[48%] bottom-10 w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
+      {/* 1. FULL-WIDTH TOP HERO BANNER + INTRO STACK */}
+      <section className="w-full bg-gradient-to-br from-[#FFFDF8] via-[#FFF7EE] to-[#FFF3E4] border-b border-[#F2E9DD]">
+        <h1 className="sr-only">
+          Chaska Bites Okara | Fast Food, Biryani, BBQ &amp; Burgers
+        </h1>
 
-        <div className="relative w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            {/* Left Copy Column */}
-            <div className="lg:col-span-5 relative z-10 animate-fade-rise flex flex-col justify-center px-4 sm:px-6 lg:pl-[max(3rem,calc((100vw-1380px)/2))] lg:pr-6 py-8 sm:py-10 lg:py-12">
-              <div className="inline-flex items-center self-start gap-2 px-3.5 py-1.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#15803D] text-xs font-bold mb-4 shadow-2xs">
-                <Leaf className="w-3.5 h-3.5 fill-[#16A34A]/20" />
-                Fresh · Hot · Delivered Fast
-              </div>
+        {/* Full-width uncropped banner image at natural height */}
+        <div className="w-full bg-[#120D0A]">
+          <img
+            src="/assets/aistudio/IMG-20261226-WA0849_2a6e7d13.jpg"
+            alt="Chaska Bites — Biryani, BBQ seekh kebabs, crispy zinger burger, fries, nuggets, cake and biscuits"
+            loading="eager"
+            decoding="async"
+            className="w-full h-auto block"
+          />
+        </div>
 
-              <h1 className="mb-4">
-                <span className="inline-flex items-baseline flex-nowrap whitespace-nowrap font-script font-normal text-[clamp(3.15rem,5.9vw,5.85rem)] leading-[1.06] tracking-[0.01em] pr-2 pb-1">
-                  <span className="relative inline-block">
-                    <span className="inline-block hero-script-navy pr-2">
-                      {STORE_CONFIG.brandName.split(' ')[0]}
-                    </span>
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 220 26"
-                      fill="none"
-                      className="pointer-events-none absolute left-0 -bottom-1.5 w-[96%] h-4 sm:h-5 overflow-visible"
-                    >
-                      <defs>
-                        <linearGradient id="chaskaSwoosh" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="#0F172A" />
-                          <stop offset="48%" stopColor="#EA580C" />
-                          <stop offset="100%" stopColor="#F59E0B" />
-                        </linearGradient>
-                      </defs>
-                      <path
-                        d="M6 15 C 62 24, 148 22, 212 8"
-                        stroke="url(#chaskaSwoosh)"
-                        strokeWidth="5"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d="M16 19 C 76 26, 150 23, 204 12"
-                        stroke="#FDE68A"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        opacity="0.7"
-                      />
-                    </svg>
-                  </span>
-                  <span className="inline-block hero-script-red pr-1.5 ml-1.5 sm:ml-2">
-                    {STORE_CONFIG.brandName.split(' ').slice(1).join(' ')}
-                  </span>
-                  <span className="inline-block text-[#0F172A] drop-shadow-[0_2px_2px_rgba(15,23,42,0.2)]">
-                    .
-                  </span>
-                </span>
-                <span className="block font-sans font-extrabold text-[clamp(1.6rem,2.3vw,2.25rem)] leading-[1.08] tracking-tight text-[#0F172A] mt-3 text-balance">
-                  Right to Your Door.
-                </span>
-              </h1>
+        {/* Exact left-aligned stack below the banner */}
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-7 sm:pt-9 pb-4 sm:pb-5 flex flex-col items-start">
+          {/* Badge + Order Now row */}
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 mb-5">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] text-[#15803D] text-[11px] sm:text-xs font-bold whitespace-nowrap shadow-2xs">
+              <Leaf className="w-3.5 h-3.5 fill-[#16A34A]/20 shrink-0" />
+              Fresh, Hot, Delivered Fast
+            </div>
 
-              <p className="text-sm sm:text-[15px] text-[#475569] leading-relaxed max-w-md mb-6">
-                Your everyday food &amp; kitchen store — shop <strong className="text-[#0F172A] font-semibold">Ready to Eat</strong> hot meals, frozen <strong className="text-[#0F172A] font-semibold">Ready to Cook</strong> packs, fresh <strong className="text-[#0F172A] font-semibold">Bakery Items</strong> &amp; daily <strong className="text-[#0F172A] font-semibold">Grocery</strong> essentials in one order.
-              </p>
+            <button
+              type="button"
+              onClick={scrollToMenu}
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-5 sm:px-8 py-2.5 sm:py-3.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] active:scale-[0.98] text-white text-xs sm:text-base font-bold whitespace-nowrap shadow-[0_14px_32px_-8px_rgba(220,38,38,0.65)] transition-all hover:-translate-y-0.5 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DC2626] focus-visible:ring-offset-2"
+            >
+              Order Now
+              <ArrowRight className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
+            </button>
+          </div>
 
-              {/* Hero CTAs */}
-              <div className="flex flex-col sm:flex-row lg:flex-wrap items-stretch sm:items-center gap-3 mb-7">
-                <a
-                  href={waGeneral}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-gradient-to-r from-[#16A34A] to-[#22C55E] hover:from-[#15803D] hover:to-[#16A34A] text-white text-sm font-bold whitespace-nowrap shadow-[0_12px_26px_-10px_rgba(22,163,74,0.65)] transition-all"
-                >
-                  <MessageCircle className="w-[18px] h-[18px]" />
-                  Order on WhatsApp
-                  <ArrowRight className="w-4 h-4" />
-                </a>
+          {/* Description */}
+          <p className="text-sm sm:text-[15px] text-[#475569] leading-relaxed max-w-2xl mb-6">
+            Your everyday food and kitchen store. From crispy snacks to refreshing drinks, we bring taste and quality to your doorstep in Okara.
+          </p>
 
-                <button
-                  type="button"
-                  onClick={() => navigate('/menu')}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white hover:bg-[#FFF6EC] text-[#0F172A] border border-[#CBD5E1] text-sm font-bold whitespace-nowrap transition-colors cursor-pointer shadow-2xs"
-                >
-                  <span className="w-5 h-5 rounded-full border border-[#0F172A]/40 flex items-center justify-center">
-                    <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
-                  </span>
-                  Explore Catalog
-                </button>
-              </div>
-
-              {/* Three Trust Badges */}
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-10 h-10 rounded-full bg-[#FEE2E2] text-[#EA580C] flex items-center justify-center shrink-0">
-                    <Truck className="w-5 h-5" />
-                  </span>
-                  <div className="leading-tight">
-                    <p className="text-xs font-bold text-[#0F172A]">Fast Delivery</p>
-                    <p className="text-[11px] text-[#64748B] tabular-nums">{STORE_CONFIG.delivery.estimatedWindow}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2.5">
-                  <span className="w-10 h-10 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">
-                    <Leaf className="w-5 h-5" />
-                  </span>
-                  <div className="leading-tight">
-                    <p className="text-xs font-bold text-[#0F172A]">100% Fresh</p>
-                    <p className="text-[11px] text-[#64748B]">Quality Guaranteed</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2.5">
-                  <span className="w-10 h-10 rounded-full bg-[#FEF9C3] text-[#EAB308] flex items-center justify-center shrink-0">
-                    <Star className="w-5 h-5 fill-[#F59E0B] text-[#F59E0B]" />
-                  </span>
-                  <div className="leading-tight">
-                    <p className="text-xs font-bold text-[#0F172A] tabular-nums">4.9 Rating</p>
-                    <p className="text-[11px] text-[#64748B]">2k+ Happy Customers</p>
-                  </div>
-                </div>
+          {/* Three Trust Badges in ONE row */}
+          <div className="w-full grid grid-cols-3 gap-2 sm:flex sm:flex-nowrap sm:items-center sm:gap-8">
+            <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5 min-w-0">
+              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#FEE2E2] text-[#EA580C] flex items-center justify-center shrink-0">
+                <Truck className="w-4 h-4 sm:w-5 sm:h-5" />
+              </span>
+              <div className="leading-tight min-w-0">
+                <p className="text-[11px] sm:text-xs font-bold text-[#0F172A]">Fast Delivery</p>
+                <p className="text-[10px] sm:text-[11px] text-[#64748B] tabular-nums">
+                  {STORE_CONFIG.delivery.estimatedWindow}
+                </p>
               </div>
             </div>
 
-            {/* Right Visual Column — Seamless Warm Cream Hero Combo with Cold Drink */}
-            <div className="lg:col-span-7 relative flex items-center justify-center min-h-[340px] sm:min-h-[460px] lg:min-h-[590px] xl:min-h-[640px] bg-[#FFF7EE]/40">
-              <div className="group relative w-full h-full overflow-hidden hero-wide-mask bg-[#FFF7EE]">
-                <SmartImage
-                  src={STORE_CONFIG.heroImages.feast}
-                  alt="Juicy cheeseburger, crispy french fries, chilled cola cold drink, and smoky seekh kebabs on a wooden board"
-                  loading="eager"
-                  className="w-full h-full object-cover object-[50%_54%] scale-[1.02] transition-transform duration-500 group-hover:scale-[1.05]"
-                />
+            <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5 min-w-0">
+              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">
+                <Leaf className="w-4 h-4 sm:w-5 sm:h-5" />
+              </span>
+              <div className="leading-tight min-w-0">
+                <p className="text-[11px] sm:text-xs font-bold text-[#0F172A]">100% Fresh</p>
+                <p className="text-[10px] sm:text-[11px] text-[#64748B]">Quality Guaranteed</p>
               </div>
+            </div>
 
-              {/* Top-right sleek glassmorphic badge */}
-              <div className="hidden sm:flex items-center gap-2.5 absolute top-5 right-5 lg:top-6 lg:right-6 px-4 py-2.5 rounded-2xl bg-white/92 backdrop-blur-md border border-[#EFE7DC] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.18)]">
-                <span className="w-8 h-8 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">
-                  <CheckCircle2 className="w-4 h-4" />
-                </span>
-                <div className="leading-tight">
-                  <p className="text-xs font-bold text-[#0F172A]">4 Complete Categories</p>
-                  <p className="text-[11px] text-[#64748B]">Meals · Frozen · Bakery · Grocery</p>
-                </div>
+            <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-2.5 min-w-0">
+              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#FEF9C3] text-[#EAB308] flex items-center justify-center shrink-0">
+                <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-[#F59E0B] text-[#F59E0B]" />
+              </span>
+              <div className="leading-tight min-w-0">
+                <p className="text-[11px] sm:text-xs font-bold text-[#0F172A] tabular-nums">4.9 Rating</p>
+                <p className="text-[10px] sm:text-[11px] text-[#64748B]">2k+ Happy Customers</p>
               </div>
-
-              {/* Bottom-left sleek glassmorphic badge */}
-              <button
-                type="button"
-                onClick={() => navigate('/menu')}
-                className="hidden sm:flex items-center gap-3 absolute bottom-5 left-5 lg:bottom-6 lg:left-8 px-4 py-3 rounded-2xl bg-white/92 backdrop-blur-md border border-[#EFE7DC] shadow-[0_18px_38px_-12px_rgba(15,23,42,0.2)] hover:-translate-y-0.5 transition-transform cursor-pointer text-left"
-              >
-                <span className="w-10 h-10 rounded-xl bg-[#FEE2E2] text-[#DC2626] flex items-center justify-center shrink-0">
-                  <Truck className="w-5 h-5" />
-                </span>
-                <div className="leading-tight">
-                  <p className="text-xs font-extrabold text-[#0F172A]">Free Delivery</p>
-                  <p className="text-[11px] text-[#64748B] tabular-nums">
-                    On orders over {formatPrice(STORE_CONFIG.delivery.freeThreshold)}
-                  </p>
-                </div>
-              </button>
             </div>
           </div>
         </div>
       </section>
 
       {/* 2. FOUR MAIN CATEGORIES */}
-      <section className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
+      <section id="home-menu" className="scroll-mt-20 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
           <div>
             <h2 className="font-sans text-2xl sm:text-[2rem] font-extrabold text-[#0F172A] tracking-tight">
@@ -284,6 +190,51 @@ export const HomePage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {categories.map((category) => {
             const theme = CATEGORY_THEMES[category.slug];
+            if (category.comingSoon) {
+              return (
+                <div
+                  key={category.slug}
+                  aria-disabled="true"
+                  className={`flex flex-col text-left bg-white rounded-2xl overflow-hidden border ${theme.ringColor} shadow-[0_10px_28px_-16px_rgba(15,23,42,0.12)] cursor-not-allowed select-none`}
+                >
+                  <div className={`relative aspect-[16/10] w-full p-2.5 bg-gradient-to-br ${theme.frameBg}`}>
+                    <div className="relative w-full h-full rounded-xl overflow-hidden shadow-sm">
+                      <SmartImage
+                        src={category.image}
+                        alt={`${category.name} — Coming Soon`}
+                        className="w-full h-full object-cover grayscale-[40%] opacity-75"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/35 to-[#0F172A]/15 flex items-center justify-center p-2 pb-9">
+                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0F172A] text-[#FACC15] text-xs font-extrabold tracking-wide shadow-md border border-white/15">
+                          <Clock className="w-3.5 h-3.5" />
+                          Coming Soon
+                        </span>
+                      </div>
+                      <h3 className="absolute bottom-2.5 left-3 right-3 font-sans text-lg sm:text-xl font-extrabold text-white leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)] truncate">
+                        {category.name}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <div className="px-4 py-3.5 flex items-center justify-between gap-3 w-full bg-white">
+                    <div className="min-w-0">
+                      <p className="text-xs text-[#94A3B8] truncate">
+                        {category.tagline}
+                      </p>
+                      <p className="text-[11px] font-bold text-[#B45309] mt-0.5">
+                        Coming Soon
+                      </p>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="w-9 h-9 rounded-full bg-[#F1F5F9] text-[#94A3B8] flex items-center justify-center shrink-0"
+                    >
+                      <Clock className="w-4 h-4" />
+                    </span>
+                  </div>
+                </div>
+              );
+            }
             return (
               <button
                 key={category.slug}
@@ -292,20 +243,21 @@ export const HomePage: React.FC = () => {
                 className={`group flex flex-col text-left bg-white rounded-2xl overflow-hidden border ${theme.ringColor} shadow-[0_10px_28px_-16px_rgba(15,23,42,0.16)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_36px_-14px_rgba(15,23,42,0.22)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EA580C]`}
               >
                 <div className={`relative aspect-[16/10] w-full p-2.5 bg-gradient-to-br ${theme.frameBg}`}>
-                  <div className="w-full h-full rounded-xl overflow-hidden shadow-sm">
+                  <div className="relative w-full h-full rounded-xl overflow-hidden shadow-sm">
                     <SmartImage
                       src={category.image}
                       alt={`${category.name} — ${category.tagline}`}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/25 to-transparent pointer-events-none" />
+                    <h3 className="absolute bottom-2.5 left-3 right-3 font-sans text-lg sm:text-xl font-extrabold text-white leading-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.45)] truncate">
+                      {category.name}
+                    </h3>
                   </div>
                 </div>
 
                 <div className="px-4 py-3.5 flex items-center justify-between gap-3 w-full bg-white">
                   <div className="min-w-0">
-                    <h3 className="font-sans text-base font-extrabold text-[#0F172A] truncate">
-                      {category.name}
-                    </h3>
                     <p className="text-xs text-[#64748B] truncate">
                       {category.tagline}
                     </p>
@@ -355,22 +307,24 @@ export const HomePage: React.FC = () => {
             >
               All
             </button>
-            {categories.map((cat) => (
-              <button
-                key={cat.slug}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === cat.slug}
-                onClick={() => setActiveTab(cat.slug)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                  activeTab === cat.slug
-                    ? 'bg-[#0F172A] text-white shadow-xs'
-                    : 'bg-white border border-[#E2E8F0] text-[#334155] hover:border-[#0F172A]'
-                }`}
-              >
-                {cat.name}
-              </button>
-            ))}
+            {categories
+              .filter((cat) => !cat.comingSoon)
+              .map((cat) => (
+                <button
+                  key={cat.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === cat.slug}
+                  onClick={() => setActiveTab(cat.slug)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    activeTab === cat.slug
+                      ? 'bg-[#0F172A] text-white shadow-xs'
+                      : 'bg-white border border-[#E2E8F0] text-[#334155] hover:border-[#0F172A]'
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              ))}
           </div>
         </div>
 
