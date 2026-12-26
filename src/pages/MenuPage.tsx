@@ -370,20 +370,10 @@ export const MenuPage: React.FC<MenuPageProps> = ({
   const activeSubCategoryLead = subCategoryProducts[0];
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-      {/* Persistent Back to Home Bar */}
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8 md:pt-5 md:pb-12">
+      {/* Category Actions & Breadcrumb Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#EFE7DC] hover:border-[#EA580C] text-[#0F172A] hover:text-[#EA580C] text-xs font-bold shadow-2xs transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <Home className="w-3.5 h-3.5" />
-            Back to Home
-          </button>
-
           {activeCategoryInfo && (
             <button
               type="button"

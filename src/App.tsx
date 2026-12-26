@@ -19,7 +19,7 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { LegalPage } from './pages/LegalPage';
 import { AdminPage } from './pages/AdminPage';
-import { Clock } from 'lucide-react';
+import { ArrowLeft, Clock, Home } from 'lucide-react';
 import { CATEGORIES } from './data/menuData';
 import { toSubCategorySlug } from './data/grocerySubMenus';
 import { isCategoryComingSoon } from './utils/availability';
@@ -60,8 +60,11 @@ const ComingSoonPage: React.FC<{ title: string }> = ({ title }) => {
   );
 };
 
+const NAV_PILL_CLASS =
+  'inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#EFE7DC] hover:border-[#EA580C] text-[#0F172A] hover:text-[#EA580C] text-xs font-bold shadow-2xs transition-colors cursor-pointer';
+
 const AppRouter: React.FC = () => {
-  const { currentPath } = useStore();
+  const { currentPath, navigate, goBack } = useStore();
 
   const renderPage = () => {
     if (currentPath.startsWith('/product/')) {
@@ -133,7 +136,31 @@ const AppRouter: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col bg-[#FBF9F5] text-[#111827]">
       <Header />
-      <main className="flex-1 w-full">{renderPage()}</main>
+      <main className="flex-1 w-full">
+        {currentPath !== '/' && (
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={goBack}
+                className={NAV_PILL_CLASS}
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Back
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className={NAV_PILL_CLASS}
+              >
+                <Home className="w-3.5 h-3.5" />
+                Back to Home
+              </button>
+            </div>
+          </div>
+        )}
+        {renderPage()}
+      </main>
       <Footer />
 
       <SearchModal />

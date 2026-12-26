@@ -1,12 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft,
   Check,
   Clock,
   Flame,
   Gift,
   Heart,
-  Home,
   MessageCircle,
   Minus,
   Plus,
@@ -21,7 +19,6 @@ import { buildWhatsAppUrl, createSingleProductWhatsAppMessage } from '../utils/w
 import { SmartImage } from '../components/SmartImage';
 import { ProductCard } from '../components/ProductCard';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { GROCERY_BRAND_SIZE_SUB_CATEGORIES, toSubCategorySlug } from '../data/grocerySubMenus';
 
 interface ProductDetailPageProps {
   slug: string;
@@ -131,44 +128,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
   );
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#52525B] mb-6 flex-wrap">
-        <button
-          type="button"
-          onClick={() => navigate('/')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#EFE7DC] hover:border-[#EA580C] font-bold text-[#0F172A] hover:text-[#EA580C] transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <Home className="w-3.5 h-3.5" />
-          Home
-        </button>
-        <span aria-hidden="true">/</span>
-        <button
-          type="button"
-          onClick={() => navigate(`/${product.category}`)}
-          className="font-semibold text-[#334155] hover:text-[#EA580C] cursor-pointer"
-        >
-          {product.categoryLabel}
-        </button>
-        {product.category === 'grocery' &&
-          product.subCategory &&
-          GROCERY_BRAND_SIZE_SUB_CATEGORIES.has(product.subCategory) && (
-            <>
-              <span aria-hidden="true">/</span>
-              <button
-                type="button"
-                onClick={() => navigate(`/grocery/${toSubCategorySlug(product.subCategory!)}`)}
-                className="font-semibold text-[#334155] hover:text-[#EA580C] cursor-pointer"
-              >
-                {product.subCategory}
-              </button>
-            </>
-          )}
-        <span aria-hidden="true">/</span>
-        <span className="truncate text-[#64748B]">{product.name}</span>
-      </nav>
-
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8 md:pt-5 md:pb-12">
       {/* Main 2-Column Purchase Module */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start mb-16">
         {/* Left: Product Gallery */}

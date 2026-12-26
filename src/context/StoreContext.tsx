@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   collection,
   deleteDoc,
@@ -57,6 +57,7 @@ interface ToastState {
 interface StoreContextValue {
   currentPath: string;
   navigate: (path: string) => void;
+  goBack: () => void;
 
   products: Product[];
   categories: CategoryInfo[];
@@ -245,6 +246,10 @@ function getSeoMeta(path: string, products: Product[]): { title: string; descrip
 
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentPath, setCurrentPath] = useState<string>(readHashPath);
+  const currentPathRef = useRef<string>(currentPath);
+  currentPathRef.current = currentPath;
+  const historyRef = useRef<string[]>([]);
+  const skipNextHashPushRef = useRef<boolean>(false);
   const [overridesMap, setOverridesMap] = useState<Record<string, ProductOverride>>({});
   const [cart, setCart] = useLocalStorage<CartItem[]>('spice_avenue_cart_v1', []);
   const [wishlist, setWishlist] = useLocalStorage<string[]>('spice_avenue_wishlist_v1', []);
@@ -424,7 +429,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Sync hash routing for seamless static/Hostinger deployment
   useEffect(() => {
     const handleHashChange = () => {
-      setCurrentPath(readHashPath());
+      const next = readHashPath();
+      if (!skipNextHashPushRef.current && next !== currentPathRef.current) {
+        historyRef.current.push(currentPathRef.current);
+        if (historyRef.current.length > 50) {
+          historyRef.current.shift();
+        }
+      }
+      skipNextHashPushRef.current = false;
+      currentPathRef.current = next;
+      setCurrentPath(next);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     window.addEventListener('hashchange', handleHashChange);
@@ -494,12 +508,45 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     ) {
       return;
     }
+    if (normalized !== currentPathRef.current) {
+      historyRef.current.push(currentPathRef.current);
+      if (historyRef.current.length > 50) {
+        historyRef.current.shift();
+      }
+    }
     if (window.location.hash !== `#${normalized}`) {
+      skipNextHashPushRef.current = true;
       window.location.hash = `#${normalized}`;
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    currentPathRef.current = normalized;
     setCurrentPath(normalized);
+    setMobileMenuOpen(false);
+    setSearchOpen(false);
+    setCartDrawerOpen(false);
+    setAccountDrawerOpen(false);
+  }, []);
+
+  const goBack = useCallback(() => {
+    let target: string | undefined;
+    while (historyRef.current.length > 0) {
+      const candidate = historyRef.current.pop();
+      if (candidate && candidate !== currentPathRef.current) {
+        target = candidate;
+        break;
+      }
+    }
+    const next = target || '/';
+    if (next !== currentPathRef.current) {
+      if (window.location.hash !== `#${next}`) {
+        skipNextHashPushRef.current = true;
+        window.location.hash = `#${next}`;
+      }
+      currentPathRef.current = next;
+      setCurrentPath(next);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setMobileMenuOpen(false);
     setSearchOpen(false);
     setCartDrawerOpen(false);
@@ -671,6 +718,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       value={{
         currentPath,
         navigate,
+        goBack,
         products,
         categories,
         overridesMap,
