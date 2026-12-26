@@ -237,3 +237,64 @@ test('every product has an explicit inStock boolean with only Biryani marked out
     );
   }
 });
+
+test('Cake Rusk, Biscuits, and Fruit Cake have exact 250g/500g/1 KG options defaulting to 250g', () => {
+  const cakeRusk = getProductById('classic-cake-rusk')!;
+  const biscuits = getProductById('butter-jeera-biscuits')!;
+  const fruitCake = getProductById('rich-fruit-cake')!;
+
+  const expectedRuskBiscuits = [
+    { id: '250g', label: '250g', price: 245 },
+    { id: '500g', label: '500g', price: 490 },
+    { id: '1kg', label: '1 KG', price: 950 },
+  ];
+  const expectedFruitCake = [
+    { id: '250g', label: '250g', price: 245 },
+    { id: '500g', label: '500g', price: 490 },
+    { id: '1kg', label: '1 KG', price: 900 },
+  ];
+
+  for (const item of [cakeRusk, biscuits, fruitCake]) {
+    assert.equal(item.category, 'bakery');
+    assert.equal(item.price, 245);
+    assert.equal(item.serving, '250g Pack');
+  }
+  assert.deepEqual(cakeRusk.weightOptions, expectedRuskBiscuits);
+  assert.deepEqual(biscuits.weightOptions, expectedRuskBiscuits);
+  assert.deepEqual(fruitCake.weightOptions, expectedFruitCake);
+
+  const items: CartItem[] = [
+    {
+      cartKey: buildCartKey(cakeRusk.id, 'Standard', '', '250g'),
+      productId: cakeRusk.id,
+      quantity: 1,
+      spiceLevel: 'Standard',
+      selectedAddOns: [],
+      selectedWeight: cakeRusk.weightOptions![0],
+    },
+    {
+      cartKey: buildCartKey(biscuits.id, 'Standard', '', '500g'),
+      productId: biscuits.id,
+      quantity: 1,
+      spiceLevel: 'Standard',
+      selectedAddOns: [],
+      selectedWeight: biscuits.weightOptions![1],
+    },
+    {
+      cartKey: buildCartKey(fruitCake.id, 'Standard', '', '1kg'),
+      productId: fruitCake.id,
+      quantity: 1,
+      spiceLevel: 'Standard',
+      selectedAddOns: [],
+      selectedWeight: fruitCake.weightOptions![2],
+    },
+  ];
+
+  const summary = calculateCartSummary(items);
+  assert.equal(summary.subtotal, 245 + 490 + 900);
+
+  const msg = createCartWhatsAppMessage(items);
+  assert.ok(msg.includes('1. *1x Cake Rusk (250g)* - Rs. 245'), msg);
+  assert.ok(msg.includes('2. *1x Biscuits (500g)* - Rs. 490'), msg);
+  assert.ok(msg.includes('3. *1x Fruit Cake (1 KG)* - Rs. 900'), msg);
+});

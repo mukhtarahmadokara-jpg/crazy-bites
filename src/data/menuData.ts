@@ -71,6 +71,18 @@ const FROZEN_WEIGHT_OPTIONS: WeightOption[] = [
   { id: '1kg', label: '1 KG', price: 1400 },
 ];
 
+const BAKERY_RUSK_BISCUIT_WEIGHTS: WeightOption[] = [
+  { id: '250g', label: '250g', price: 245 },
+  { id: '500g', label: '500g', price: 490 },
+  { id: '1kg', label: '1 KG', price: 950 },
+];
+
+const BAKERY_FRUIT_CAKE_WEIGHTS: WeightOption[] = [
+  { id: '250g', label: '250g', price: 245 },
+  { id: '500g', label: '500g', price: 490 },
+  { id: '1kg', label: '1 KG', price: 900 },
+];
+
 export const PRODUCTS: Product[] = [
   // =========================================================
   // 1. READY TO EAT (Exact 13-item Menu)
@@ -860,7 +872,7 @@ export const PRODUCTS: Product[] = [
     category: 'bakery',
     categoryLabel: 'Bakery Items',
     subCategory: 'Cake Rusk',
-    price: 950,
+    price: 245,
     description:
       'Twice-baked golden sponge rusks studded with subtle green cardamom—extra crisp for dipping into evening chai.',
     longDescription:
@@ -871,7 +883,8 @@ export const PRODUCTS: Product[] = [
     rating: 4.9,
     reviewCount: 304,
     prepTime: 'Ready now',
-    serving: 'Per Kg',
+    serving: '250g Pack',
+    weightOptions: BAKERY_RUSK_BISCUIT_WEIGHTS,
     defaultSpice: 'Standard',
     availableSpiceLevels: ['Standard'],
     ingredients: [
@@ -891,7 +904,7 @@ export const PRODUCTS: Product[] = [
     category: 'bakery',
     categoryLabel: 'Bakery Items',
     subCategory: 'Biscuits',
-    price: 950,
+    price: 245,
     description:
       'Melt-in-mouth sweet-and-salty bakery biscuits baked fresh daily—perfect alongside hot morning or evening tea.',
     longDescription:
@@ -902,7 +915,8 @@ export const PRODUCTS: Product[] = [
     rating: 4.8,
     reviewCount: 167,
     prepTime: 'Ready now',
-    serving: 'Per Kg',
+    serving: '250g Pack',
+    weightOptions: BAKERY_RUSK_BISCUIT_WEIGHTS,
     defaultSpice: 'Standard',
     availableSpiceLevels: ['Standard'],
     ingredients: [
@@ -921,7 +935,7 @@ export const PRODUCTS: Product[] = [
     category: 'bakery',
     categoryLabel: 'Bakery Items',
     subCategory: 'Fruit Cake',
-    price: 950,
+    price: 245,
     description:
       'Moist golden tea-time loaf generously loaded with plump raisins, candied cherries, orange peel, and toasted almond slivers.',
     longDescription:
@@ -932,7 +946,8 @@ export const PRODUCTS: Product[] = [
     rating: 4.9,
     reviewCount: 218,
     prepTime: 'Ready now',
-    serving: 'Per Kg',
+    serving: '250g Pack',
+    weightOptions: BAKERY_FRUIT_CAKE_WEIGHTS,
     defaultSpice: 'Standard',
     availableSpiceLevels: ['Standard'],
     ingredients: [
