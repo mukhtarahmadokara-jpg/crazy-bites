@@ -83,6 +83,32 @@ const BAKERY_FRUIT_CAKE_WEIGHTS: WeightOption[] = [
   { id: '1kg', label: '1 KG', price: 900 },
 ];
 
+const KARAHI_WEIGHT_OPTIONS: WeightOption[] = [
+  { id: '500g', label: '500g', price: 799 },
+  { id: '1kg', label: '1 KG', price: 1599 },
+];
+
+const ACHAR_GOSHT_WEIGHT_OPTIONS: WeightOption[] = [
+  { id: '500g', label: '500g', price: 800 },
+  { id: '1kg', label: '1 KG', price: 1600 },
+];
+
+const QORMA_WEIGHT_OPTIONS: WeightOption[] = [
+  { id: '500g', label: '500g', price: 699 },
+  { id: '1kg', label: '1 KG', price: 1399 },
+];
+
+const KOFTA_PORTION_OPTIONS: WeightOption[] = [
+  { id: '6pcs', label: '6 Pieces', price: 700 },
+  { id: '12pcs', label: '12 Pieces', price: 1500 },
+];
+
+const CHEESE_WEIGHT_OPTIONS: WeightOption[] = [
+  { id: '250g', label: '250g', price: 440 },
+  { id: '500g', label: '500g', price: 880 },
+  { id: '1kg', label: '1 KG', price: 1650 },
+];
+
 export const PRODUCTS: Product[] = [
   // =========================================================
   // 1. READY TO EAT (Exact 13-item Menu)
@@ -433,7 +459,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-eat',
     categoryLabel: 'Ready to Eat',
     subCategory: 'Chicken Karahi',
-    price: 1650,
+    price: 799,
     description:
       'Half kg tender bone-in meat seared in an iron wok with vine-ripened tomatoes, cracked black pepper, julienned ginger, and green chilies.',
     longDescription:
@@ -444,7 +470,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.9,
     reviewCount: 512,
     prepTime: '25 min',
-    serving: 'Half Kg · Serves 2',
+    serving: '500g · Serves 2',
     calories: '940 kcal',
     defaultSpice: 'Medium',
     availableSpiceLevels: ['Mild', 'Medium', 'Spicy', 'Extra Hot'],
@@ -457,6 +483,7 @@ export const PRODUCTS: Product[] = [
     ],
     addOns: [],
     inStock: true,
+    weightOptions: KARAHI_WEIGHT_OPTIONS,
     reviews: [
       {
         id: 'r6',
@@ -474,7 +501,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-eat',
     categoryLabel: 'Ready to Eat',
     subCategory: 'Chicken Karahi',
-    price: 1750,
+    price: 800,
     description:
       'Tangy pickled-spice meat karahi simmered in tomato yogurt masala with stuffed green chilies, fennel, nigella, and mustard seeds.',
     longDescription:
@@ -485,7 +512,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.9,
     reviewCount: 234,
     prepTime: '26 min',
-    serving: 'Half Kg · Serves 2',
+    serving: '500g · Serves 2',
     calories: '980 kcal',
     defaultSpice: 'Spicy',
     availableSpiceLevels: ['Mild', 'Medium', 'Spicy', 'Extra Hot'],
@@ -498,6 +525,7 @@ export const PRODUCTS: Product[] = [
     ],
     addOns: [],
     inStock: true,
+    weightOptions: ACHAR_GOSHT_WEIGHT_OPTIONS,
     reviews: [],
   },
   {
@@ -507,7 +535,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-eat',
     categoryLabel: 'Ready to Eat',
     subCategory: 'Chicken Karahi',
-    price: 1450,
+    price: 699,
     description:
       'Velvety royal Shahi Korma slow-simmered in golden caramelized onion yogurt gravy with cardamom, cloves, and toasted almond slivers.',
     longDescription:
@@ -518,7 +546,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.8,
     reviewCount: 196,
     prepTime: '22 min',
-    serving: 'Half Kg · Serves 2',
+    serving: '500g · Serves 2',
     calories: '890 kcal',
     defaultSpice: 'Medium',
     availableSpiceLevels: ['Mild', 'Medium', 'Spicy'],
@@ -531,6 +559,7 @@ export const PRODUCTS: Product[] = [
     ],
     addOns: [],
     inStock: true,
+    weightOptions: QORMA_WEIGHT_OPTIONS,
     reviews: [],
   },
   {
@@ -540,7 +569,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-eat',
     categoryLabel: 'Ready to Eat',
     subCategory: 'Chicken Karahi',
-    price: 1290,
+    price: 700,
     description:
       'Juicy hand-rolled spiced meatballs simmered in rich onion-tomato masala gravy with halved boiled eggs and fresh herbs.',
     longDescription:
@@ -550,7 +579,7 @@ export const PRODUCTS: Product[] = [
     rating: 4.8,
     reviewCount: 158,
     prepTime: '20 min',
-    serving: '6 Koftas + Eggs · Serves 2',
+    serving: '6 Pieces · Serves 1–2',
     calories: '760 kcal',
     defaultSpice: 'Medium',
     availableSpiceLevels: ['Mild', 'Medium', 'Spicy'],
@@ -562,6 +591,7 @@ export const PRODUCTS: Product[] = [
     ],
     addOns: [],
     inStock: true,
+    weightOptions: KOFTA_PORTION_OPTIONS,
     reviews: [],
   },
 
@@ -808,7 +838,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-cook',
     categoryLabel: 'Ready to Cook',
     subCategory: 'Cheese & Dairy',
-    price: 780,
+    price: 440,
     description:
       'Creamy pure white pizza mozzarella cheese with rich stretch and gentle milky flavor—ideal for pizzas, pastas, and toasted melts.',
     longDescription:
@@ -829,6 +859,7 @@ export const PRODUCTS: Product[] = [
     ],
     addOns: [],
     inStock: true,
+    weightOptions: CHEESE_WEIGHT_OPTIONS,
     reviews: [],
   },
   {
@@ -838,7 +869,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-cook',
     categoryLabel: 'Ready to Cook',
     subCategory: 'Cheese & Dairy',
-    price: 820,
+    price: 440,
     description:
       'Rich golden yellow cheddar cheese with smooth savory tang—perfect for burgers, sandwiches, fries, and creamy sauces.',
     longDescription:
@@ -859,6 +890,7 @@ export const PRODUCTS: Product[] = [
     ],
     addOns: [],
     inStock: true,
+    weightOptions: CHEESE_WEIGHT_OPTIONS,
     reviews: [],
   },
 
@@ -2485,12 +2517,22 @@ export function setLiveProductOverrides(
 }
 
 export function getProductBySlug(slug: string): Product | undefined {
-  const base = PRODUCTS.find((p) => p.slug === slug);
+  const base = PRODUCTS.find(
+    (p) =>
+      p.slug === slug ||
+      (slug === 'qorma' && p.slug === 'korma') ||
+      (slug === 'karahi-gosht' && p.slug === 'chicken-karahi')
+  );
   return base ? mergeProductWithOverride(base, liveOverridesMap[base.id]) : undefined;
 }
 
 export function getProductById(id: string): Product | undefined {
-  const base = PRODUCTS.find((p) => p.id === id);
+  const base = PRODUCTS.find(
+    (p) =>
+      p.id === id ||
+      (id === 'qorma' && p.id === 'korma') ||
+      (id === 'karahi-gosht' && p.id === 'chicken-karahi')
+  );
   return base ? mergeProductWithOverride(base, liveOverridesMap[base.id]) : undefined;
 }
 

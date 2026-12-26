@@ -298,3 +298,49 @@ test('Cake Rusk, Biscuits, and Fruit Cake have exact 250g/500g/1 KG options defa
   assert.ok(msg.includes('2. *1x Biscuits (500g)* - Rs. 490'), msg);
   assert.ok(msg.includes('3. *1x Fruit Cake (1 KG)* - Rs. 900'), msg);
 });
+
+test('updated product prices and variants for Qorma, Kofta, Karahi Gosht, Achar Gosht, and Cheeses', () => {
+  const qorma = getProductById('qorma') || getProductById('korma')!;
+  assert.equal(qorma.price, 699);
+  assert.deepEqual(qorma.weightOptions, [
+    { id: '500g', label: '500g', price: 699 },
+    { id: '1kg', label: '1 KG', price: 1399 },
+  ]);
+
+  const kofta = getProductById('kofta')!;
+  assert.equal(kofta.price, 700);
+  assert.deepEqual(kofta.weightOptions, [
+    { id: '6pcs', label: '6 Pieces', price: 700 },
+    { id: '12pcs', label: '12 Pieces', price: 1500 },
+  ]);
+
+  const karahi = getProductById('karahi-gosht') || getProductById('chicken-karahi')!;
+  assert.equal(karahi.price, 799);
+  assert.deepEqual(karahi.weightOptions, [
+    { id: '500g', label: '500g', price: 799 },
+    { id: '1kg', label: '1 KG', price: 1599 },
+  ]);
+
+  const achar = getProductById('achar-gosht')!;
+  assert.equal(achar.price, 800);
+  assert.deepEqual(achar.weightOptions, [
+    { id: '500g', label: '500g', price: 800 },
+    { id: '1kg', label: '1 KG', price: 1600 },
+  ]);
+
+  const mozzarella = getProductById('mozzarella-cheese')!;
+  assert.equal(mozzarella.price, 440);
+  assert.deepEqual(mozzarella.weightOptions, [
+    { id: '250g', label: '250g', price: 440 },
+    { id: '500g', label: '500g', price: 880 },
+    { id: '1kg', label: '1 KG', price: 1650 },
+  ]);
+
+  const cheddar = getProductById('cheddar-cheese')!;
+  assert.equal(cheddar.price, 440);
+  assert.deepEqual(cheddar.weightOptions, [
+    { id: '250g', label: '250g', price: 440 },
+    { id: '500g', label: '500g', price: 880 },
+    { id: '1kg', label: '1 KG', price: 1650 },
+  ]);
+});
