@@ -143,14 +143,22 @@ test('WhatsApp messages clearly include selected weight and price with no add-on
   assert.doesNotMatch(cartMsg, /Extra Insulated Cold Pack/i);
 });
 
-test('Shami Kebab & Egg Burger is listed in Ready to Eat Burgers', () => {
-  const burger = getProductById('shami-kebab-egg-burger');
-  assert.ok(burger, 'shami-kebab-egg-burger should exist');
-  assert.equal(burger.category, 'ready-to-eat');
-  assert.equal(burger.subCategory, 'Burgers');
-  assert.equal(burger.name, 'Shami Kebab & Egg Burger');
-  assert.equal(burger.price, 250);
-  assert.equal(burger.image, '/src/assets/images/shami_egg_burger_1798229165882.jpg');
+test('Burger prices in Ready to Eat category match requested prices', () => {
+  const shami = getProductById('shami-kebab-egg-burger');
+  assert.ok(shami, 'shami-kebab-egg-burger should exist');
+  assert.equal(shami.category, 'ready-to-eat');
+  assert.equal(shami.subCategory, 'Burgers');
+  assert.equal(shami.name, 'Shami Kebab & Egg Burger');
+  assert.equal(shami.price, 250);
+  assert.equal(shami.image, '/src/assets/images/shami_egg_burger_1798229165882.jpg');
+
+  const doublePatty = getProductById('double-patty-burger');
+  assert.ok(doublePatty, 'double-patty-burger should exist');
+  assert.equal(doublePatty.price, 550);
+
+  const singlePatty = getProductById('single-patty-burger');
+  assert.ok(singlePatty, 'single-patty-burger should exist');
+  assert.equal(singlePatty.price, 380);
 });
 
 test('DELIVERY_AREAS includes all requested surrounding areas with no duplicates', () => {

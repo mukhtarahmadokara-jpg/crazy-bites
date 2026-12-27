@@ -1,14 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Check,
   Clock,
   Flame,
   Gift,
-  Heart,
   MessageCircle,
-  Minus,
-  Plus,
-  ShoppingBag,
   Star,
   Users,
 } from 'lucide-react';
@@ -18,6 +13,7 @@ import { formatOptionServing, formatPrice, isPieceOption } from '../utils/format
 import { buildWhatsAppUrl, createSingleProductWhatsAppMessage } from '../utils/whatsapp';
 import { SmartImage } from '../components/SmartImage';
 import { ProductCard } from '../components/ProductCard';
+import ProductActions from '../components/ProductActions';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
 interface ProductDetailPageProps {
@@ -25,16 +21,14 @@ interface ProductDetailPageProps {
 }
 
 export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) => {
-  const { navigate, addToCart, toggleWishlist, isWishlisted, showToast, products, getProductBySlug } = useStore();
+  const { navigate, showToast, products, getProductBySlug } = useStore();
   const product = getProductBySlug(slug);
 
   const [spiceLevel, setSpiceLevel] = useState<SpiceLevel>(product?.defaultSpice || 'Medium');
   const [selectedWeight, setSelectedWeight] = useState<WeightOption | undefined>(
     product?.weightOptions?.[0]
   );
-  const [quantity, setQuantity] = useState(1);
   const [notes, setNotes] = useState('');
-  const [justAdded, setJustAdded] = useState(false);
 
   // Locally saved user reviews keyed by product id
   const [customReviews, setCustomReviews] = useLocalStorage<Record<string, ProductReview[]>>(
@@ -49,7 +43,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
     if (product) {
       setSpiceLevel(product.defaultSpice);
       setSelectedWeight(product.weightOptions?.[0]);
-      setQuantity(1);
       setNotes('');
     }
   }, [product?.id]);
@@ -78,26 +71,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
     );
   }
 
-  const saved = isWishlisted(product.id);
   const outOfStock = !product.inStock;
   const activePrice = selectedWeight ? selectedWeight.price : product.price;
-  const unitPrice = activePrice;
-  const lineTotal = unitPrice * quantity;
 
   const allReviews = [...(customReviews[product.id] || []), ...product.reviews];
-
-  const handleAddToCart = () => {
-    if (outOfStock) return;
-    addToCart(product.id, {
-      quantity,
-      spiceLevel,
-      weight: selectedWeight,
-      notes,
-      openDrawer: true,
-    });
-    setJustAdded(true);
-    window.setTimeout(() => setJustAdded(false), 1400);
-  };
 
   const handleSubmitReview = (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,7 +101,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
   };
 
   const waHref = buildWhatsAppUrl(
-    createSingleProductWhatsAppMessage(product, quantity, spiceLevel, notes, selectedWeight)
+    createSingleProductWhatsAppMessage(product, 1, spiceLevel, notes, selectedWeight)
   );
 
   return (
@@ -311,96 +288,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
 
           {/* Quantity + CTAs */}
           {product.price > 0 ? (
-            <div className="pt-2 space-y-3">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <div className={`inline-flex items-center justify-between border border-[#E6DFD3] rounded-xl bg-white px-1 h-12 sm:w-36 shrink-0 ${outOfStock ? 'opacity-50' : ''}`}>
-                  <button
-                    type="button"
-                    disabled={outOfStock}
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    aria-label="Decrease quantity"
-                    className="w-10 h-10 flex items-center justify-center text-[#111827] hover:bg-[#F3EFE8] rounded-lg cursor-pointer disabled:cursor-not-allowed"
-                  >
-                    <Minus className="w-4 h-4" />
-                  </button>
-                  <span className="text-sm font-bold tabular-nums">{quantity}</span>
-                  <button
-                    type="button"
-                    disabled={outOfStock}
-                    onClick={() => setQuantity((q) => q + 1)}
-                    aria-label="Increase quantity"
-                    className="w-10 h-10 flex items-center justify-center text-[#111827] hover:bg-[#F3EFE8] rounded-lg cursor-pointer disabled:cursor-not-allowed"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {outOfStock ? (
-                  <button
-                    type="button"
-                    disabled
-                    className="flex-1 h-12 px-6 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 bg-[#CBD5E1] text-[#475569] cursor-not-allowed"
-                  >
-                    Out of Stock
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleAddToCart}
-                    className={`flex-1 h-12 px-6 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                      justAdded
-                        ? 'bg-[#15803D] text-white'
-                        : 'bg-[#C2271D] hover:bg-[#9F1F17] text-white'
-                    }`}
-                  >
-                    {justAdded ? (
-                      <>
-                        <Check className="w-4 h-4" />
-                        Added to Cart
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag className="w-4 h-4" />
-                        Add to Cart — <span className="tabular-nums">{formatPrice(lineTotal)}</span>
-                      </>
-                    )}
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => toggleWishlist(product.id)}
-                  aria-label={saved ? 'Remove from favorites' : 'Save to favorites'}
-                  className={`h-12 w-full sm:w-12 rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
-                    saved
-                      ? 'bg-[#C2271D]/10 border-[#C2271D] text-[#C2271D]'
-                      : 'bg-white border-[#E6DFD3] text-[#111827] hover:border-[#0F172A]'
-                  }`}
-                >
-                  <Heart className={`w-5 h-5 ${saved ? 'fill-current' : ''}`} />
-                </button>
-              </div>
-
-              {outOfStock ? (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full h-12 px-6 rounded-xl bg-[#E2E8F0] text-[#64748B] text-sm font-semibold flex items-center justify-center gap-2 cursor-not-allowed"
-                >
-                  Currently Out of Stock
-                </button>
-              ) : (
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full h-12 px-6 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  Order Directly on WhatsApp ({formatPrice(lineTotal)})
-                </a>
-              )}
-            </div>
+            <ProductActions
+              product={product}
+              selectedWeight={selectedWeight}
+              spiceLevel={spiceLevel}
+              notes={notes}
+            />
           ) : (
             <div className="pt-2 space-y-3">
               <div className="p-4 rounded-xl bg-[#FFF6EC] border border-[#FED7AA] text-sm text-[#475569]">

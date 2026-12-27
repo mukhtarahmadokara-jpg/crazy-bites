@@ -73,14 +73,16 @@ interface StoreContextValue {
   promoCode: string;
   setPromoCode: (code: string) => void;
   addToCart: (
-    productId: string,
-    options?: {
-      quantity?: number;
-      spiceLevel?: SpiceLevel;
-      weight?: WeightOption;
-      notes?: string;
-      openDrawer?: boolean;
-    }
+    productOrId: string | { id: string },
+    optionsOrQty?:
+      | number
+      | {
+          quantity?: number;
+          spiceLevel?: SpiceLevel;
+          weight?: WeightOption;
+          notes?: string;
+          openDrawer?: boolean;
+        }
   ) => void;
   removeFromCart: (cartKey: string) => void;
   updateCartQuantity: (cartKey: string, delta: number) => void;
@@ -561,21 +563,30 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const addToCart = useCallback(
     (
-      productId: string,
-      options?: {
-        quantity?: number;
-        spiceLevel?: SpiceLevel;
-        weight?: WeightOption;
-        notes?: string;
-        openDrawer?: boolean;
-      }
+      productOrId: string | { id: string },
+      optionsOrQty?:
+        | number
+        | {
+            quantity?: number;
+            spiceLevel?: SpiceLevel;
+            weight?: WeightOption;
+            notes?: string;
+            openDrawer?: boolean;
+          }
     ) => {
+      const productId = typeof productOrId === 'string' ? productOrId : productOrId?.id;
+      if (!productId) return;
       const product = getProductById(productId);
       if (!product) return;
       if (!product.inStock) {
         showToast(`${product.name} is currently out of stock`, 'error');
         return;
       }
+
+      const options =
+        typeof optionsOrQty === 'number'
+          ? { quantity: optionsOrQty, openDrawer: true }
+          : optionsOrQty;
 
       const quantity = Math.max(1, options?.quantity ?? 1);
       const spiceLevel = options?.spiceLevel ?? product.defaultSpice;

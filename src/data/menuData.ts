@@ -6,7 +6,7 @@ export const CATEGORY_IMAGES = {
   kebab: '/src/assets/images/category_kebab_1798055713271.jpg',
   karahi: '/src/assets/images/category_karahi_1798055712983.jpg',
   biryani: '/src/assets/images/category_biryani_1798055713711.jpg',
-  readyToCook: '/src/assets/images/category_ready_to_cook_1798087648078.jpg',
+  readyToCook: '/src/assets/images/category_frozen_ready_to_cook_1798397429216.jpg',
   bakery: '/src/assets/images/category_bakery_1798087649943.jpg',
   grocery: '/src/assets/images/category_grocery_essentials_1798088206027.jpg',
 };
@@ -30,6 +30,7 @@ export const PRODUCT_IMAGES = {
   shampooVatika: '/src/assets/images/shampoo_vatika_1798102835349.jpg',
   shampooBiotique: '/src/assets/images/shampoo_biotique_1798102835066.jpg',
   doublePattyBurger: '/src/assets/images/rte_double_patty_burger_1798106981525.jpg',
+  zingerWithoutCheese: '/src/assets/images/zinger_no_cheese_burger_1798398130317.jpg',
   shamiEggBurger: '/src/assets/images/shami_egg_burger_1798229165882.jpg',
   acharGosht: '/src/assets/images/rte_achar_gosht_1798106982416.jpg',
   korma: '/src/assets/images/rte_korma_1798106983191.jpg',
@@ -116,7 +117,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 'classic-zinger-burger',
     slug: 'classic-zinger-burger',
-    name: 'Zinger Burger',
+    name: 'Zinger Cheese Burger',
     category: 'ready-to-eat',
     categoryLabel: 'Ready to Eat',
     subCategory: 'Burgers',
@@ -153,7 +154,7 @@ export const PRODUCTS: Product[] = [
         rating: 5,
         date: '2 days ago',
         comment: 'Still steaming hot when it arrived. The crunch stays crisp even after a 25-minute ride.',
-        verifiedDish: 'Zinger Burger',
+        verifiedDish: 'Zinger Cheese Burger',
       },
       {
         id: 'r2',
@@ -161,9 +162,42 @@ export const PRODUCTS: Product[] = [
         rating: 5,
         date: '1 week ago',
         comment: 'The brioche bun and house spiced mayo make it way better than standard chain zingers.',
-        verifiedDish: 'Zinger Burger',
+        verifiedDish: 'Zinger Cheese Burger',
       },
     ],
+  },
+  {
+    id: 'zinger-burger-without-cheese',
+    slug: 'zinger-burger-without-cheese',
+    name: 'Zinger Burger (Without Cheese)',
+    category: 'ready-to-eat',
+    categoryLabel: 'Ready to Eat',
+    subCategory: 'Burgers',
+    price: 540,
+    compareAtPrice: 620,
+    description:
+      'Golden buttermilk-fried extra crispy chicken fillet, fresh green iceberg lettuce, and creamy mayo on a toasted sesame brioche bun (completely without cheese).',
+    longDescription:
+      'Our authentic crispy fried chicken zinger made entirely without cheese. A thick, juicy chicken fillet marinated in house spices, coated in jagged flaky breading, and fried to golden crunchiness, paired with crisp green shredded iceberg lettuce and cool mayo on a toasted sesame brioche bun.',
+    image: PRODUCT_IMAGES.zingerWithoutCheese,
+    isFlagship: false,
+    badge: 'Popular',
+    rating: 4.8,
+    reviewCount: 112,
+    prepTime: '14 min',
+    serving: 'Crispy Fillet · 260g',
+    calories: '540 kcal',
+    defaultSpice: 'Medium',
+    availableSpiceLevels: ['Mild', 'Medium', 'Spicy', 'Extra Hot'],
+    ingredients: [
+      'Crispy buttermilk chicken fillet',
+      'Toasted sesame brioche bun',
+      'Fresh crisp iceberg lettuce',
+      'Creamy garlic mayonnaise',
+    ],
+    addOns: [],
+    inStock: true,
+    reviews: [],
   },
   {
     id: 'double-patty-burger',
@@ -172,8 +206,8 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-eat',
     categoryLabel: 'Ready to Eat',
     subCategory: 'Burgers',
-    price: 690,
-    compareAtPrice: 780,
+    price: 550,
+    compareAtPrice: 620,
     description:
       'Two thick seared halal patties stacked with double melted cheddar, caramelized onions, crisp lettuce, pickles, and smoky sauce.',
     longDescription:
@@ -216,7 +250,7 @@ export const PRODUCTS: Product[] = [
     category: 'ready-to-eat',
     categoryLabel: 'Ready to Eat',
     subCategory: 'Burgers',
-    price: 450,
+    price: 380,
     description:
       'Juicy seared single halal patty with melted cheddar, crisp lettuce, tomato, and creamy house sauce on a toasted sesame bun.',
     longDescription:
@@ -2520,6 +2554,7 @@ export function getProductBySlug(slug: string): Product | undefined {
   const base = PRODUCTS.find(
     (p) =>
       p.slug === slug ||
+      (slug === 'zinger-cheese-burger' && p.slug === 'classic-zinger-burger') ||
       (slug === 'qorma' && p.slug === 'korma') ||
       (slug === 'karahi-gosht' && p.slug === 'chicken-karahi')
   );
@@ -2530,6 +2565,7 @@ export function getProductById(id: string): Product | undefined {
   const base = PRODUCTS.find(
     (p) =>
       p.id === id ||
+      (id === 'zinger-cheese-burger' && p.id === 'classic-zinger-burger') ||
       (id === 'qorma' && p.id === 'korma') ||
       (id === 'karahi-gosht' && p.id === 'chicken-karahi')
   );
