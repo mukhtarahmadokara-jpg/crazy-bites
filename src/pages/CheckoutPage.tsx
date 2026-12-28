@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Banknote, CheckCircle2, Gift, MessageCircle, ShieldCheck, Smartphone } from 'lucide-react';
+import { ArrowLeft, Banknote, Building2, Check, CheckCircle2, Copy, Gift, MessageCircle, ShieldCheck, Smartphone } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { DELIVERY_AREAS, STORE_CONFIG } from '../data/storeConfig';
 import { getProductById } from '../data/menuData';
@@ -7,11 +7,17 @@ import { CustomerProfile, PaymentMethod } from '../types';
 import { calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice } from '../utils/format';
 import { buildWhatsAppUrl, createCartWhatsAppMessage } from '../utils/whatsapp';
 
-const PAYMENT_OPTIONS: Array<{ id: PaymentMethod; label: string; desc: string; icon: React.ReactNode }> = [
-  { id: 'cod', label: 'Cash on Delivery', desc: 'Pay the rider upon delivery', icon: <Banknote className="w-5 h-5" /> },
-  { id: 'easypaisa', label: 'Easypaisa', desc: 'Instant mobile wallet transfer', icon: <Smartphone className="w-5 h-5" /> },
-  { id: 'jazzcash', label: 'JazzCash', desc: 'Share confirmation on WhatsApp', icon: <Smartphone className="w-5 h-5" /> },
+const PAYMENT_OPTIONS: Array<{ id: PaymentMethod; label: string; icon: React.ReactNode }> = [
+  { id: 'cod', label: 'Cash on Delivery', icon: <Banknote className="w-4 h-4" /> },
+  { id: 'easypaisa', label: 'Easypaisa', icon: <Smartphone className="w-4 h-4" /> },
+  { id: 'jazzcash', label: 'JazzCash', icon: <Smartphone className="w-4 h-4" /> },
+  { id: 'bank', label: 'Bank Transfer', icon: <Building2 className="w-4 h-4" /> },
 ];
+
+const JAZZCASH_NUMBER = '980824421';
+const JAZZCASH_TITLE = 'Zainab Mart';
+const EASYPAISA_NUMBER = '03217081870';
+const EASYPAISA_TITLE = 'Mukhtar Ahmad';
 
 export const CheckoutPage: React.FC = () => {
   const { cart, cartSummary, promoCode, profile, placeOrder, navigate, showToast } = useStore();
@@ -26,6 +32,18 @@ export const CheckoutPage: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<Partial<Record<keyof CustomerProfile, string>>>({});
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const handleCopyNumber = async (value: string, key: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      showToast(`${label} copied`);
+      window.setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 1800);
+    } catch {
+      showToast('Could not copy automatically', 'info');
+    }
+  };
 
   if (cart.length === 0) {
     return (
@@ -72,7 +90,9 @@ export const CheckoutPage: React.FC = () => {
     navigate('/order-confirmation');
   };
 
-  const waHref = buildWhatsAppUrl(createCartWhatsAppMessage(cart, promoCode, customer, notes));
+  const waHref = buildWhatsAppUrl(
+    createCartWhatsAppMessage(cart, promoCode, { ...customer, paymentMethod } as CustomerProfile & { paymentMethod: PaymentMethod }, notes)
+  );
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
@@ -198,9 +218,9 @@ export const CheckoutPage: React.FC = () => {
             </div>
           </section>
 
-          <section className="p-6 sm:p-7 rounded-2xl bg-white border border-[#E6DFD3] space-y-4">
-            <h2 className="font-display text-xl font-bold text-[#0F172A]">2. Payment Method</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <section className="p-5 sm:p-6 rounded-2xl bg-white border border-[#E6DFD3] space-y-4">
+            <h2 className="font-display text-lg font-bold text-[#0F172A]">2. Payment Method</h2>
+            <div className="grid grid-cols-2 gap-3">
               {PAYMENT_OPTIONS.map((option) => {
                 const selected = paymentMethod === option.id;
                 return (
@@ -208,21 +228,94 @@ export const CheckoutPage: React.FC = () => {
                     key={option.id}
                     type="button"
                     onClick={() => setPaymentMethod(option.id)}
-                    className={`p-4 rounded-xl border text-left transition-colors cursor-pointer ${
+                    className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
                       selected
-                        ? 'bg-[#0F172A] text-white border-[#0F172A]'
-                        : 'bg-[#FBF9F5] text-[#111827] border-[#E6DFD3] hover:border-[#0F172A]'
+                        ? 'border-[#EA580C] bg-[#FFF6EC] ring-1 ring-[#EA580C]'
+                        : 'bg-[#FBF9F5] text-[#111827] border-[#E6DFD3] hover:border-[#CBD5E1]'
                     }`}
                   >
-                    <div className="mb-2">{option.icon}</div>
-                    <p className="text-sm font-bold">{option.label}</p>
-                    <p className={`text-xs mt-0.5 ${selected ? 'text-slate-300' : 'text-[#52525B]'}`}>
-                      {option.desc}
-                    </p>
+                    <div className={`p-2 rounded-lg ${selected ? 'bg-[#EA580C] text-white' : 'bg-white text-[#475569] border border-[#E6DFD3]'}`}>
+                      {option.icon}
+                    </div>
+                    <span className="text-xs sm:text-sm font-bold text-[#0F172A]">{option.label}</span>
                   </button>
                 );
               })}
             </div>
+
+            {paymentMethod === 'cod' && (
+              <p className="text-xs text-[#52525B] animate-fade-rise">
+                Pay in cash when your order arrives.
+              </p>
+            )}
+
+            {paymentMethod === 'jazzcash' && (
+              <div className="p-4 rounded-xl bg-[#FFF6EC] border border-[#FED7AA] text-xs text-[#7C2D12] space-y-1.5 animate-fade-rise">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p>
+                    JazzCash Till ID: <strong className="tabular-nums">{JAZZCASH_NUMBER}</strong>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyNumber(JAZZCASH_NUMBER, 'jazzcash', 'JazzCash Till ID')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-[#FED7AA] hover:border-[#EA580C] text-[11px] font-semibold text-[#9A3412] transition-colors cursor-pointer shrink-0"
+                  >
+                    {copiedKey === 'jazzcash' ? (
+                      <>
+                        <Check className="w-3 h-3 text-[#15803D]" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3 h-3" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p>Account Title: <strong>{JAZZCASH_TITLE}</strong></p>
+                <p className="pt-1 text-[#9A3412] font-medium">Please send the payment screenshot on WhatsApp after payment.</p>
+              </div>
+            )}
+
+            {paymentMethod === 'easypaisa' && (
+              <div className="p-4 rounded-xl bg-[#FFF6EC] border border-[#FED7AA] text-xs text-[#7C2D12] space-y-1.5 animate-fade-rise">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p>
+                    EasyPaisa Number: <strong className="tabular-nums">{EASYPAISA_NUMBER}</strong>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyNumber(EASYPAISA_NUMBER, 'easypaisa', 'EasyPaisa number')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-[#FED7AA] hover:border-[#EA580C] text-[11px] font-semibold text-[#9A3412] transition-colors cursor-pointer shrink-0"
+                  >
+                    {copiedKey === 'easypaisa' ? (
+                      <>
+                        <Check className="w-3 h-3 text-[#15803D]" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3 h-3" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                </div>
+                <p>Account Title: <strong>{EASYPAISA_TITLE}</strong></p>
+                <p className="pt-1 text-[#9A3412] font-medium">Please send the payment screenshot on WhatsApp after payment.</p>
+              </div>
+            )}
+
+            {paymentMethod === 'bank' && (
+              <div className="p-4 rounded-xl bg-[#FFF6EC] border border-[#FED7AA] text-xs text-[#7C2D12] space-y-1.5 animate-fade-rise">
+                <p className="font-bold">Bank Transfer Details:</p>
+                <p>Bank Name: <strong>Meezan Bank</strong></p>
+                <p>Account Title: <strong>Chaska Bites Okara</strong></p>
+                <p>IBAN: <strong>PK36MEZN0000001234567890</strong></p>
+                <p className="pt-1 text-[#9A3412] font-medium">Please send the payment screenshot on WhatsApp after transfer.</p>
+              </div>
+            )}
           </section>
         </div>
 

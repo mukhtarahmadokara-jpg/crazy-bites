@@ -103,10 +103,10 @@ export const CartPage: React.FC = () => {
             <div className="flex items-center justify-between text-xs font-medium mb-2">
               {cartSummary.amountToFreeDelivery > 0 ? (
                 <span>
-                  Add <strong className="tabular-nums">{formatPrice(cartSummary.amountToFreeDelivery)}</strong> more for free delivery across town.
+                  Add <strong className="tabular-nums">{formatPrice(cartSummary.amountToFreeDelivery)}</strong> more for <span className="font-bold text-[#0F172A]">FREE delivery</span>
                 </span>
               ) : (
-                <span className="text-[#15803D] font-semibold">Free delivery unlocked on this order.</span>
+                <span className="text-[#15803D] font-bold">You got FREE delivery!</span>
               )}
               <span className="tabular-nums text-[#52525B]">{freePct}%</span>
             </div>
@@ -197,19 +197,21 @@ export const CartPage: React.FC = () => {
               );
             })}
           </div>
-
-          <button
-            type="button"
-            onClick={() => navigate('/menu')}
-            className="text-sm font-semibold text-[#C2271D] hover:underline cursor-pointer"
-          >
-            ← Continue browsing menu
-          </button>
         </div>
 
         {/* Summary Column */}
         <aside className="lg:col-span-4 bg-white rounded-2xl border border-[#E6DFD3] p-6 space-y-5 lg:sticky lg:top-24">
-          <h2 className="font-display text-xl font-bold text-[#0F172A]">Order Summary</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-xl font-bold text-[#0F172A]">Order Summary</h2>
+            <button
+              type="button"
+              onClick={() => navigate('/menu')}
+              className="inline-flex items-center gap-1 py-1.5 px-3 rounded-full border border-[#CBD5E1] bg-white hover:bg-[#FFF6EC] hover:border-[#EA580C] text-[#0F172A] hover:text-[#EA580C] text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap shadow-2xs"
+            >
+              <span>Add More Items</span>
+              <Plus className="w-3.5 h-3.5 text-[#EA580C]" />
+            </button>
+          </div>
 
           {/* Promo Code */}
           <form onSubmit={handleApplyPromo} className="space-y-2">

@@ -38,21 +38,36 @@ export const CartDrawer: React.FC = () => {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 bg-white border-b border-[#E6DFD3] flex items-center justify-between">
+        <div className="px-6 py-4 bg-white border-b border-[#E6DFD3] flex items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-bold text-[#0F172A]">Your Order</h2>
             <p className="text-xs text-[#52525B] tabular-nums">
               {cartCount} {cartCount === 1 ? 'item' : 'items'} selected
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setCartDrawerOpen(false)}
-            aria-label="Close cart"
-            className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#F3EFE8] text-[#111827] cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            {cart.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCartDrawerOpen(false);
+                  navigate('/menu');
+                }}
+                className="inline-flex items-center gap-1 py-1.5 px-3 rounded-full border border-[#CBD5E1] bg-white hover:bg-[#FFF6EC] hover:border-[#EA580C] text-[#0F172A] hover:text-[#EA580C] text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap shadow-2xs"
+              >
+                <span>Add More Items</span>
+                <Plus className="w-3.5 h-3.5 text-[#EA580C]" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setCartDrawerOpen(false)}
+              aria-label="Close cart"
+              className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#F3EFE8] text-[#111827] cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Free Delivery Progress */}
@@ -181,6 +196,8 @@ export const CartDrawer: React.FC = () => {
             </div>
           )}
         </div>
+
+
 
         {/* Footer Totals */}
         {cart.length > 0 && (

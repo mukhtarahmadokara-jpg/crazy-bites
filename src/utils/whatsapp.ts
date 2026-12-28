@@ -1,6 +1,6 @@
 import { STORE_CONFIG } from '../data/storeConfig';
 import { getProductById } from '../data/menuData';
-import { CartItem, CustomerProfile, OrderRecord, Product, SpiceLevel, WeightOption } from '../types';
+import { CartItem, CustomerProfile, OrderRecord, PaymentMethod, Product, SpiceLevel, WeightOption } from '../types';
 import { calculateCartSummary, calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice } from './format';
 
 export function buildWhatsAppUrl(message: string): string {
@@ -52,9 +52,9 @@ export function createSingleProductWhatsAppMessage(
   lines.push('');
   lines.push(`Subtotal: *${formatPrice(lineTotal)}*`);
   lines.push(
-    lineTotal >= STORE_CONFIG.delivery.freeThreshold
+    lineTotal === 0 || lineTotal >= STORE_CONFIG.delivery.freeThreshold
       ? 'Delivery: FREE'
-      : `Est. Delivery: ${formatPrice(STORE_CONFIG.delivery.standardFee)} (Free above ${formatPrice(STORE_CONFIG.delivery.freeThreshold)})`
+      : `Delivery: ${formatPrice(STORE_CONFIG.delivery.standardFee)} (Free above ${formatPrice(STORE_CONFIG.delivery.freeThreshold)})`
   );
   lines.push('');
   lines.push('Please share your confirmation & delivery estimate. Thank you!');
@@ -104,6 +104,15 @@ export function createCartWhatsAppMessage(
   }
   lines.push(`Delivery: ${summary.deliveryFee === 0 ? 'FREE' : formatPrice(summary.deliveryFee)}`);
   lines.push(`*Order Total: ${formatPrice(summary.total)}*`);
+  
+  const paymentLabels: Record<PaymentMethod, string> = {
+    cod: 'Cash on Delivery',
+    easypaisa: 'Easypaisa',
+    jazzcash: 'JazzCash',
+    bank: 'Bank Transfer',
+  };
+  const activePaymentLabel = customer && (customer as any).paymentMethod ? paymentLabels[(customer as any).paymentMethod as PaymentMethod] : 'Cash on Delivery';
+  lines.push(`Payment: ${activePaymentLabel}`);
 
   if (customer && (customer.fullName || customer.phone || customer.address)) {
     lines.push('');
