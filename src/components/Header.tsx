@@ -6,13 +6,10 @@ import {
   User,
   Menu,
   X,
-  MessageCircle,
   Phone,
-  ArrowRight,
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { useStore } from '../context/StoreContext';
-import { buildWhatsAppUrl, createCartWhatsAppMessage, createGeneralWhatsAppMessage } from '../utils/whatsapp';
 import { STORE_CONFIG } from '../data/storeConfig';
 import { isCategoryComingSoon } from '../utils/availability';
 
@@ -30,9 +27,7 @@ export const Header: React.FC = () => {
   const {
     currentPath,
     navigate,
-    cart,
     cartCount,
-    promoCode,
     wishlist,
     setSearchOpen,
     setCartDrawerOpen,
@@ -40,12 +35,6 @@ export const Header: React.FC = () => {
     isMobileMenuOpen,
     setMobileMenuOpen,
   } = useStore();
-
-  const waHref = buildWhatsAppUrl(
-    cart.length > 0
-      ? createCartWhatsAppMessage(cart, promoCode)
-      : createGeneralWhatsAppMessage()
-  );
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#EFE7DC] shadow-[0_2px_16px_-8px_rgba(15,23,42,0.08)]">
@@ -129,17 +118,6 @@ export const Header: React.FC = () => {
             )}
           </button>
 
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1.5 ml-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#16A34A] to-[#22C55E] hover:from-[#15803D] hover:to-[#16A34A] text-white text-xs font-semibold whitespace-nowrap shrink-0 shadow-[0_6px_16px_-6px_rgba(22,163,74,0.55)] transition-all"
-          >
-            <MessageCircle className="w-4 h-4 shrink-0" />
-            Order on WhatsApp
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-          </a>
-
           <button
             type="button"
             onClick={() => setAccountDrawerOpen(true)}
@@ -213,15 +191,6 @@ export const Header: React.FC = () => {
               <User className="w-4 h-4" />
               My Account &amp; Orders
             </button>
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-3 px-4 rounded-full bg-gradient-to-r from-[#16A34A] to-[#22C55E] text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm"
-            >
-              <MessageCircle className="w-4 h-4" />
-              Order on WhatsApp
-            </a>
             <p className="text-center text-xs text-[#52525B] pt-1 flex items-center justify-center gap-1.5">
               <Phone className="w-3.5 h-3.5" />
               {STORE_CONFIG.displayPhone}

@@ -4,7 +4,6 @@ import {
   Clock,
   Headphones,
   Leaf,
-  MessageCircle,
   ShieldCheck,
   Star,
   Truck,
@@ -16,7 +15,6 @@ import { CategorySlug } from '../types';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
 import { SmartImage } from '../components/SmartImage';
-import { buildWhatsAppUrl, createGeneralWhatsAppMessage } from '../utils/whatsapp';
 
 const CATEGORY_THEMES: Record<
   CategorySlug,
@@ -70,11 +68,6 @@ export const HomePage: React.FC = () => {
     }
     return products.filter((p) => p.category === activeTab).slice(0, 4);
   })();
-
-  const waGeneral = buildWhatsAppUrl(createGeneralWhatsAppMessage());
-  const waPromo = buildWhatsAppUrl(
-    `Hello *${STORE_CONFIG.brandName}*! I would like to order Chicken Karahi with the *Buy 1 Karahi, Get Raita FREE* offer (Code: ${STORE_CONFIG.promoOffer.code}).`
-  );
 
   const scrollToMenu = () => {
     const el = document.getElementById('home-menu');
@@ -384,15 +377,6 @@ export const HomePage: React.FC = () => {
               </p>
 
               <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={waPromo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-[#FFF6EC] text-[#15803D] text-xs sm:text-sm font-bold shadow-md transition-colors whitespace-nowrap"
-                >
-                  Order on WhatsApp
-                  <ArrowRight className="w-4 h-4" />
-                </a>
                 <button
                   type="button"
                   onClick={() => navigate('/karahi')}
@@ -456,15 +440,6 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="col-span-2 lg:col-span-1 flex items-center lg:justify-end gap-2.5 pt-2 lg:pt-0 border-t lg:border-t-0 border-[#EFE7DC]">
-            <a
-              href={waGeneral}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Order via WhatsApp"
-              className="w-9 h-9 rounded-full bg-[#F8F5F0] hover:bg-[#16A34A] text-[#0F172A] hover:text-white flex items-center justify-center transition-colors"
-            >
-              <MessageCircle className="w-4 h-4" />
-            </a>
             <button
               type="button"
               onClick={() => navigate('/contact')}

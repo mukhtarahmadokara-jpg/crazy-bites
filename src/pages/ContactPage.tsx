@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
+import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { STORE_CONFIG } from '../data/storeConfig';
-import { buildWhatsAppUrl, createGeneralWhatsAppMessage } from '../utils/whatsapp';
 import { useStore } from '../context/StoreContext';
 
 export const ContactPage: React.FC = () => {
@@ -11,8 +10,6 @@ export const ContactPage: React.FC = () => {
   const [subject, setSubject] = useState('General Inquiry');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
-
-  const waHref = buildWhatsAppUrl(createGeneralWhatsAppMessage());
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,15 +91,6 @@ export const ContactPage: React.FC = () => {
             <p className="text-sm text-slate-300 leading-relaxed">
               Delivering hot to: {STORE_CONFIG.address.deliveryRadius}.
             </p>
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-semibold transition-colors"
-            >
-              <MessageCircle className="w-4 h-4" />
-              Chat on WhatsApp
-            </a>
           </div>
         </div>
 

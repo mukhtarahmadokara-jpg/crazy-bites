@@ -1,14 +1,12 @@
 import React from 'react';
-import { Clock, Globe, Lock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Clock, Globe, Lock, Mail, MapPin, Phone } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { STORE_CONFIG } from '../data/storeConfig';
 import { useStore } from '../context/StoreContext';
-import { buildWhatsAppUrl, createGeneralWhatsAppMessage } from '../utils/whatsapp';
 import { isCategoryComingSoon } from '../utils/availability';
 
 export const Footer: React.FC = () => {
   const { navigate } = useStore();
-  const waHref = buildWhatsAppUrl(createGeneralWhatsAppMessage());
 
   const linkClass =
     'text-sm text-slate-300 hover:text-white transition-colors cursor-pointer text-left';
@@ -29,18 +27,9 @@ export const Footer: React.FC = () => {
             >
               <BrandLogo inverted />
             </a>
-            <p className="text-sm text-slate-300 leading-relaxed max-w-xs mb-5">
+            <p className="text-sm text-slate-300 leading-relaxed max-w-xs">
               Freshly ground spices, live charcoal kebabs, sizzling iron-wok karahi, crispy zingers, and saffron dum biryani delivered hot to your door.
             </p>
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold transition-colors"
-            >
-              <MessageCircle className="w-4 h-4" />
-              Order on WhatsApp
-            </a>
           </div>
 
           {/* Menu Categories */}

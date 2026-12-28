@@ -83,7 +83,7 @@ export function createCartWhatsAppMessage(
   const summary = calculateCartSummary(items, promoCode);
   const divider = '-------------------------';
   const lines = [
-    '🛒 New Order - Zainab Mart',
+    '🛒 New Order - Chaska Bites',
     divider,
   ];
 

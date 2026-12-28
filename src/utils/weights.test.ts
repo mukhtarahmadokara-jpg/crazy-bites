@@ -136,7 +136,7 @@ test('WhatsApp messages clearly include selected weight and price with no add-on
     },
   ];
   const cartMsg = createCartWhatsAppMessage(cartItems);
-  assert.ok(cartMsg.includes('🛒 New Order - Zainab Mart'), cartMsg);
+  assert.ok(cartMsg.includes('🛒 New Order - Chaska Bites'), cartMsg);
   assert.ok(cartMsg.includes('📦 Order Items:'), cartMsg);
   assert.ok(cartMsg.includes('• Chicken Nuggets (250g) x 1 = Rs. 350'), cartMsg);
   assert.ok(cartMsg.includes('• Chicken Nuggets (500g) x 1 = Rs. 700'), cartMsg);

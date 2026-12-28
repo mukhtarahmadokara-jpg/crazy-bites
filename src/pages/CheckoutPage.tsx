@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Banknote, Building2, Check, CheckCircle2, Copy, Gift, MessageCircle, ShieldCheck, Smartphone } from 'lucide-react';
+import { ArrowLeft, Banknote, Building2, Check, Copy, Gift, MessageCircle, ShieldCheck, Smartphone } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { DELIVERY_AREAS, STORE_CONFIG } from '../data/storeConfig';
 import { getProductById } from '../data/menuData';
@@ -83,14 +83,24 @@ export const CheckoutPage: React.FC = () => {
     return Object.keys(next).length === 0;
   };
 
+  const handleConfirmWhatsApp = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!validate()) {
+      e.preventDefault();
+      showToast('Please fill in your name, phone number, area, and address to continue.', 'error');
+      return;
+    }
+    const orderPayload = { customer: { ...customer }, paymentMethod, notes };
+    window.setTimeout(() => {
+      placeOrder(orderPayload);
+      navigate('/order-confirmation');
+    }, 50);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) {
-      showToast('Please review the highlighted delivery fields', 'error');
-      return;
+      showToast('Please fill in your name, phone number, area, and address to continue.', 'error');
     }
-    placeOrder({ customer, paymentMethod, notes });
-    navigate('/order-confirmation');
   };
 
   const waHref = buildWhatsAppUrl(
@@ -391,21 +401,15 @@ export const CheckoutPage: React.FC = () => {
           </div>
 
           <div className="space-y-2.5">
-            <button
-              type="submit"
-              className="w-full py-3.5 px-4 rounded-xl bg-[#C2271D] hover:bg-[#9F1F17] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              Place Order — <span className="tabular-nums">{formatPrice(cartSummary.total)}</span>
-            </button>
             <a
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3 px-4 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
+              onClick={handleConfirmWhatsApp}
+              className="w-full py-4 px-5 rounded-xl bg-[#15803D] hover:bg-[#166534] active:scale-[0.99] text-white text-base font-bold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer"
             >
-              <MessageCircle className="w-4 h-4" />
-              Send Order via WhatsApp
+              <MessageCircle className="w-5 h-5 shrink-0" />
+              Confirm Order via WhatsApp
             </a>
           </div>
 

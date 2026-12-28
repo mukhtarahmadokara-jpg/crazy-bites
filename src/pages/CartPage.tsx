@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Copy,
   Gift,
-  MessageCircle,
   Minus,
   Plus,
   ShoppingBag,
@@ -14,7 +13,7 @@ import { useStore } from '../context/StoreContext';
 import { getProductById } from '../data/menuData';
 import { STORE_CONFIG } from '../data/storeConfig';
 import { calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice } from '../utils/format';
-import { buildWhatsAppUrl, createCartWhatsAppMessage } from '../utils/whatsapp';
+import { createCartWhatsAppMessage } from '../utils/whatsapp';
 import { SmartImage } from '../components/SmartImage';
 
 export const CartPage: React.FC = () => {
@@ -33,7 +32,6 @@ export const CartPage: React.FC = () => {
   const [promoInput, setPromoInput] = useState(promoCode);
 
   const waMessage = createCartWhatsAppMessage(cart, promoCode);
-  const waHref = buildWhatsAppUrl(waMessage);
   const freePct = Math.min(100, Math.round((cartSummary.subtotal / STORE_CONFIG.delivery.freeThreshold) * 100));
 
   const handleApplyPromo = (e: React.FormEvent) => {
@@ -281,16 +279,6 @@ export const CartPage: React.FC = () => {
               Proceed to Checkout
               <ArrowRight className="w-4 h-4" />
             </button>
-
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-3 px-4 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
-            >
-              <MessageCircle className="w-4 h-4" />
-              Order on WhatsApp
-            </a>
 
             <button
               type="button"

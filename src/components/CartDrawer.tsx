@@ -1,9 +1,8 @@
 import React from 'react';
-import { X, Plus, Minus, Trash2, ShoppingBag, MessageCircle, ArrowRight, Gift } from 'lucide-react';
+import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, Gift } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { getProductById } from '../data/menuData';
 import { calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice } from '../utils/format';
-import { buildWhatsAppUrl, createCartWhatsAppMessage } from '../utils/whatsapp';
 import { STORE_CONFIG } from '../data/storeConfig';
 import { SmartImage } from './SmartImage';
 
@@ -22,7 +21,6 @@ export const CartDrawer: React.FC = () => {
 
   if (!isCartDrawerOpen) return null;
 
-  const waHref = buildWhatsAppUrl(createCartWhatsAppMessage(cart, promoCode));
   const freePct = Math.min(100, Math.round((cartSummary.subtotal / STORE_CONFIG.delivery.freeThreshold) * 100));
 
   return (
@@ -234,24 +232,13 @@ export const CartDrawer: React.FC = () => {
                 Proceed to Checkout
                 <ArrowRight className="w-4 h-4" />
               </button>
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => navigate('/cart')}
-                  className="py-2.5 px-3 rounded-lg border border-[#E6DFD3] bg-[#FBF9F5] hover:bg-[#F3EFE8] text-xs font-semibold text-[#111827] transition-colors cursor-pointer"
-                >
-                  View Full Cart
-                </button>
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-2.5 px-3 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
-                >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  WhatsApp
-                </a>
-              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/cart')}
+                className="w-full py-2.5 px-3 rounded-lg border border-[#E6DFD3] bg-[#FBF9F5] hover:bg-[#F3EFE8] text-xs font-semibold text-[#111827] transition-colors cursor-pointer"
+              >
+                View Full Cart
+              </button>
             </div>
           </div>
         )}

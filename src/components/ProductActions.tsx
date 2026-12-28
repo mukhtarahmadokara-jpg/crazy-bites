@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Check, ShoppingCart } from 'lucide-react';
 import { Product, SpiceLevel, WeightOption } from '../types';
 import { useStore } from '../context/StoreContext';
-import { STORE_CONFIG } from '../data/storeConfig';
 
 export interface ProductActionsProps {
   product: Product;
@@ -45,18 +44,6 @@ export default function ProductActions({
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1400);
   };
-
-  const displayName = selectedWeight
-    ? `${product.name} (${selectedWeight.label})`
-    : product.name;
-
-  const notesPart = notes && notes.trim() ? ` (Note: ${notes.trim()})` : '';
-  const spicePart =
-    product.availableSpiceLevels && product.availableSpiceLevels.length > 1 && spiceLevel
-      ? ` [Spice: ${spiceLevel}]`
-      : '';
-  const waText = `Assalamualaikum, mujhe ${displayName}${spicePart}${notesPart} order karna hai. Quantity: ${qty}`;
-  const waUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(waText)}`;
 
   return (
     <div className={`mt-3 ${className}`.trim()}>
@@ -127,8 +114,7 @@ export default function ProductActions({
         )}
       </div>
 
-      {/* Bottom Row: Green WhatsApp Button with a small gap */}
-      {outOfStock ? (
+      {outOfStock && (
         <button
           type="button"
           disabled
@@ -136,15 +122,6 @@ export default function ProductActions({
         >
           Currently Out of Stock
         </button>
-      ) : (
-        <a
-          href={waUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-2 flex h-11 w-full items-center justify-center rounded-full bg-green-500 hover:bg-green-600 active:scale-[0.99] font-semibold text-white text-sm transition-all shadow-xs"
-        >
-          Order Directly on WhatsApp
-        </a>
       )}
     </div>
   );

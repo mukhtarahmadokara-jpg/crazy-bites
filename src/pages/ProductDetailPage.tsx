@@ -3,14 +3,12 @@ import {
   Clock,
   Flame,
   Gift,
-  MessageCircle,
   Star,
   Users,
 } from 'lucide-react';
 import { ProductReview, SpiceLevel, WeightOption } from '../types';
 import { useStore } from '../context/StoreContext';
 import { formatOptionServing, formatPrice, isPieceOption } from '../utils/format';
-import { buildWhatsAppUrl, createSingleProductWhatsAppMessage } from '../utils/whatsapp';
 import { SmartImage } from '../components/SmartImage';
 import { ProductCard } from '../components/ProductCard';
 import ProductActions from '../components/ProductActions';
@@ -99,10 +97,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
     setReviewRating(5);
     showToast('Thank you for sharing your review!');
   };
-
-  const waHref = buildWhatsAppUrl(
-    createSingleProductWhatsAppMessage(product, 1, spiceLevel, notes, selectedWeight)
-  );
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8 md:pt-5 md:pb-12">
@@ -312,17 +306,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
                   </>
                 )}
               </div>
-              <a
-                href={buildWhatsAppUrl(
-                  `Hello *Chaska Bites*! Please share the price and availability for *${product.name}*.`
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full h-12 px-6 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" />
-                {product.sizeLabel ? 'Ask on WhatsApp for Price' : 'Ask on WhatsApp for Brands & Prices'}
-              </a>
             </div>
           )}
         </div>
