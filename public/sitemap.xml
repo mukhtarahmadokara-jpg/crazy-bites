@@ -2,284 +2,290 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Home -->
   <url>
-    <loc>https://chaskabites.vercel.app/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
 
   <!-- Menu & Category Pages -->
   <url>
-    <loc>https://chaskabites.vercel.app/menu</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/menu</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/ready-to-eat</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/ready-to-eat</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/ready-to-cook</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/ready-to-cook</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/bakery</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/bakery</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.chaskabites.com/grocery</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <!-- Subcategory Pages -->
   <url>
-    <loc>https://chaskabites.vercel.app/burgers</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/burgers</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/seekh-kebab</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/seekh-kebab</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/karahi</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/karahi</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/biryani</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/biryani</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <!-- Ready to Eat Products -->
   <url>
-    <loc>https://chaskabites.vercel.app/product/classic-zinger-burger</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/classic-zinger-burger</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/zinger-burger-without-cheese</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/zinger-burger-without-cheese</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/double-patty-burger</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/double-patty-burger</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/single-patty-burger</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/single-patty-burger</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/shami-kebab-egg-burger</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/shami-kebab-egg-burger</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/chicken-biryani</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/chicken-biryani</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/chicken-seekh-kebab</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/chicken-seekh-kebab</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/chapli-kebab</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/chapli-kebab</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/chicken-nuggets</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/chicken-nuggets</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/chicken-fries</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/chicken-fries</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/chicken-karahi</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/chicken-karahi</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/achar-gosht</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/achar-gosht</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/korma</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/korma</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/kofta</loc>
-    <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- Ready to Cook Products (9) -->
-  <url>
-    <loc>https://chaskabites.vercel.app/product/frozen-chicken-nuggets</loc>
-    <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://chaskabites.vercel.app/product/frozen-chicken-fries</loc>
-    <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://chaskabites.vercel.app/product/frozen-seekh-kebab-pack</loc>
-    <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://chaskabites.vercel.app/product/frozen-chapli-kebab</loc>
-    <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://chaskabites.vercel.app/product/frozen-burger-patty</loc>
-    <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://chaskabites.vercel.app/product/frozen-kofte</loc>
-    <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://chaskabites.vercel.app/product/frozen-shami-kebab</loc>
-    <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://chaskabites.vercel.app/product/mozzarella-cheese</loc>
-    <lastmod>2026-12-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://chaskabites.vercel.app/product/cheddar-cheese</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/kofta</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
-  <!-- Bakery Products (9) -->
+  <!-- Ready to Cook Products -->
   <url>
-    <loc>https://chaskabites.vercel.app/product/classic-cake-rusk</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/frozen-chicken-nuggets</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/butter-jeera-biscuits</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/frozen-chicken-fries</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/rich-fruit-cake</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/frozen-seekh-kebab-pack</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/baqar-khani</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/frozen-chapli-kebab</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/small-milky-bread</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/frozen-burger-patty</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/medium-bread</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/frozen-kofte</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/fruit-cake-box</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/frozen-shami-kebab</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/four-piece-bread</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/mozzarella-cheese</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/product/bakery-bun</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/product/cheddar-cheese</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Bakery Products -->
+  <url>
+    <loc>https://www.chaskabites.com/product/classic-cake-rusk</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.chaskabites.com/product/butter-jeera-biscuits</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.chaskabites.com/product/rich-fruit-cake</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.chaskabites.com/product/baqar-khani</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.chaskabites.com/product/small-milky-bread</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.chaskabites.com/product/medium-bread</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.chaskabites.com/product/fruit-cake-box</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.chaskabites.com/product/four-piece-bread</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.chaskabites.com/product/bakery-bun</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <!-- Info & Legal Pages -->
   <url>
-    <loc>https://chaskabites.vercel.app/about</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/about</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/contact</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/contact</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/privacy</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/privacy</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://chaskabites.vercel.app/terms</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://www.chaskabites.com/terms</loc>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
