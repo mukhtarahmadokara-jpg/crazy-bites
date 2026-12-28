@@ -20,14 +20,14 @@ const EASYPAISA_NUMBER = '03217081870';
 const EASYPAISA_TITLE = 'Mukhtar Ahmad';
 
 export const CheckoutPage: React.FC = () => {
-  const { cart, cartSummary, promoCode, profile, placeOrder, navigate, showToast } = useStore();
+  const { cart, cartSummary, promoCode, placeOrder, navigate, showToast } = useStore();
 
   const [customer, setCustomer] = useState<CustomerProfile>({
-    fullName: profile.fullName,
-    phone: profile.phone,
-    email: profile.email,
-    area: profile.area || DELIVERY_AREAS[0],
-    address: profile.address,
+    fullName: '',
+    phone: '',
+    email: '',
+    area: '',
+    address: '',
   });
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [notes, setNotes] = useState('');
@@ -73,6 +73,9 @@ export const CheckoutPage: React.FC = () => {
     if (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) {
       next.email = 'Enter a valid email address or leave blank.';
     }
+    if (!customer.area.trim()) {
+      next.area = 'Please select your delivery area.';
+    }
     if (!customer.address.trim() || customer.address.trim().length < 8) {
       next.address = 'Please include house/flat number, street, and nearby landmark.';
     }
@@ -107,7 +110,7 @@ export const CheckoutPage: React.FC = () => {
 
       <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] mb-8">Checkout</h1>
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" noValidate>
+      <form onSubmit={handleSubmit} autoComplete="off" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" noValidate>
         {/* Left: Form */}
         <div className="lg:col-span-7 space-y-6">
           <section className="p-6 sm:p-7 rounded-2xl bg-white border border-[#E6DFD3] space-y-4">
@@ -121,10 +124,11 @@ export const CheckoutPage: React.FC = () => {
                 <input
                   id="chk-name"
                   type="text"
+                  autoComplete="off"
                   value={customer.fullName}
                   onChange={(e) => setCustomer({ ...customer, fullName: e.target.value })}
-                  placeholder="Ali Hassan"
-                  className={`w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border text-sm focus:outline-none ${
+                  placeholder="Enter your full name"
+                  className={`w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border text-sm placeholder:text-[#9CA3AF] focus:outline-none ${
                     errors.fullName ? 'border-[#C2271D]' : 'border-[#E6DFD3] focus:border-[#0F172A]'
                   }`}
                 />
@@ -138,10 +142,11 @@ export const CheckoutPage: React.FC = () => {
                 <input
                   id="chk-phone"
                   type="tel"
+                  autoComplete="off"
                   value={customer.phone}
                   onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
-                  placeholder="0300 1234567"
-                  className={`w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border text-sm focus:outline-none ${
+                  placeholder="03XX-XXXXXXX"
+                  className={`w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border text-sm placeholder:text-[#9CA3AF] focus:outline-none ${
                     errors.phone ? 'border-[#C2271D]' : 'border-[#E6DFD3] focus:border-[#0F172A]'
                   }`}
                 />
@@ -157,10 +162,11 @@ export const CheckoutPage: React.FC = () => {
                 <input
                   id="chk-email"
                   type="email"
+                  autoComplete="off"
                   value={customer.email}
                   onChange={(e) => setCustomer({ ...customer, email: e.target.value })}
-                  placeholder="ali@example.com"
-                  className={`w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border text-sm focus:outline-none ${
+                  placeholder="Enter your email (optional)"
+                  className={`w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border text-sm placeholder:text-[#9CA3AF] focus:outline-none ${
                     errors.email ? 'border-[#C2271D]' : 'border-[#E6DFD3] focus:border-[#0F172A]'
                   }`}
                 />
@@ -173,16 +179,23 @@ export const CheckoutPage: React.FC = () => {
                 </label>
                 <select
                   id="chk-area"
+                  autoComplete="off"
                   value={customer.area}
                   onChange={(e) => setCustomer({ ...customer, area: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border border-[#E6DFD3] text-sm focus:outline-none focus:border-[#0F172A]"
+                  className={`w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border text-sm focus:outline-none ${
+                    customer.area ? 'text-[#111827]' : 'text-[#9CA3AF]'
+                  } ${
+                    errors.area ? 'border-[#C2271D]' : 'border-[#E6DFD3] focus:border-[#0F172A]'
+                  }`}
                 >
+                  <option value="">Select delivery area</option>
                   {DELIVERY_AREAS.map((area) => (
-                    <option key={area} value={area}>
+                    <option key={area} value={area} className="text-[#111827]">
                       {area}
                     </option>
                   ))}
                 </select>
+                {errors.area && <p className="text-xs text-[#C2271D] mt-1">{errors.area}</p>}
               </div>
             </div>
 
@@ -193,10 +206,11 @@ export const CheckoutPage: React.FC = () => {
               <textarea
                 id="chk-address"
                 rows={3}
+                autoComplete="off"
                 value={customer.address}
                 onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
-                placeholder="House 12-A, Street 4, near G. T Road, Okara..."
-                className={`w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border text-sm focus:outline-none resize-none ${
+                placeholder="House, street, area..."
+                className={`w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border text-sm placeholder:text-[#9CA3AF] focus:outline-none resize-none ${
                   errors.address ? 'border-[#C2271D]' : 'border-[#E6DFD3] focus:border-[#0F172A]'
                 }`}
               />
@@ -210,10 +224,11 @@ export const CheckoutPage: React.FC = () => {
               <input
                 id="chk-notes"
                 type="text"
+                autoComplete="off"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="e.g., Ring the bell, extra chutney packets..."
-                className="w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border border-[#E6DFD3] text-sm focus:outline-none focus:border-[#0F172A]"
+                placeholder="Any delivery instructions (optional)"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border border-[#E6DFD3] text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#0F172A]"
               />
             </div>
           </section>
