@@ -94,7 +94,7 @@ export const CheckoutPage: React.FC = () => {
   };
 
   const waHref = buildWhatsAppUrl(
-    createCartWhatsAppMessage(cart, promoCode, { ...customer, paymentMethod } as CustomerProfile & { paymentMethod: PaymentMethod }, notes)
+    createCartWhatsAppMessage(cart, promoCode, customer, notes, paymentMethod)
   );
 
   return (

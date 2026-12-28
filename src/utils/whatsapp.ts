@@ -62,85 +62,82 @@ export function createSingleProductWhatsAppMessage(
   return lines.join('\n');
 }
 
+const PAYMENT_LABELS: Record<PaymentMethod, string> = {
+  cod: 'Cash on Delivery',
+  easypaisa: 'EasyPaisa',
+  jazzcash: 'JazzCash',
+  bank: 'Bank Transfer',
+};
+
 export function createCartWhatsAppMessage(
   items: CartItem[],
   promoCode?: string,
   customer?: Partial<CustomerProfile>,
-  notes?: string
+  notes?: string,
+  paymentMethod?: PaymentMethod
 ): string {
   if (items.length === 0) {
     return createGeneralWhatsAppMessage();
   }
 
   const summary = calculateCartSummary(items, promoCode);
-  const lines = [`*New Order — ${STORE_CONFIG.brandName}*`, '-------------------------'];
+  const divider = '-------------------------';
+  const lines = [
+    '🛒 New Order - Zainab Mart',
+    divider,
+  ];
 
-  items.forEach((item, idx) => {
+  if (customer && (customer.fullName || customer.phone || customer.address || customer.area)) {
+    lines.push(`👤 Name: ${customer.fullName || ''}`);
+    lines.push(`📞 Phone: ${customer.phone || ''}`);
+    lines.push(`🏠 Address: ${customer.address || ''}`);
+    lines.push(`📍 Area: ${customer.area || ''}`);
+    lines.push(divider);
+  }
+
+  lines.push('📦 Order Items:');
+  items.forEach((item) => {
     const product = getProductById(item.productId);
     if (!product) return;
     const unitPrice = calculateItemUnitPrice(item);
     const displayName = formatCartItemName(product.name, item.selectedWeight, product.cartDisplayName);
-    const separator = item.selectedWeight || product.cartDisplayName ? '-' : '—';
-    lines.push(`${idx + 1}. *${item.quantity}x ${displayName}* ${separator} ${formatPrice(unitPrice * item.quantity)}`);
-    lines.push(
-      item.selectedWeight
-        ? `   Unit: ${formatPrice(unitPrice)} | ${formatOptionPrefix(item.selectedWeight)}: ${item.selectedWeight.label} | Spice: ${item.spiceLevel}`
-        : `   Unit: ${formatPrice(unitPrice)} | Spice: ${item.spiceLevel}`
-    );
+    lines.push(`• ${displayName} x ${item.quantity} = ${formatPrice(unitPrice * item.quantity)}`);
     if (item.specialInstructions) {
-      lines.push(`   Note: ${item.specialInstructions}`);
+      lines.push(`  Note: ${item.specialInstructions}`);
     }
   });
 
   if (summary.freeRaitaIncluded) {
-    lines.push('');
-    lines.push('• *FREE Fresh Mint Raita* (Buy 1 Karahi offer)');
+    lines.push('• Fresh Mint Raita (FREE with Karahi)');
   }
 
-  lines.push('-------------------------');
+  lines.push(divider);
   lines.push(`Subtotal: ${formatPrice(summary.subtotal)}`);
   if (summary.discount > 0) {
     lines.push(`Discount${promoCode ? ` (${promoCode.toUpperCase()})` : ''}: -${formatPrice(summary.discount)}`);
   }
   lines.push(`Delivery: ${summary.deliveryFee === 0 ? 'FREE' : formatPrice(summary.deliveryFee)}`);
-  lines.push(`*Order Total: ${formatPrice(summary.total)}*`);
-  
-  const paymentLabels: Record<PaymentMethod, string> = {
-    cod: 'Cash on Delivery',
-    easypaisa: 'Easypaisa',
-    jazzcash: 'JazzCash',
-    bank: 'Bank Transfer',
-  };
-  const activePaymentLabel = customer && (customer as any).paymentMethod ? paymentLabels[(customer as any).paymentMethod as PaymentMethod] : 'Cash on Delivery';
-  lines.push(`Payment: ${activePaymentLabel}`);
+  lines.push(`💰 Grand Total: ${formatPrice(summary.total)}`);
 
-  if (customer && (customer.fullName || customer.phone || customer.address)) {
-    lines.push('');
-    lines.push('*Delivery Details:*');
-    if (customer.fullName) lines.push(`Name: ${customer.fullName}`);
-    if (customer.phone) lines.push(`Phone: ${customer.phone}`);
-    if (customer.area) lines.push(`Area: ${customer.area}`);
-    if (customer.address) lines.push(`Address: ${customer.address}`);
-  }
+  const resolvedMethod =
+    paymentMethod ||
+    (customer as (Partial<CustomerProfile> & { paymentMethod?: PaymentMethod }) | undefined)?.paymentMethod ||
+    'cod';
+  lines.push(`💳 Payment Method: ${PAYMENT_LABELS[resolvedMethod]}`);
 
   if (notes && notes.trim()) {
-    lines.push(`Order Note: ${notes.trim()}`);
+    lines.push(`Note: ${notes.trim()}`);
   }
-
-  lines.push('');
-  lines.push('Please confirm my order and estimated delivery time.');
 
   return lines.join('\n');
 }
 
 export function createOrderRecordWhatsAppMessage(order: OrderRecord): string {
-  const paymentLabels = {
-    cod: 'Cash on Delivery',
-    easypaisa: 'Easypaisa',
-    jazzcash: 'JazzCash',
-    bank: 'Bank Transfer',
-  };
-
-  const base = createCartWhatsAppMessage(order.items, order.promoCode, order.customer, order.notes);
-  return `*Order Ref: ${order.id}*\nPayment: ${paymentLabels[order.paymentMethod]}\n\n${base}`;
+  return createCartWhatsAppMessage(
+    order.items,
+    order.promoCode,
+    order.customer,
+    order.notes,
+    order.paymentMethod
+  );
 }

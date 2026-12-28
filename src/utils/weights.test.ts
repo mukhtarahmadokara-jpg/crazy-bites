@@ -136,9 +136,13 @@ test('WhatsApp messages clearly include selected weight and price with no add-on
     },
   ];
   const cartMsg = createCartWhatsAppMessage(cartItems);
-  assert.match(cartMsg, /1\. \*1x Chicken Nuggets \(250g\)\* - Rs\. 350/);
-  assert.match(cartMsg, /2\. \*1x Chicken Nuggets \(500g\)\* - Rs\. 700/);
-  assert.match(cartMsg, /Subtotal: Rs\. 1,050/);
+  assert.ok(cartMsg.includes('🛒 New Order - Zainab Mart'), cartMsg);
+  assert.ok(cartMsg.includes('📦 Order Items:'), cartMsg);
+  assert.ok(cartMsg.includes('• Chicken Nuggets (250g) x 1 = Rs. 350'), cartMsg);
+  assert.ok(cartMsg.includes('• Chicken Nuggets (500g) x 1 = Rs. 700'), cartMsg);
+  assert.ok(cartMsg.includes('Subtotal: Rs. 1,050'), cartMsg);
+  assert.ok(cartMsg.includes('💰 Grand Total: Rs. 1,050'), cartMsg);
+  assert.ok(cartMsg.includes('💳 Payment Method: Cash on Delivery'), cartMsg);
   assert.doesNotMatch(cartMsg, /Add-ons:/i);
   assert.doesNotMatch(cartMsg, /Extra Insulated Cold Pack/i);
 });
@@ -224,8 +228,8 @@ test('Seekh Kabab and Chapli Kabab are Rs. 350 with Raita & Salad included', () 
     },
   ];
   const cartMsg = createCartWhatsAppMessage(cartItems);
-  assert.ok(cartMsg.includes('1. *1x Seekh Kabab (with Raita & Salad)* - Rs. 350'), cartMsg);
-  assert.ok(cartMsg.includes('2. *1x Chapli Kabab (with Raita & Salad)* - Rs. 350'), cartMsg);
+  assert.ok(cartMsg.includes('• Seekh Kabab (with Raita & Salad) x 1 = Rs. 350'), cartMsg);
+  assert.ok(cartMsg.includes('• Chapli Kabab (with Raita & Salad) x 1 = Rs. 350'), cartMsg);
   assert.ok(cartMsg.includes('Subtotal: Rs. 700'), cartMsg);
 });
 
@@ -302,9 +306,9 @@ test('Cake Rusk, Biscuits, and Fruit Cake have exact 250g/500g/1 KG options defa
   assert.equal(summary.subtotal, 245 + 490 + 900);
 
   const msg = createCartWhatsAppMessage(items);
-  assert.ok(msg.includes('1. *1x Cake Rusk (250g)* - Rs. 245'), msg);
-  assert.ok(msg.includes('2. *1x Biscuits (500g)* - Rs. 490'), msg);
-  assert.ok(msg.includes('3. *1x Fruit Cake (1 KG)* - Rs. 900'), msg);
+  assert.ok(msg.includes('• Cake Rusk (250g) x 1 = Rs. 245'), msg);
+  assert.ok(msg.includes('• Biscuits (500g) x 1 = Rs. 490'), msg);
+  assert.ok(msg.includes('• Fruit Cake (1 KG) x 1 = Rs. 900'), msg);
 });
 
 test('updated product prices and variants for Qorma, Kofta, Karahi Gosht, Achar Gosht, and Cheeses', () => {
