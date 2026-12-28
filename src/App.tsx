@@ -138,7 +138,7 @@ const AppRouter: React.FC = () => {
       <Header />
       <main className="flex-1 w-full">
         {currentPath !== '/' && (
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-1">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-0.5">
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"

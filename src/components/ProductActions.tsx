@@ -59,12 +59,12 @@ export default function ProductActions({
   const waUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(waText)}`;
 
   return (
-    <div className={`mt-4 ${className}`.trim()}>
+    <div className={`mt-3 ${className}`.trim()}>
       {/* Top Row: Quantity Selector + Red Add to Cart Button */}
-      <div className="flex items-center gap-3 w-full">
+      <div className="flex items-center gap-2.5 w-full">
         {/* Quantity Selector */}
         <div
-          className={`flex h-16 w-32 shrink-0 items-center justify-between rounded-full border border-gray-300 bg-white px-2.5 ${
+          className={`flex h-12 w-28 shrink-0 items-center justify-between rounded-full border border-gray-300 bg-white px-2 ${
             outOfStock ? 'opacity-50' : ''
           }`}
         >
@@ -73,17 +73,17 @@ export default function ProductActions({
             disabled={outOfStock}
             onClick={() => setQty(Math.max(1, qty - 1))}
             aria-label="Decrease quantity"
-            className="h-full w-9 text-2xl font-bold flex items-center justify-center text-[#111827] hover:text-red-600 transition-colors cursor-pointer disabled:cursor-not-allowed select-none"
+            className="h-full w-8 text-xl font-bold flex items-center justify-center text-[#111827] hover:text-red-600 transition-colors cursor-pointer disabled:cursor-not-allowed select-none"
           >
             −
           </button>
-          <span className="font-bold text-lg tabular-nums text-[#0F172A] select-none">{qty}</span>
+          <span className="font-bold text-base tabular-nums text-[#0F172A] select-none">{qty}</span>
           <button
             type="button"
             disabled={outOfStock}
             onClick={() => setQty(qty + 1)}
             aria-label="Increase quantity"
-            className="h-full w-9 text-2xl font-bold flex items-center justify-center text-[#111827] hover:text-red-600 transition-colors cursor-pointer disabled:cursor-not-allowed select-none"
+            className="h-full w-8 text-xl font-bold flex items-center justify-center text-[#111827] hover:text-red-600 transition-colors cursor-pointer disabled:cursor-not-allowed select-none"
           >
             +
           </button>
@@ -94,9 +94,9 @@ export default function ProductActions({
           <button
             type="button"
             disabled
-            className="h-16 flex-1 rounded-full bg-gray-300 font-bold text-gray-600 flex items-center justify-center gap-2 cursor-not-allowed text-base shadow-xs"
+            className="h-12 flex-1 rounded-full bg-gray-300 font-bold text-gray-600 flex items-center justify-center gap-2 cursor-not-allowed text-sm shadow-xs"
           >
-            <ShoppingCart className="w-6 h-6 opacity-60" />
+            <ShoppingCart className="w-5 h-5 opacity-60" />
             <span>Out of Stock</span>
           </button>
         ) : (
@@ -104,21 +104,21 @@ export default function ProductActions({
             type="button"
             onClick={handleAddToCart}
             aria-label={`Add to cart: Rs. ${lineTotal.toLocaleString()}`}
-            className={`h-16 flex-1 rounded-full bg-red-600 hover:bg-red-700 active:bg-red-800 text-white flex items-center justify-center gap-2.5 px-4 shadow-sm transition-all cursor-pointer ${
+            className={`h-12 flex-1 rounded-full bg-red-600 hover:bg-red-700 active:bg-red-800 text-white flex items-center justify-center gap-2 px-3 shadow-sm transition-all cursor-pointer ${
               justAdded ? 'bg-green-600 hover:bg-green-700' : ''
             }`}
           >
             {justAdded ? (
               <>
-                <Check className="w-6 h-6 stroke-[3]" />
-                <span className="text-xl font-bold tracking-tight tabular-nums">
+                <Check className="w-5 h-5 stroke-[3]" />
+                <span className="text-base font-bold tracking-tight tabular-nums">
                   Rs. {lineTotal.toLocaleString()}
                 </span>
               </>
             ) : (
               <>
-                <ShoppingCart className="w-6 h-6 stroke-[2.5]" />
-                <span className="text-xl font-bold tracking-tight tabular-nums">
+                <ShoppingCart className="w-5 h-5 stroke-[2.5]" />
+                <span className="text-base font-bold tracking-tight tabular-nums">
                   Rs. {lineTotal.toLocaleString()}
                 </span>
               </>
@@ -132,7 +132,7 @@ export default function ProductActions({
         <button
           type="button"
           disabled
-          className="mt-2.5 flex h-14 w-full items-center justify-center rounded-full bg-gray-200 font-semibold text-gray-500 cursor-not-allowed text-base"
+          className="mt-2 flex h-11 w-full items-center justify-center rounded-full bg-gray-200 font-semibold text-gray-500 cursor-not-allowed text-sm"
         >
           Currently Out of Stock
         </button>
@@ -141,7 +141,7 @@ export default function ProductActions({
           href={waUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-2.5 flex h-14 w-full items-center justify-center rounded-full bg-green-500 hover:bg-green-600 active:scale-[0.99] font-semibold text-white text-base transition-all shadow-xs"
+          className="mt-2 flex h-11 w-full items-center justify-center rounded-full bg-green-500 hover:bg-green-600 active:scale-[0.99] font-semibold text-white text-sm transition-all shadow-xs"
         >
           Order Directly on WhatsApp
         </a>
