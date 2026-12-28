@@ -845,7 +845,7 @@ export function buildGroceryBrandSizeProducts(images: GroceryImagePalette): Prod
           sizeLabel,
           price: 0,
           description: `${group.brand} ${spec.shortDesc} — ${sizeLabel} pack.`,
-          longDescription: `${group.brand} ${spec.subCategory} (${sizeLabel}) — ${group.highlight}. Ready for exact pricing and availability updates.`,
+          longDescription: `${group.brand} ${spec.subCategory} (${sizeLabel}) — ${group.highlight}.`,
           image: images[group.imageKey],
           isFlagship: false,
           badge: sizeIdx === 0 ? group.badge : undefined,

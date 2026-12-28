@@ -126,7 +126,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Golden buttermilk-fried chicken thigh fillet, melted cheddar, crisp slaw, and house spiced mayo on a toasted brioche bun.',
     longDescription:
-      'Marinated overnight in roasted red chili, garlic, and buttermilk, then hand-dredged for our signature crunch. Stacked with melted aged cheddar, crisp shredded coleslaw, tangy jalapeños, and smoked paprika mayo inside a warm butter-toasted sesame brioche bun.',
+      'Crispy buttermilk chicken fillet with melted cheddar, slaw, and spicy mayo in a bun.',
     image: CATEGORY_IMAGES.burgers,
     isFlagship: true,
     badge: 'Bestseller',
@@ -178,7 +178,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Golden buttermilk-fried extra crispy chicken fillet, fresh green iceberg lettuce, and creamy mayo on a toasted sesame brioche bun (completely without cheese).',
     longDescription:
-      'Our authentic crispy fried chicken zinger made entirely without cheese. A thick, juicy chicken fillet marinated in house spices, coated in jagged flaky breading, and fried to golden crunchiness, paired with crisp green shredded iceberg lettuce and cool mayo on a toasted sesame brioche bun.',
+      'Crispy golden chicken fillet with fresh lettuce and creamy mayo in a toasted bun.',
     image: PRODUCT_IMAGES.zingerWithoutCheese,
     isFlagship: false,
     badge: 'Popular',
@@ -211,7 +211,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Two thick seared halal patties stacked with double melted cheddar, caramelized onions, crisp lettuce, pickles, and smoky sauce.',
     longDescription:
-      'Built for big appetites: twin hand-pressed patties seared to juicy perfection and layered with double melted cheddar slices, sweet caramelized onions, fresh tomato, crisp iceberg, dill pickles, and creamy smoky dressing on a butter-toasted sesame brioche bun.',
+      'Juicy double seared patties with melted cheddar, caramelized onions, and smoky burger sauce.',
     image: PRODUCT_IMAGES.doublePattyBurger,
     isFlagship: false,
     badge: 'Popular',
@@ -254,7 +254,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Juicy seared single halal patty with melted cheddar, crisp lettuce, tomato, and creamy house sauce on a toasted sesame bun.',
     longDescription:
-      'Freshly seasoned and seared on a hot griddle until tender and juicy. Served with melted cheddar cheese, crunchy iceberg lettuce, ripe tomato slice, dill pickles, and Chaska Bites signature sauce in a warm sesame brioche bun.',
+      'Juicy seared patty with melted cheddar, fresh lettuce, tomato, and creamy house sauce.',
     image: CATEGORY_IMAGES.burgers,
     isFlagship: false,
     rating: 4.8,
@@ -286,7 +286,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Classic Anda Shami style burger with a golden spiced shami kebab patty, folded fried egg, tangy green mint chutney, crisp slaw, and red onions in a toasted sesame bun.',
     longDescription:
-      'A beloved Pakistani street-style bun kabab elevated with fresh kitchen ingredients: our house-spiced chicken and chana daal shami kebab patty pan-seared crisp, topped with a fluffy folded omelette egg, fresh mint-coriander chutney, crunchy shredded cabbage, sliced red onions, and juicy tomato inside a butter-toasted sesame bun.',
+      'Crispy spiced shami kebab with fluffy fried egg, mint chutney, and fresh onions.',
     image: PRODUCT_IMAGES.shamiEggBurger,
     isFlagship: false,
     badge: 'Popular',
@@ -320,7 +320,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Long-grain aged basmati rice steam-layered with spiced meat, saffron milk, crispy fried onions, and fresh mint leaves.',
     longDescription:
-      'Slow-steamed in sealed copper degs using aged extra-long basmati rice. Every spoonful delivers distinct grains laced with real saffron, caramelized golden onions, tender spiced pieces, star anise, and garden mint.',
+      'Fragrant saffron basmati rice layered with juicy spiced chicken and crispy fried onions.',
     image: CATEGORY_IMAGES.biryani,
     isFlagship: false,
     badge: 'Bestseller',
@@ -362,7 +362,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Hand-minced spiced skewers grilled over live charcoal with fresh mint, coriander, green chili, and melted herb butter. Served with Raita and Salad (included in price).',
     longDescription:
-      'Hand-minced daily with fresh ginger, roasted cumin, coriander leaves, and green chilies, then threaded onto flat iron skewers and blistered over glowing hardwood charcoal. Brushed with spiced butter. Served with Raita and Salad (included in price).',
+      'Juicy, smoky seekh kebabs with green chillies and fresh herbs, grilled to perfection.',
     image: CATEGORY_IMAGES.kebab,
     isFlagship: false,
     badge: 'Bestseller',
@@ -404,7 +404,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Authentic Peshawari flat round minced kebabs studded with crushed coriander seeds and charred tomato slices. Served with Raita and Salad (included in price).',
     longDescription:
-      'Pan-seared crisp on the edges and succulent inside with bold roasted coriander, anardana tang, green chilies, and fresh tomato pressed right into every patty. Served with Raita and Salad (included in price).',
+      'Crispy, spicy Peshawari chapli kebabs with crushed coriander, pomegranate seeds, and fresh tomato.',
     image: PRODUCT_IMAGES.chapliKebab,
     isFlagship: false,
     badge: 'Popular',
@@ -436,7 +436,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Hot crispy golden chicken nuggets cooked fresh to order and served with tangy tomato ketchup and creamy garlic mayo dip.',
     longDescription:
-      'Tender whole-breast chicken nuggets coated in delicate golden breadcrumbs, fried crisp until light and juicy inside. Perfect as a quick snack, kids meal, or side with burgers.',
+      'Golden, extra-crispy chicken nuggets with a tender, juicy center, served with dips.',
     image: PRODUCT_IMAGES.nuggetsSamosa,
     isFlagship: false,
     rating: 4.8,
@@ -466,7 +466,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Crunchy golden seasoned chicken fry strips served hot in a basket with rich tomato ketchup and creamy garlic mayo dip.',
     longDescription:
-      'Lightly spiced elongated strips of tender chicken breast tossed in a crispy herb-crumb coating and fried golden to perfection—ideal for dipping and sharing anytime.',
+      'Crunchy, seasoned chicken breast strips, crispy outside and tender juicy inside.',
     image: PRODUCT_IMAGES.chickenFries,
     isFlagship: false,
     badge: 'Popular',
@@ -497,7 +497,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Half kg tender bone-in meat seared in an iron wok with vine-ripened tomatoes, cracked black pepper, julienned ginger, and green chilies.',
     longDescription:
-      'Cooked fresh to order over roaring flame in a seasoned iron karahi. Rich blistered tomato masala, aromatic garlic, freshly crushed black pepper, coriander seeds, pure ghee, ginger matchsticks, and fresh cilantro—served with complimentary Mint Raita.',
+      'Sizzling, spicy wok-cooked karahi simmered in rich tomato, ginger, chillies, and black pepper.',
     image: CATEGORY_IMAGES.karahi,
     isFlagship: false,
     badge: 'Bestseller',
@@ -539,7 +539,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Tangy pickled-spice meat karahi simmered in tomato yogurt masala with stuffed green chilies, fennel, nigella, and mustard seeds.',
     longDescription:
-      'Slow-cooked tender bone-in meat infused with traditional house achaar spices—kalonji, saunf, methi dana, and mustard seeds—finished with tart whole green chilies, fresh ginger juliennes, and coriander.',
+      'Tender meat simmered in tangy, spicy achari gravy with masala-stuffed green chillies.',
     image: PRODUCT_IMAGES.acharGosht,
     isFlagship: false,
     badge: 'Chef Special',
@@ -573,7 +573,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Velvety royal Shahi Korma slow-simmered in golden caramelized onion yogurt gravy with cardamom, cloves, and toasted almond slivers.',
     longDescription:
-      'Rich, aromatic dawat-style korma cooked gently until tender in fragrant browned onion paste, creamy yogurt, green cardamom, mace, and warm garam masala—garnished with roasted sliced almonds and fresh cilantro.',
+      'Velvety, rich shahi korma slow-cooked in creamy onion-yogurt gravy with fragrant green cardamom.',
     image: PRODUCT_IMAGES.korma,
     isFlagship: false,
     badge: 'Popular',
@@ -607,7 +607,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Juicy hand-rolled spiced meatballs simmered in rich onion-tomato masala gravy with halved boiled eggs and fresh herbs.',
     longDescription:
-      'Homestyle tender koftas delicately seasoned with roasted cumin, poppy seed aroma, ginger, and coriander, cooked gently inside a deeply savory masala gravy topped with boiled egg halves, green chilies, and fine ginger.',
+      'Juicy, spiced hand-rolled meatballs simmered in rich, savory onion and tomato masala gravy.',
     image: PRODUCT_IMAGES.kofta,
     isFlagship: false,
     rating: 4.8,
@@ -643,7 +643,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Tender whole-breast chicken nuggets coated in light golden breadcrumbs—a kid-friendly school lunch and tea-time favorite.',
     longDescription:
-      'Made with real minced chicken breast seasoned lightly with garlic and white pepper inside a delicate crunchy crumb coat. Fry golden or air-fry crisp straight from frozen.',
+      'Crispy golden-coated nuggets made with tender chicken breast mince, quick to fry.',
     image: PRODUCT_IMAGES.frozenNuggets,
     isFlagship: true,
     badge: 'Bestseller',
@@ -675,7 +675,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Seasoned elongated chicken fry strips coated in crispy herb crumbs—ready to fry or air-fry straight from the freezer.',
     longDescription:
-      'Lightly spiced chicken breast strips crafted for quick evening snacks, lunchboxes, and burger sides. Stays juicy inside and crunchy outside in just minutes.',
+      'Crispy, seasoned chicken strips with crunchy herb coating, ready in minutes from frozen.',
     image: PRODUCT_IMAGES.frozenChickenFries,
     isFlagship: false,
     badge: 'Popular',
@@ -707,7 +707,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Pre-seasoned hand-minced seekh kebabs blast-frozen to lock in freshness. Ready in 8 minutes on pan or air fryer.',
     longDescription:
-      'Our signature restaurant seekh kebab recipe prepared fresh each morning, shaped cleanly, and flash-frozen with zero artificial preservatives. Pan-fry, grill, or air-fry straight from the freezer for effortless home dinners.',
+      'Juicy, smoky chicken kebabs with green chillies and fresh herbs.',
     image: PRODUCT_IMAGES.frozenSeekhKebab,
     isFlagship: false,
     badge: 'Popular',
@@ -747,7 +747,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Authentic Peshawari flat round minced kebabs studded with crushed coriander seeds, chilies, and tomato—ready to pan-fry.',
     longDescription:
-      'Coarsely minced spiced patties packed with roasted coriander, anardana, green chilies, and fresh tomato slices. Blast-frozen on parchment for effortless golden-crisp frying at home.',
+      'Spicy, savory Peshawari chapli kebabs with crushed coriander and chillies, ready to fry.',
     image: PRODUCT_IMAGES.rtcChapliKebab,
     isFlagship: false,
     rating: 4.9,
@@ -778,7 +778,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Thick evenly pressed seasoned halal burger patties interleaved with wax paper for easy single-patty cooking.',
     longDescription:
-      'Restaurant-grade juicy burger patties lightly spiced with freshly cracked black pepper, garlic, and herbs. Pull one or two straight from the freezer onto a hot tawa or grill.',
+      'Juicy, seasoned halal burger patties with cracked black pepper and fresh herbs.',
     image: PRODUCT_IMAGES.rtcBurgerPatty,
     isFlagship: false,
     badge: 'Bestseller',
@@ -810,7 +810,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Uniform hand-rolled spiced meatballs seasoned with fresh herbs—simply simmer straight into your favorite masala gravy.',
     longDescription:
-      'Carefully seasoned and tightly rolled so they hold their tender round shape in rich curries. Saves prep time for family dinners and guest dawats.',
+      'Tender, spiced meatballs seasoned with roasted cumin and herbs, ready for curry.',
     image: PRODUCT_IMAGES.rtcKofte,
     isFlagship: false,
     rating: 4.8,
@@ -841,7 +841,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Slow-simmered chicken and chana daal patties blended with whole garam masala, ready to dip in egg and shallow fry.',
     longDescription:
-      'Tender shredded chicken pounded with golden chana daal, black cardamom, cinnamon, and fresh green herbs. Perfectly shaped patties ready for burgers, buns, or biryani sides.',
+      'Savory spiced chicken and daal patties, fry with egg for a crisp bite.',
     image: PRODUCT_IMAGES.frozenShamiKebab,
     isFlagship: false,
     badge: 'Family Pack',
@@ -876,7 +876,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Creamy pure white pizza mozzarella cheese with rich stretch and gentle milky flavor—ideal for pizzas, pastas, and toasted melts.',
     longDescription:
-      'High-stretch dairy mozzarella kept chilled for optimal melting. Grate over homemade pizzas, baked lasagna, stuffed parathas, or cheesy garlic bread.',
+      'Creamy, mild pizza mozzarella with rich stretch for melting over pizzas and pastas.',
     image: PRODUCT_IMAGES.rtcMozzarellaCheese,
     isFlagship: false,
     badge: 'Daily Essential',
@@ -907,7 +907,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Rich golden yellow cheddar cheese with smooth savory tang—perfect for burgers, sandwiches, fries, and creamy sauces.',
     longDescription:
-      'Balanced, velvety cheddar that melts smoothly over sizzling burger patties, loaded fries, omelettes, and warm sandwiches.',
+      'Rich, smooth cheddar cheese with savory tang for melting over burgers and fries.',
     image: PRODUCT_IMAGES.rtcCheddarCheese,
     isFlagship: false,
     badge: 'Daily Essential',
@@ -942,7 +942,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Twice-baked golden sponge rusks studded with subtle green cardamom—extra crisp for dipping into evening chai.',
     longDescription:
-      'We bake a fluffy egg-and-butter sponge, hand-slice evenly, and slow-toast until crisp golden amber all the way through without turning bitter or greasy.',
+      'Extra-crisp golden cake rusks subtly spiced with fragrant green cardamom for evening chai.',
     image: PRODUCT_IMAGES.cakeRusk,
     isFlagship: true,
     badge: 'Bestseller',
@@ -974,7 +974,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Melt-in-mouth sweet-and-salty bakery biscuits baked fresh daily—perfect alongside hot morning or evening tea.',
     longDescription:
-      'A timeless Pakistani tea-time classic balanced with pure butter richness, delicate crunch, and lightly toasted aroma.',
+      'Buttery, melt-in-mouth sweet and savory biscuits with a crisp, lightly toasted crunch.',
     image: PRODUCT_IMAGES.biscuits,
     isFlagship: false,
     badge: 'Popular',
@@ -1005,7 +1005,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Moist golden tea-time loaf generously loaded with plump raisins, candied cherries, orange peel, and toasted almond slivers.',
     longDescription:
-      'Baked fresh every morning using real farm butter, whole eggs, vanilla bean, and soaked dried fruits. Dense, tender crumb with balanced sweetness that pairs beautifully with hot cardamom chai.',
+      'Soft, buttery tea cake packed with sweet raisins, candied cherries, and toasted almonds.',
     image: CATEGORY_IMAGES.bakery,
     isFlagship: false,
     badge: 'Fresh Daily',
@@ -1045,7 +1045,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Crispy golden multi-layered flaky puff pastry rounds topped with toasted sesame—authentic tea-time bakery favorite.',
     longDescription:
-      'Hand-laminated dough folded into dozens of delicate buttery layers and baked until wonderfully crisp, flaky, and lightly caramelized for dipping in hot chai.',
+      'Crisp, flaky golden puff pastry layered with rich butter and toasted sesame seeds.',
     image: PRODUCT_IMAGES.bakeryBaqarKhani,
     isFlagship: false,
     badge: 'Popular',
@@ -1075,7 +1075,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Compact soft milky white bread loaf baked fresh each morning with a tender golden crust and pillowy interior.',
     longDescription:
-      'Lightly sweetened with fresh milk for a velvety soft crumb ideal for children’s breakfast toast, butter jam, and quick sandwiches.',
+      'Velvety soft, lightly sweet milky bread loaf baked fresh for warm breakfast toast.',
     image: PRODUCT_IMAGES.bakerySmallMilkyBread,
     isFlagship: false,
     rating: 4.8,
@@ -1104,7 +1104,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Classic family-size medium sliced white bread loaf—soft, fluffy, and evenly cut for everyday toast and sandwiches.',
     longDescription:
-      'Our reliable daily staple baked fresh every morning without harsh preservatives, staying soft for breakfast eggs, club sandwiches, and evening tea toast.',
+      'Soft, fluffy sliced white bread baked fresh daily for sandwiches and warm toast.',
     image: PRODUCT_IMAGES.bakeryMediumBread,
     isFlagship: false,
     badge: 'Daily Essential',
@@ -1134,7 +1134,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Pre-sliced moist almond fruit cake neatly presented in a fresh bakery box—ready for family tea time or gifting.',
     longDescription:
-      'Rich buttery fruit cake packed with raisins, candied cherries, orange peel, and toasted almond flakes, cleanly sliced inside a convenient sealed kraft box.',
+      'Moist, buttery sliced almond fruit cake boxed fresh for family tea time.',
     image: PRODUCT_IMAGES.bakeryFruitCakeBox,
     isFlagship: false,
     badge: 'Family Pack',
@@ -1164,7 +1164,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Handy compact pack of four thick, soft white bakery bread slices—freshly sealed for quick single breakfasts or snacks.',
     longDescription:
-      'No waste, always fresh: four pillowy soft slices perfect for students, single servings, late-night toast, or small snack packs.',
+      'Four fresh, pillowy soft white bread slices sealed for quick single breakfasts.',
     image: PRODUCT_IMAGES.bakeryFourPieceBread,
     isFlagship: false,
     rating: 4.7,
@@ -1193,7 +1193,7 @@ export const PRODUCTS: Product[] = [
     description:
       'Soft pillowy fresh golden bakery buns brushed lightly with butter—ideal for evening chai, burgers, or breakfast jam.',
     longDescription:
-      'Baked fresh until glossy golden brown with a light fluffy interior that stays soft for home burgers, bun kababs, or warm buttered tea buns.',
+      'Soft, fluffy golden buns lightly brushed with rich butter for burgers or chai.',
     image: PRODUCT_IMAGES.bakeryBun,
     isFlagship: false,
     badge: 'Fresh Daily',

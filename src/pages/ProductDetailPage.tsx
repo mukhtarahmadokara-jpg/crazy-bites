@@ -132,9 +132,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
         </div>
 
         {/* Right: Configuration & Purchase */}
-        <div className="lg:col-span-6 space-y-6">
+        <div className="lg:col-span-6 space-y-5">
           <div>
-            <div className="flex items-center justify-between gap-4 mb-2">
+            <div className="flex items-center justify-between gap-4 mb-1">
               <span className="text-xs font-semibold text-[#C2271D]">{product.categoryLabel}</span>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F172A] tabular-nums">
                 <Star className="w-4 h-4 fill-[#D95F18] text-[#D95F18]" />
@@ -143,30 +143,35 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
               </span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] mb-3">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-[#0F172A] leading-tight truncate mb-1">
               {product.name}
             </h1>
 
             {activePrice > 0 ? (
-              <div className="flex items-baseline gap-3 tabular-nums mb-4">
-                <span className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
+              <div className="flex items-baseline gap-2 whitespace-nowrap tabular-nums mb-1.5">
+                <span className="text-base sm:text-lg font-bold text-[#0F172A]">
                   {formatPrice(activePrice)}
                 </span>
+                {(selectedWeight?.label || product.sizeLabel || product.serving) && (
+                  <span className="text-xs sm:text-sm font-medium text-[#71717A]">
+                    {selectedWeight ? selectedWeight.label : product.sizeLabel || product.serving}
+                  </span>
+                )}
                 {product.compareAtPrice && !selectedWeight && (
-                  <span className="text-base text-[#71717A] line-through">
+                  <span className="text-xs text-[#71717A] line-through">
                     {formatPrice(product.compareAtPrice)}
                   </span>
                 )}
               </div>
             ) : (
-              <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#FFF6EC] border border-[#FED7AA] text-[#EA580C] text-xs font-bold mb-4">
+              <div className="inline-flex items-center px-3 py-1 rounded-full bg-[#FFF6EC] border border-[#FED7AA] text-[#EA580C] text-xs font-bold mb-1.5">
                 {product.sizeLabel
                   ? `${product.menuGroup ? `${product.menuGroup} · ` : ''}${product.sizeLabel} — Price coming soon`
                   : 'Sub-menus, brands & sizes coming soon'}
               </div>
             )}
 
-            <p className="text-sm sm:text-base text-[#52525B] leading-relaxed mb-5">
+            <p className="text-xs sm:text-sm text-[#52525B] leading-snug mb-3">
               {product.longDescription}
             </p>
 
