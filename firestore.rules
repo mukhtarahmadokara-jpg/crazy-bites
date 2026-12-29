@@ -161,6 +161,7 @@ service cloud.firestore {
         'badge',
         'image',
         'inStock',
+        'isEdited',
         'updatedBy',
         'createdAt',
         'updatedAt'
@@ -177,6 +178,7 @@ service cloud.firestore {
         && (!('badge' in data) || isValidBadge(data.badge))
         && data.image is string && data.image.size() >= 1 && data.image.size() <= 500
         && (!('inStock' in data) || data.inStock is bool)
+        && (!('isEdited' in data) || data.isEdited is bool)
         && data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -237,6 +239,7 @@ service cloud.firestore {
           'badge',
           'image',
           'inStock',
+          'isEdited',
           'updatedBy',
           'updatedAt'
         ])

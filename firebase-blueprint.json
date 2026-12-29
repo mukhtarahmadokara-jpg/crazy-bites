@@ -66,6 +66,10 @@
           "type": "boolean",
           "description": "Whether the product is currently available for ordering."
         },
+        "isEdited": {
+          "type": "boolean",
+          "description": "True when an administrator has explicitly edited and saved this product; false for initial seeded baseline entries."
+        },
         "updatedBy": {
           "type": "string",
           "description": "Authenticated admin UID who saved this override.",

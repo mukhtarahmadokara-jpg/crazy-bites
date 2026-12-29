@@ -73,6 +73,7 @@ export interface ProductOverride {
   badge?: ProductBadge | '';
   image: string;
   inStock?: boolean;
+  isEdited?: boolean;
   updatedBy: string;
   createdAt?: unknown;
   updatedAt?: unknown;

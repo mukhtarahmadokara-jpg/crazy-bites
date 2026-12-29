@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Edit3,
@@ -56,6 +56,8 @@ export const AdminPage: React.FC = () => {
     products,
     categories,
     overridesMap,
+    overridesReady,
+    ensureActiveProductsSeeded,
     saveProductOverride,
     resetProductOverride,
     navigate,
@@ -116,7 +118,25 @@ export const AdminPage: React.FC = () => {
     }
   };
 
-  const editedCount = Object.keys(overridesMap).length;
+  const seedAttemptedForUidRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!authReady || !isAdmin || !user || !overridesReady) {
+      if (!user) {
+        seedAttemptedForUidRef.current = null;
+      }
+      return;
+    }
+    if (seedAttemptedForUidRef.current === user.uid) {
+      return;
+    }
+    seedAttemptedForUidRef.current = user.uid;
+    void ensureActiveProductsSeeded();
+  }, [authReady, isAdmin, user, overridesReady, ensureActiveProductsSeeded]);
+
+  const editedCount = Object.values(overridesMap).filter(
+    (ov) => ov.isEdited !== false
+  ).length;
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -528,7 +548,8 @@ export const AdminPage: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredProducts.map((product) => {
-                const isEdited = Boolean(overridesMap[product.id]);
+                const override = overridesMap[product.id];
+                const isEdited = Boolean(override && override.isEdited !== false);
                 return (
                   <div
                     key={product.id}
@@ -648,7 +669,7 @@ export const AdminPage: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={(e) => void handleSave(e)} className="p-6 space-y-4">
+            <form noValidate onSubmit={(e) => void handleSave(e)} className="p-6 space-y-4">
               {/* Live Thumbnail Preview */}
               <div className="flex items-center gap-4 p-3 rounded-2xl bg-[#FFFDF9] border border-[#EFE7DC]">
                 <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#FFF6EC] shrink-0">
