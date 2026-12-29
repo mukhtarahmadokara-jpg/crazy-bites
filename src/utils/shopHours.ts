@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 export const SHOP_HOURS_TEXT = '🕐 Daily: 4:00 PM - 12:00 AM';
 export const SHOP_OPEN_BADGE_TEXT = '🟢 Open Now';
 export const ADVANCE_BOOKING_BANNER_TEXT =
-  '🟠 We open at 4:00 PM - You can book your order now, delivery will start after 4:00 PM';
-export const ADVANCE_BOOKING_WA_TEXT = '📌 Advance Booking - Deliver after 4:00 PM';
+  '🟠 We open at 4:00 PM - You can book your order now, delivery will start at 4:00 PM';
+export const ADVANCE_BOOKING_WA_TEXT = '📌 Advance Booking - Delivery will start at 4:00 PM';
 export const ESTIMATED_DELIVERY_TEXT = '⏱️ Estimated Delivery: 30-50 minutes';
 export const ESTIMATED_DELIVERY_NOTE =
   'Delivery time depends on order quantity and preparation time.';

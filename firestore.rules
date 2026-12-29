@@ -51,6 +51,93 @@ service cloud.firestore {
       ];
     }
 
+    function isValidPaymentMethod(val) {
+      return val is string && val in [
+        'cod',
+        'easypaisa',
+        'jazzcash',
+        'bank'
+      ];
+    }
+
+    function isValidCustomerMap(customer) {
+      return customer is map
+        && customer.keys().hasAll(['fullName', 'phone', 'email', 'area', 'address'])
+        && customer.keys().hasOnly(['fullName', 'phone', 'email', 'area', 'address'])
+        && customer.fullName is string && customer.fullName.size() >= 2 && customer.fullName.size() <= 120
+        && customer.phone is string && customer.phone.size() >= 7 && customer.phone.size() <= 40
+        && customer.email is string && customer.email.size() <= 120
+        && customer.area is string && customer.area.size() >= 1 && customer.area.size() <= 100
+        && customer.address is string && customer.address.size() >= 5 && customer.address.size() <= 400;
+    }
+
+    function isValidOrderItem(item) {
+      return item is map
+        && item.keys().hasAll(['cartKey', 'productId', 'name', 'quantity', 'unitPrice', 'lineTotal', 'spiceLevel'])
+        && item.keys().hasOnly(['cartKey', 'productId', 'name', 'quantity', 'unitPrice', 'lineTotal', 'spiceLevel', 'weightLabel', 'specialInstructions'])
+        && item.cartKey is string && item.cartKey.size() >= 1 && item.cartKey.size() <= 200
+        && item.productId is string && item.productId.size() >= 1 && item.productId.size() <= 128
+        && item.name is string && item.name.size() >= 1 && item.name.size() <= 160
+        && item.quantity is number && item.quantity >= 1 && item.quantity <= 200
+        && item.unitPrice is number && item.unitPrice >= 0 && item.unitPrice <= 500000
+        && item.lineTotal is number && item.lineTotal >= 0 && item.lineTotal <= 5000000
+        && item.spiceLevel is string && item.spiceLevel.size() >= 1 && item.spiceLevel.size() <= 40
+        && (!('weightLabel' in item) || (item.weightLabel is string && item.weightLabel.size() <= 60))
+        && (!('specialInstructions' in item) || (item.specialInstructions is string && item.specialInstructions.size() <= 300));
+    }
+
+    function isValidOrder(data) {
+      let requiredKeys = [
+        'id',
+        'customer',
+        'items',
+        'subtotal',
+        'discount',
+        'deliveryFee',
+        'freeRaitaIncluded',
+        'total',
+        'paymentMethod',
+        'estimatedMinutes',
+        'advanceBooking',
+        'createdAtIso',
+        'createdAt'
+      ];
+      let allowedKeys = [
+        'id',
+        'customer',
+        'items',
+        'subtotal',
+        'discount',
+        'promoCode',
+        'deliveryFee',
+        'freeRaitaIncluded',
+        'total',
+        'paymentMethod',
+        'notes',
+        'estimatedMinutes',
+        'advanceBooking',
+        'createdAtIso',
+        'createdAt'
+      ];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.id is string && data.id.size() >= 3 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidCustomerMap(data.customer)
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 50 && isValidOrderItem(data.items[0])
+        && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 5000000
+        && data.discount is number && data.discount >= 0 && data.discount <= 5000000
+        && (!('promoCode' in data) || (data.promoCode is string && data.promoCode.size() <= 40))
+        && data.deliveryFee is number && data.deliveryFee >= 0 && data.deliveryFee <= 10000
+        && data.freeRaitaIncluded is bool
+        && data.total is number && data.total >= 0 && data.total <= 5000000
+        && isValidPaymentMethod(data.paymentMethod)
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.estimatedMinutes is string && data.estimatedMinutes.size() >= 1 && data.estimatedMinutes.size() <= 60
+        && data.advanceBooking is bool
+        && data.createdAtIso is string && data.createdAtIso.size() >= 10 && data.createdAtIso.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
     function isValidProductOverride(data) {
       let requiredKeys = [
         'productId',
@@ -98,6 +185,24 @@ service cloud.firestore {
       allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
       allow list: if false;
       allow create, update, delete: if false;
+    }
+
+    // --- Customer Orders (Public create at checkout, PII read/list/delete Admin only) ---
+    match /orders/{orderId} {
+      allow get: if isVerifiedUser() && isValidId(orderId) && isAdmin();
+      allow list: if isVerifiedUser() && isAdmin();
+
+      // Public guest checkout creation guarded by strict schema, bounds, and server timestamp
+      allow create: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().id == orderId
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(orderId)
+        && isAdmin();
     }
 
     // --- Public Catalog Product Overrides (Admin write only) ---

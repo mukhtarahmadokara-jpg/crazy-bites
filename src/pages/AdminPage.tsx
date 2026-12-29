@@ -1,9 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Edit3,
   Lock,
   LogOut,
+  Package,
+  Printer,
   RotateCcw,
   Save,
   Search,
@@ -13,15 +15,27 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { ADMIN_EMAIL } from '../lib/firebase';
+import { subscribeToOrders } from '../lib/orders';
 import {
   CategorySlug,
   PRODUCT_BADGES,
   PRODUCT_LIMITS,
+  PaymentMethod,
   Product,
   ProductBadge,
+  SavedOrder,
 } from '../types';
 import { SmartImage } from '../components/SmartImage';
+import { ThermalReceipt } from '../components/ThermalReceipt';
 import { formatPrice } from '../utils/format';
+import { openReceiptPrintWindow } from '../utils/printReceipt';
+
+const ADMIN_PAYMENT_LABELS: Record<PaymentMethod, string> = {
+  cod: 'Cash on Delivery',
+  easypaisa: 'Online (EasyPaisa)',
+  jazzcash: 'Online (JazzCash)',
+  bank: 'Online (Bank Transfer)',
+};
 
 interface EditFormState {
   productId: string;
@@ -47,12 +61,59 @@ export const AdminPage: React.FC = () => {
     showToast,
   } = useStore();
 
+  const [adminTab, setAdminTab] = useState<'products' | 'orders'>('products');
+  const [cloudOrders, setCloudOrders] = useState<SavedOrder[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
+  const [printOrder, setPrintOrder] = useState<SavedOrder | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<'all' | CategorySlug>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [editing, setEditing] = useState<EditFormState | null>(null);
   const [saving, setSaving] = useState(false);
   const [resettingId, setResettingId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!authReady || !isAdmin) {
+      setCloudOrders([]);
+      setOrdersLoading(false);
+      setOrdersError(null);
+      return;
+    }
+
+    setOrdersLoading(true);
+    setOrdersError(null);
+    const unsubscribe = subscribeToOrders(
+      (list) => {
+        setCloudOrders(list);
+        setOrdersLoading(false);
+      },
+      () => {
+        setOrdersError('Could not load orders right now. Please refresh or check your connection.');
+        setOrdersLoading(false);
+      }
+    );
+    return unsubscribe;
+  }, [authReady, isAdmin]);
+
+  useEffect(() => {
+    const cleanup = () => {
+      document.body.classList.remove('printing-receipt');
+    };
+    window.addEventListener('afterprint', cleanup);
+    return () => {
+      window.removeEventListener('afterprint', cleanup);
+      document.body.classList.remove('printing-receipt');
+    };
+  }, []);
+
+  const handlePrintOrder = (order: SavedOrder) => {
+    const opened = openReceiptPrintWindow(order);
+    if (!opened) {
+      document.body.classList.add('printing-receipt');
+      setPrintOrder(order);
+    }
+  };
 
   const editedCount = Object.keys(overridesMap).length;
 
@@ -235,7 +296,7 @@ export const AdminPage: React.FC = () => {
       ) : (
         <>
           {/* Admin Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
             <div>
               <p className="text-xs font-bold text-[#16A34A] inline-flex items-center gap-1.5 mb-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -245,11 +306,147 @@ export const AdminPage: React.FC = () => {
                 Chaska Bites Admin Panel
               </h1>
               <p className="text-sm text-[#52525B] mt-1">
-                Edit any product’s name, size, price, or description. Saved changes appear live for all customers on every device.
+                Manage live products or view and print customer orders.
               </p>
             </div>
           </div>
 
+          {/* Top Tab Switcher — always visible side-by-side on mobile without scrolling */}
+          <div
+            className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-[#F3EFE8] border border-[#EFE7DC] mb-6"
+            role="tablist"
+            aria-label="Admin panel sections"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={adminTab === 'products'}
+              onClick={() => setAdminTab('products')}
+              className={`w-full py-3 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                adminTab === 'products'
+                  ? 'bg-[#0F172A] text-white shadow-xs'
+                  : 'text-[#334155] hover:bg-white/70'
+              }`}
+            >
+              <span>Products</span>
+              <span
+                className={`text-xs font-bold tabular-nums px-2 py-0.5 rounded-full ${
+                  adminTab === 'products' ? 'bg-white/20 text-white' : 'bg-white text-[#0F172A]'
+                }`}
+              >
+                {products.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={adminTab === 'orders'}
+              onClick={() => setAdminTab('orders')}
+              className={`w-full py-3 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                adminTab === 'orders'
+                  ? 'bg-[#0F172A] text-white shadow-xs'
+                  : 'text-[#334155] hover:bg-white/70'
+              }`}
+            >
+              <Package className="w-4 h-4 shrink-0" />
+              <span>Orders</span>
+              <span
+                className={`text-xs font-bold tabular-nums px-2 py-0.5 rounded-full ${
+                  adminTab === 'orders' ? 'bg-white/20 text-white' : 'bg-white text-[#0F172A]'
+                }`}
+              >
+                {cloudOrders.length}
+              </span>
+            </button>
+          </div>
+
+          {adminTab === 'orders' ? (
+            ordersLoading ? (
+              <div className="py-16 text-center bg-white rounded-2xl border border-[#EFE7DC]">
+                <p className="text-sm font-semibold text-[#52525B]">Loading saved orders...</p>
+              </div>
+            ) : ordersError ? (
+              <div className="py-12 px-6 text-center bg-white rounded-2xl border border-[#FECACA]">
+                <p className="text-sm font-semibold text-[#DC2626]">{ordersError}</p>
+              </div>
+            ) : cloudOrders.length === 0 ? (
+              <div className="py-16 text-center bg-white rounded-2xl border border-[#EFE7DC]">
+                <div className="w-12 h-12 rounded-full bg-[#F8F5F0] text-[#64748B] flex items-center justify-center mx-auto mb-3">
+                  <Package className="w-6 h-6" />
+                </div>
+                <p className="font-display text-xl font-bold text-[#0F172A] mb-1">
+                  No orders yet
+                </p>
+                <p className="text-sm text-[#52525B]">
+                  Orders confirmed at checkout will be saved here automatically for printing.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {cloudOrders.map((order) => (
+                  <div
+                    key={order.id}
+                    className="p-5 rounded-2xl bg-white border border-[#EFE7DC] flex flex-col gap-3"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-display text-lg font-bold text-[#0F172A] tabular-nums">
+                            {order.id}
+                          </span>
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#FFF6EC] border border-[#FED7AA] text-[11px] font-bold text-[#9A3412]">
+                            {ADMIN_PAYMENT_LABELS[order.paymentMethod] || 'Cash on Delivery'}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#64748B] mt-0.5">
+                          {new Date(order.createdAtIso).toLocaleString('en-PK', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: true,
+                          })}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <span className="text-base font-extrabold text-[#0F172A] tabular-nums">
+                          {formatPrice(order.total)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handlePrintOrder(order)}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0F172A] hover:bg-[#EA580C] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          Print
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="text-xs text-[#334155] space-y-0.5 pt-2 border-t border-[#F3EFE8]">
+                      <p>
+                        <strong className="text-[#0F172A]">{order.customer.fullName}</strong> ·{' '}
+                        <span className="tabular-nums">{order.customer.phone}</span>
+                      </p>
+                      <p className="text-[#64748B]">
+                        {order.customer.address}
+                        {order.customer.area ? `, ${order.customer.area}` : ''}
+                      </p>
+                    </div>
+
+                    <div className="text-xs text-[#52525B] pt-2 border-t border-[#F3EFE8]">
+                      {order.items
+                        .map((item) => `${item.name} x ${item.quantity}`)
+                        .join(' · ')}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )
+          ) : (
+            <>
           {/* Summary Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7">
             <div className="p-5 rounded-2xl bg-white border border-[#EFE7DC]">
@@ -401,8 +598,18 @@ export const AdminPage: React.FC = () => {
               })}
             </div>
           )}
+            </>
+          )}
         </>
       )}
+
+      <ThermalReceipt
+        order={printOrder}
+        onClose={() => {
+          document.body.classList.remove('printing-receipt');
+          setPrintOrder(null);
+        }}
+      />
 
       {/* Edit Product Modal */}
       {editing && (

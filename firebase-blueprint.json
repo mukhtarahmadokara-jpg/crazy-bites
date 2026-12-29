@@ -111,6 +111,102 @@
         "uid",
         "active"
       ]
+    },
+    "CustomerOrder": {
+      "title": "CustomerOrder",
+      "description": "Customer order submitted from checkout and viewable strictly by verified store administrators.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique order number (e.g., CB-4821) matching document ID.",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customer": {
+          "type": "object",
+          "description": "Customer contact and delivery address details (PII)."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (1 to 50) of ordered line items with snapshot names, quantities, and unit prices."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Order subtotal in PKR before discount and delivery."
+        },
+        "discount": {
+          "type": "number",
+          "description": "Promo discount amount in PKR."
+        },
+        "promoCode": {
+          "type": "string",
+          "description": "Optional applied promo code.",
+          "maxLength": 40
+        },
+        "deliveryFee": {
+          "type": "number",
+          "description": "Delivery charges in PKR."
+        },
+        "freeRaitaIncluded": {
+          "type": "boolean",
+          "description": "Whether complimentary Mint Raita was included."
+        },
+        "total": {
+          "type": "number",
+          "description": "Grand total payable in PKR."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Customer selected payment method.",
+          "enum": [
+            "cod",
+            "easypaisa",
+            "jazzcash",
+            "bank"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional customer delivery notes.",
+          "maxLength": 300
+        },
+        "estimatedMinutes": {
+          "type": "string",
+          "description": "Estimated delivery window label.",
+          "maxLength": 60
+        },
+        "advanceBooking": {
+          "type": "boolean",
+          "description": "Whether placed outside 4 PM - 12 AM opening hours."
+        },
+        "createdAtIso": {
+          "type": "string",
+          "description": "ISO timestamp string captured when the customer placed the order.",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp assigned by Firestore on creation."
+        }
+      },
+      "required": [
+        "id",
+        "customer",
+        "items",
+        "subtotal",
+        "discount",
+        "deliveryFee",
+        "freeRaitaIncluded",
+        "total",
+        "paymentMethod",
+        "estimatedMinutes",
+        "advanceBooking",
+        "createdAtIso",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -125,6 +221,12 @@
         "$ref": "#/entities/AdminRecord"
       },
       "description": "Read-self, client-immutable administrator allowlist."
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/CustomerOrder"
+      },
+      "description": "Create-only public checkout orders containing customer PII; read, list, and delete restricted strictly to verified store administrators."
     }
   }
 }

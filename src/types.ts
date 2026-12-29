@@ -157,6 +157,36 @@ export interface OrderRecord {
   estimatedMinutes: string;
 }
 
+export interface SavedOrderItem {
+  cartKey: string;
+  productId: string;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+  spiceLevel: string;
+  weightLabel?: string;
+  specialInstructions?: string;
+}
+
+export interface SavedOrder {
+  id: string;
+  customer: CustomerProfile;
+  items: SavedOrderItem[];
+  subtotal: number;
+  discount: number;
+  promoCode?: string;
+  deliveryFee: number;
+  freeRaitaIncluded: boolean;
+  total: number;
+  paymentMethod: PaymentMethod;
+  notes?: string;
+  estimatedMinutes: string;
+  advanceBooking: boolean;
+  createdAtIso: string;
+  createdAt?: unknown;
+}
+
 export interface Testimonial {
   id: string;
   name: string;

@@ -119,3 +119,119 @@
   }
 }
 
+@page {
+  size: 58mm auto;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 58mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body.printing-receipt > *:not(.thermal-receipt-root) {
+    display: none !important;
+  }
+
+  body.printing-receipt .thermal-receipt-root {
+    position: static !important;
+    display: block !important;
+    width: 58mm !important;
+    max-width: 58mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+  }
+
+  body.printing-receipt .receipt-no-print {
+    display: none !important;
+  }
+
+  body.printing-receipt .thermal-receipt-paper {
+    display: block !important;
+    width: 58mm !important;
+    max-width: 58mm !important;
+    margin: 0 !important;
+    padding: 3mm 2.5mm !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+    background: #fff !important;
+    color: #000 !important;
+    font-family: "Courier New", Courier, monospace !important;
+    font-size: 9.5px !important;
+    line-height: 1.32 !important;
+  }
+
+  body.printing-receipt .thermal-receipt-paper * {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    font-family: "Courier New", Courier, monospace !important;
+  }
+
+  body.printing-receipt .receipt-center {
+    text-align: center;
+  }
+
+  body.printing-receipt .receipt-shop-name {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.2px;
+    margin-bottom: 1px;
+  }
+
+  body.printing-receipt .receipt-small {
+    font-size: 8.5px !important;
+  }
+
+  body.printing-receipt .receipt-divider {
+    border-top: 1px dashed #000;
+    margin: 4px 0;
+  }
+
+  body.printing-receipt .receipt-divider-thin {
+    border-top: 1px solid #000;
+    margin: 3px 0;
+  }
+
+  body.printing-receipt .receipt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  body.printing-receipt .receipt-item {
+    margin: 3px 0;
+  }
+
+  body.printing-receipt .receipt-wrap {
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  body.printing-receipt .receipt-bold {
+    font-weight: 700 !important;
+  }
+
+  body.printing-receipt .receipt-grand-total {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+  }
+
+  body.printing-receipt .receipt-footer {
+    font-weight: 700 !important;
+    margin-top: 4px;
+    margin-bottom: 6px;
+  }
+}

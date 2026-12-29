@@ -6,6 +6,7 @@ import { getProductById } from '../data/menuData';
 import { CustomerProfile, PaymentMethod } from '../types';
 import { calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice, generateOrderId } from '../utils/format';
 import { buildWhatsAppUrl, createCartWhatsAppMessage } from '../utils/whatsapp';
+import { saveOrderToFirestore } from '../lib/orders';
 import {
   ADVANCE_BOOKING_BANNER_TEXT,
   ESTIMATED_DELIVERY_NOTE,
@@ -28,7 +29,7 @@ const EASYPAISA_NUMBER = '03217081870';
 const EASYPAISA_TITLE = 'Mukhtar Ahmad';
 
 export const CheckoutPage: React.FC = () => {
-  const { cart, cartSummary, promoCode, orders, placeOrder, navigate, showToast } = useStore();
+  const { cart, cartSummary, products, promoCode, orders, placeOrder, navigate, showToast } = useStore();
   const isShopOpen = useIsShopOpen();
 
   const [orderNumber] = useState<string>(() => {
@@ -51,6 +52,7 @@ export const CheckoutPage: React.FC = () => {
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<Partial<Record<keyof CustomerProfile, string>>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [savingOrder, setSavingOrder] = useState(false);
 
   const handleCopyNumber = async (value: string, key: string, label: string) => {
     try {
@@ -101,17 +103,67 @@ export const CheckoutPage: React.FC = () => {
     return Object.keys(next).length === 0;
   };
 
-  const handleConfirmWhatsApp = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const openWhatsAppUrl = (url: string) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  const handleConfirmWhatsApp = async () => {
+    if (savingOrder) return;
     if (!validate()) {
-      e.preventDefault();
       showToast('Please fill in your name, phone number, area, and address to continue.', 'error');
       return;
     }
-    const orderPayload = { id: orderNumber, customer: { ...customer }, paymentMethod, notes };
-    window.setTimeout(() => {
-      placeOrder(orderPayload);
+
+    setSavingOrder(true);
+    try {
+      const savedOrderId = await saveOrderToFirestore({
+        id: orderNumber,
+        customer: { ...customer },
+        items: cart,
+        products,
+        subtotal: cartSummary.subtotal,
+        discount: cartSummary.discount,
+        promoCode,
+        deliveryFee: cartSummary.deliveryFee,
+        freeRaitaIncluded: cartSummary.freeRaitaIncluded,
+        total: cartSummary.total,
+        paymentMethod,
+        notes,
+        estimatedMinutes: '30-50 minutes',
+        advanceBooking: !isShopOpen,
+      });
+
+      const waHref = buildWhatsAppUrl(
+        createCartWhatsAppMessage(
+          cart,
+          promoCode,
+          customer,
+          notes,
+          paymentMethod,
+          savedOrderId,
+          !isShopOpen
+        )
+      );
+
+      placeOrder({
+        id: savedOrderId,
+        customer: { ...customer },
+        paymentMethod,
+        notes,
+      });
+
+      openWhatsAppUrl(waHref);
       navigate('/order-confirmation');
-    }, 50);
+    } catch {
+      showToast('Could not save your order. Please check your connection and try again.', 'error');
+      setSavingOrder(false);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -120,18 +172,6 @@ export const CheckoutPage: React.FC = () => {
       showToast('Please fill in your name, phone number, area, and address to continue.', 'error');
     }
   };
-
-  const waHref = buildWhatsAppUrl(
-    createCartWhatsAppMessage(
-      cart,
-      promoCode,
-      customer,
-      notes,
-      paymentMethod,
-      orderNumber,
-      !isShopOpen
-    )
-  );
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
@@ -443,16 +483,15 @@ export const CheckoutPage: React.FC = () => {
           </div>
 
           <div className="space-y-2.5">
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={handleConfirmWhatsApp}
-              className="w-full py-4 px-5 rounded-xl bg-[#15803D] hover:bg-[#166534] active:scale-[0.99] text-white text-base font-bold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer"
+            <button
+              type="button"
+              onClick={() => void handleConfirmWhatsApp()}
+              disabled={savingOrder}
+              className="w-full py-4 px-5 rounded-xl bg-[#15803D] hover:bg-[#166534] active:scale-[0.99] text-white text-base font-bold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer disabled:opacity-75 disabled:cursor-wait"
             >
               <MessageCircle className="w-5 h-5 shrink-0" />
-              Confirm Order via WhatsApp
-            </a>
+              {savingOrder ? 'Saving Order...' : 'Confirm Order via WhatsApp'}
+            </button>
           </div>
 
           <div className="text-center space-y-0.5">
