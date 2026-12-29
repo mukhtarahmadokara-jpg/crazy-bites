@@ -1,11 +1,19 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Banknote, Building2, Check, Copy, Gift, MessageCircle, ShieldCheck, Smartphone } from 'lucide-react';
+import { ArrowLeft, Banknote, Building2, Check, Copy, Gift, MessageCircle, Smartphone } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { DELIVERY_AREAS, STORE_CONFIG } from '../data/storeConfig';
+import { DELIVERY_AREAS } from '../data/storeConfig';
 import { getProductById } from '../data/menuData';
 import { CustomerProfile, PaymentMethod } from '../types';
-import { calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice } from '../utils/format';
+import { calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice, generateOrderId } from '../utils/format';
 import { buildWhatsAppUrl, createCartWhatsAppMessage } from '../utils/whatsapp';
+import {
+  ADVANCE_BOOKING_BANNER_TEXT,
+  ESTIMATED_DELIVERY_NOTE,
+  ESTIMATED_DELIVERY_TEXT,
+  SHOP_HOURS_TEXT,
+  SHOP_OPEN_BADGE_TEXT,
+  useIsShopOpen,
+} from '../utils/shopHours';
 
 const PAYMENT_OPTIONS: Array<{ id: PaymentMethod; label: string; icon: React.ReactNode }> = [
   { id: 'cod', label: 'Cash on Delivery', icon: <Banknote className="w-4 h-4" /> },
@@ -20,7 +28,17 @@ const EASYPAISA_NUMBER = '03217081870';
 const EASYPAISA_TITLE = 'Mukhtar Ahmad';
 
 export const CheckoutPage: React.FC = () => {
-  const { cart, cartSummary, promoCode, placeOrder, navigate, showToast } = useStore();
+  const { cart, cartSummary, promoCode, orders, placeOrder, navigate, showToast } = useStore();
+  const isShopOpen = useIsShopOpen();
+
+  const [orderNumber] = useState<string>(() => {
+    const used = new Set(orders.map((o) => o.id));
+    let id = generateOrderId();
+    while (used.has(id)) {
+      id = generateOrderId();
+    }
+    return id;
+  });
 
   const [customer, setCustomer] = useState<CustomerProfile>({
     fullName: '',
@@ -89,7 +107,7 @@ export const CheckoutPage: React.FC = () => {
       showToast('Please fill in your name, phone number, area, and address to continue.', 'error');
       return;
     }
-    const orderPayload = { customer: { ...customer }, paymentMethod, notes };
+    const orderPayload = { id: orderNumber, customer: { ...customer }, paymentMethod, notes };
     window.setTimeout(() => {
       placeOrder(orderPayload);
       navigate('/order-confirmation');
@@ -104,7 +122,15 @@ export const CheckoutPage: React.FC = () => {
   };
 
   const waHref = buildWhatsAppUrl(
-    createCartWhatsAppMessage(cart, promoCode, customer, notes, paymentMethod)
+    createCartWhatsAppMessage(
+      cart,
+      promoCode,
+      customer,
+      notes,
+      paymentMethod,
+      orderNumber,
+      !isShopOpen
+    )
   );
 
   return (
@@ -118,7 +144,23 @@ export const CheckoutPage: React.FC = () => {
         Back to Cart
       </button>
 
-      <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] mb-8">Checkout</h1>
+      <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] mb-3">Checkout</h1>
+
+      <div className="mb-7 space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#0F172A]">
+          <span>{SHOP_HOURS_TEXT}</span>
+          {isShopOpen && (
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#DCFCE7] border border-[#BBF7D0] text-[#15803D] text-xs font-bold whitespace-nowrap">
+              {SHOP_OPEN_BADGE_TEXT}
+            </span>
+          )}
+        </div>
+        {!isShopOpen && (
+          <div className="px-4 py-3 rounded-xl bg-[#FFF7ED] border border-[#FDBA74] text-[#9A3412] text-xs sm:text-sm font-semibold leading-snug">
+            {ADVANCE_BOOKING_BANNER_TEXT}
+          </div>
+        )}
+      </div>
 
       <form onSubmit={handleSubmit} autoComplete="off" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" noValidate>
         {/* Left: Form */}
@@ -413,10 +455,14 @@ export const CheckoutPage: React.FC = () => {
             </a>
           </div>
 
-          <p className="text-[11px] text-[#52525B] flex items-center gap-1.5 justify-center">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#15803D]" />
-            Est. delivery time: {STORE_CONFIG.delivery.estimatedWindow}
-          </p>
+          <div className="text-center space-y-0.5">
+            <p className="text-xs font-semibold text-[#0F172A]">
+              {ESTIMATED_DELIVERY_TEXT}
+            </p>
+            <p className="text-[11px] text-[#71717A]">
+              {ESTIMATED_DELIVERY_NOTE}
+            </p>
+          </div>
         </aside>
       </form>
     </div>

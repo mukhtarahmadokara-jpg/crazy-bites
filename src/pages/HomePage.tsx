@@ -15,6 +15,12 @@ import { CategorySlug } from '../types';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
 import { SmartImage } from '../components/SmartImage';
+import {
+  ADVANCE_BOOKING_BANNER_TEXT,
+  SHOP_HOURS_TEXT,
+  SHOP_OPEN_BADGE_TEXT,
+  useIsShopOpen,
+} from '../utils/shopHours';
 
 const CATEGORY_THEMES: Record<
   CategorySlug,
@@ -56,6 +62,7 @@ const READY_TO_EAT_SHOWCASE_IDS = [
 export const HomePage: React.FC = () => {
   const { navigate, products, categories } = useStore();
   const [activeTab, setActiveTab] = useState<'all' | CategorySlug>('all');
+  const isShopOpen = useIsShopOpen();
 
   const visibleProducts = (() => {
     if (activeTab === 'all') {
@@ -114,6 +121,23 @@ export const HomePage: React.FC = () => {
               Order Now
               <ArrowRight className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
             </button>
+          </div>
+
+          {/* Shop Timing & Open / Advance Booking Status */}
+          <div className="w-full mb-4 space-y-2">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#0F172A]">
+              <span>{SHOP_HOURS_TEXT}</span>
+              {isShopOpen && (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#DCFCE7] border border-[#BBF7D0] text-[#15803D] text-xs font-bold whitespace-nowrap">
+                  {SHOP_OPEN_BADGE_TEXT}
+                </span>
+              )}
+            </div>
+            {!isShopOpen && (
+              <div className="w-full max-w-2xl px-3.5 py-2.5 rounded-xl bg-[#FFF7ED] border border-[#FDBA74] text-[#9A3412] text-xs sm:text-sm font-semibold leading-snug">
+                {ADVANCE_BOOKING_BANNER_TEXT}
+              </div>
+            )}
           </div>
 
           {/* Description */}

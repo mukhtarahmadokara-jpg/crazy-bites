@@ -1,10 +1,12 @@
 import React from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { ESTIMATED_DELIVERY_NOTE, ESTIMATED_DELIVERY_TEXT } from '../utils/shopHours';
 
 export const OrderConfirmationPage: React.FC = () => {
   const { navigate, lastOrder } = useStore();
   const customerName = lastOrder?.customer?.fullName?.trim();
+  const orderNumber = lastOrder?.id?.trim();
 
   return (
     <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
@@ -15,9 +17,22 @@ export const OrderConfirmationPage: React.FC = () => {
         <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] mb-3">
           {customerName ? `Thank You, ${customerName}! 🎉` : 'Thank You! 🎉'}
         </h1>
-        <p className="text-sm sm:text-base text-[#52525B] leading-relaxed max-w-md mx-auto mb-8">
+        {orderNumber && (
+          <p className="inline-block px-4 py-1.5 rounded-full bg-[#FFF6EC] border border-[#FED7AA] text-sm font-bold text-[#0F172A] tabular-nums mb-4">
+            Your Order No: {orderNumber}
+          </p>
+        )}
+        <p className="text-sm sm:text-base text-[#52525B] leading-relaxed max-w-md mx-auto mb-5">
           Your order has been received. Please press Send in WhatsApp to complete your order, we will confirm shortly.
         </p>
+        <div className="mb-7 space-y-1">
+          <p className="text-sm font-semibold text-[#0F172A]">
+            {ESTIMATED_DELIVERY_TEXT}
+          </p>
+          <p className="text-xs text-[#71717A]">
+            {ESTIMATED_DELIVERY_NOTE}
+          </p>
+        </div>
         <button
           type="button"
           onClick={() => navigate('/')}

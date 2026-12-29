@@ -77,11 +77,7 @@ export const ContactPage: React.FC = () => {
               </div>
               <div>
                 <h2 className="text-sm font-bold text-[#0F172A]">Opening Hours</h2>
-                <p className="text-sm text-[#52525B] mt-0.5">
-                  Mon–Fri: {STORE_CONFIG.hours.weekdays}
-                  <br />
-                  Sat–Sun: {STORE_CONFIG.hours.weekends}
-                </p>
+                <p className="text-sm text-[#52525B] mt-0.5">{STORE_CONFIG.hours.label}</p>
               </div>
             </div>
           </div>

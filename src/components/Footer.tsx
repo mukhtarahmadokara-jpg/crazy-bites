@@ -137,11 +137,7 @@ export const Footer: React.FC = () => {
               </li>
               <li className="flex items-start gap-2.5">
                 <Clock className="w-4 h-4 text-[#D95F18] shrink-0 mt-0.5" />
-                <span>
-                  Mon–Fri: {STORE_CONFIG.hours.weekdays}
-                  <br />
-                  Sat–Sun: {STORE_CONFIG.hours.weekends}
-                </span>
+                <span>{STORE_CONFIG.hours.label}</span>
               </li>
             </ul>
           </div>

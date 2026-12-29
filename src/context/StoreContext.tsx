@@ -98,6 +98,7 @@ interface StoreContextValue {
   orders: OrderRecord[];
   lastOrder: OrderRecord | null;
   placeOrder: (payload: {
+    id?: string;
     customer: CustomerProfile;
     paymentMethod: OrderRecord['paymentMethod'];
     notes?: string;
@@ -683,13 +684,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const placeOrder = useCallback(
     (payload: {
+      id?: string;
       customer: CustomerProfile;
       paymentMethod: OrderRecord['paymentMethod'];
       notes?: string;
     }): OrderRecord => {
       const summary = calculateCartSummary(cart, promoCode);
       const order: OrderRecord = {
-        id: generateOrderId(),
+        id: payload.id || generateOrderId(),
         createdAt: new Date().toISOString(),
         items: [...cart],
         subtotal: summary.subtotal,

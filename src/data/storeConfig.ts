@@ -30,8 +30,8 @@ export const STORE_CONFIG = {
   },
 
   hours: {
-    weekdays: '12:00 PM – 1:00 AM',
-    weekends: '12:00 PM – 2:30 AM',
+    daily: '4:00 PM - 12:00 AM',
+    label: 'Daily: 4:00 PM - 12:00 AM',
     note: 'Fresh charcoal & karahi kitchen runs right up to closing.',
   },
 

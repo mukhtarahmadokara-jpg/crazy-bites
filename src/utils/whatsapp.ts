@@ -2,6 +2,7 @@ import { STORE_CONFIG } from '../data/storeConfig';
 import { getProductById } from '../data/menuData';
 import { CartItem, CustomerProfile, OrderRecord, PaymentMethod, Product, SpiceLevel, WeightOption } from '../types';
 import { calculateCartSummary, calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice } from './format';
+import { ADVANCE_BOOKING_WA_TEXT, ESTIMATED_DELIVERY_TEXT, isShopOpenNow } from './shopHours';
 
 export function buildWhatsAppUrl(message: string): string {
   const encoded = encodeURIComponent(message);
@@ -74,7 +75,9 @@ export function createCartWhatsAppMessage(
   promoCode?: string,
   customer?: Partial<CustomerProfile>,
   notes?: string,
-  paymentMethod?: PaymentMethod
+  paymentMethod?: PaymentMethod,
+  orderId?: string,
+  advanceBooking?: boolean
 ): string {
   if (items.length === 0) {
     return createGeneralWhatsAppMessage();
@@ -82,10 +85,11 @@ export function createCartWhatsAppMessage(
 
   const summary = calculateCartSummary(items, promoCode);
   const divider = '-------------------------';
-  const lines = [
-    '🛒 New Order - Chaska Bites',
-    divider,
-  ];
+  const lines = ['🛒 New Order - Chaska Bites'];
+  if (orderId) {
+    lines.push(`🧾 Order No: ${orderId}`);
+  }
+  lines.push(divider);
 
   if (customer && (customer.fullName || customer.phone || customer.address || customer.area)) {
     lines.push(`👤 Name: ${customer.fullName || ''}`);
@@ -124,6 +128,13 @@ export function createCartWhatsAppMessage(
     (customer as (Partial<CustomerProfile> & { paymentMethod?: PaymentMethod }) | undefined)?.paymentMethod ||
     'cod';
   lines.push(`💳 Payment Method: ${PAYMENT_LABELS[resolvedMethod]}`);
+  lines.push(ESTIMATED_DELIVERY_TEXT);
+
+  const shouldMarkAdvanceBooking =
+    advanceBooking !== undefined ? advanceBooking : !isShopOpenNow();
+  if (shouldMarkAdvanceBooking) {
+    lines.push(ADVANCE_BOOKING_WA_TEXT);
+  }
 
   if (notes && notes.trim()) {
     lines.push(`Note: ${notes.trim()}`);
@@ -138,6 +149,7 @@ export function createOrderRecordWhatsAppMessage(order: OrderRecord): string {
     order.promoCode,
     order.customer,
     order.notes,
-    order.paymentMethod
+    order.paymentMethod,
+    order.id
   );
 }
