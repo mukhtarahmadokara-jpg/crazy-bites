@@ -47,6 +47,7 @@ interface EditFormState {
   badge: ProductBadge | '';
   description: string;
   image: string;
+  inStock: boolean;
 }
 
 export const AdminPage: React.FC = () => {
@@ -143,6 +144,7 @@ export const AdminPage: React.FC = () => {
       badge: product.badge || '',
       description: product.description,
       image: product.image,
+      inStock: product.inStock,
     });
   };
 
@@ -194,14 +196,16 @@ export const AdminPage: React.FC = () => {
         badge: editing.badge,
         description: editing.description,
         image: editing.image,
+        inStock: editing.inStock,
       });
       setEditing(null);
     } catch (error) {
-      setFormError(
-        error instanceof Error
+      const message =
+        error instanceof Error && error.message.trim()
           ? error.message
-          : 'Could not save changes. Please verify your admin sign-in.'
-      );
+          : 'Could not save changes. Please verify your admin sign-in.';
+      setFormError(message);
+      showToast(message, 'error');
     } finally {
       setSaving(false);
     }
@@ -755,23 +759,40 @@ export const AdminPage: React.FC = () => {
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="edit-badge" className="block text-xs font-bold text-[#0F172A] mb-1.5">
-                  Badge Label
-                </label>
-                <select
-                  id="edit-badge"
-                  value={editing.badge}
-                  onChange={(e) => setEditing({ ...editing, badge: e.target.value as ProductBadge | '' })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#EA580C]"
-                >
-                  <option value="">No badge</option>
-                  {PRODUCT_BADGES.map((badge) => (
-                    <option key={badge} value={badge}>
-                      {badge}
-                    </option>
-                  ))}
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="edit-badge" className="block text-xs font-bold text-[#0F172A] mb-1.5">
+                    Badge Label
+                  </label>
+                  <select
+                    id="edit-badge"
+                    value={editing.badge}
+                    onChange={(e) => setEditing({ ...editing, badge: e.target.value as ProductBadge | '' })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#EA580C]"
+                  >
+                    <option value="">No badge</option>
+                    {PRODUCT_BADGES.map((badge) => (
+                      <option key={badge} value={badge}>
+                        {badge}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="edit-stock" className="block text-xs font-bold text-[#0F172A] mb-1.5">
+                    Stock Status
+                  </label>
+                  <select
+                    id="edit-stock"
+                    value={editing.inStock ? 'in_stock' : 'out_of_stock'}
+                    onChange={(e) => setEditing({ ...editing, inStock: e.target.value === 'in_stock' })}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#EA580C]"
+                  >
+                    <option value="in_stock">In Stock</option>
+                    <option value="out_of_stock">Out of Stock</option>
+                  </select>
+                </div>
               </div>
 
               <div>

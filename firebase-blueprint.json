@@ -62,6 +62,10 @@
           "minLength": 1,
           "maxLength": 500
         },
+        "inStock": {
+          "type": "boolean",
+          "description": "Whether the product is currently available for ordering."
+        },
         "updatedBy": {
           "type": "string",
           "description": "Authenticated admin UID who saved this override.",

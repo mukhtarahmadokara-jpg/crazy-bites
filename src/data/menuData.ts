@@ -2520,11 +2520,32 @@ export function mergeProductWithOverride(
   override?: import('../types').ProductOverride
 ): Product {
   if (!override) return product;
+
+  let mergedWeightOptions = product.weightOptions;
+  if (
+    product.weightOptions &&
+    product.weightOptions.length > 0 &&
+    override.price > 0 &&
+    override.price !== product.price
+  ) {
+    const baseFirstPrice = product.weightOptions[0].price;
+    mergedWeightOptions = product.weightOptions.map((opt, idx) => {
+      if (idx === 0 || baseFirstPrice <= 0) {
+        return { ...opt, price: override.price };
+      }
+      return {
+        ...opt,
+        price: Math.max(1, Math.round((opt.price / baseFirstPrice) * override.price)),
+      };
+    });
+  }
+
   return {
     ...product,
     name: override.name,
     serving: override.serving,
     price: override.price,
+    weightOptions: mergedWeightOptions,
     compareAtPrice:
       override.compareAtPrice && override.compareAtPrice > 0
         ? override.compareAtPrice
@@ -2539,6 +2560,8 @@ export function mergeProductWithOverride(
         ? (override.badge || undefined)
         : product.badge,
     image: override.image || product.image,
+    inStock:
+      override.inStock !== undefined ? Boolean(override.inStock) : product.inStock,
   };
 }
 

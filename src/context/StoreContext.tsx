@@ -3,6 +3,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   limit,
   onSnapshot,
   query,
@@ -34,7 +35,13 @@ import {
 } from '../data/menuData';
 import { STORE_CONFIG } from '../data/storeConfig';
 import { filterActiveProducts, isCategoryComingSoon } from '../utils/availability';
-import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
+import {
+  auth,
+  db,
+  extractReadableFirestoreError,
+  handleFirestoreError,
+  OperationType,
+} from '../lib/firebase';
 
 export interface ProductOverrideInput {
   productId: string;
@@ -46,6 +53,7 @@ export interface ProductOverrideInput {
   subCategory?: string;
   badge?: ProductBadge | '';
   image: string;
+  inStock?: boolean;
 }
 
 interface ToastState {
@@ -254,6 +262,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const historyRef = useRef<string[]>([]);
   const skipNextHashPushRef = useRef<boolean>(false);
   const [overridesMap, setOverridesMap] = useState<Record<string, ProductOverride>>({});
+  const overridesMapRef = useRef<Record<string, ProductOverride>>(overridesMap);
+  overridesMapRef.current = overridesMap;
   const [cart, setCart] = useLocalStorage<CartItem[]>('spice_avenue_cart_v1', []);
   const [wishlist, setWishlist] = useLocalStorage<string[]>('spice_avenue_wishlist_v1', []);
   const [promoCode, setPromoCode] = useLocalStorage<string>('spice_avenue_promo_v1', '');
@@ -277,7 +287,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const liveQuery = query(
       collection(db, colPath),
       where('price', '>', 0),
-      limit(100)
+      limit(500)
     );
     const unsubscribe = onSnapshot(
       liveQuery,
@@ -287,15 +297,20 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           const data = snap.data() as ProductOverride;
           next[snap.id] = { ...data, productId: snap.id };
         });
+        overridesMapRef.current = next;
         setLiveProductOverrides(next);
         setOverridesMap(next);
       },
       (error) => {
         console.error('Could not load live product overrides:', error);
+        showToast(
+          `Could not load saved prices: ${extractReadableFirestoreError(error)}`,
+          'error'
+        );
       }
     );
     return unsubscribe;
-  }, []);
+  }, [showToast]);
 
   const products = useMemo<Product[]>(
     () => filterActiveProducts(BASE_PRODUCTS.map((p) => mergeProductWithOverride(p, overridesMap[p.id]))),
@@ -344,6 +359,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const subCategory = (input.subCategory || '').trim().slice(0, PRODUCT_LIMITS.subCategoryMaxLength);
       const badge = (input.badge && (PRODUCT_BADGES as string[]).includes(input.badge) ? input.badge : '') as ProductBadge | '';
       const image = input.image.trim().slice(0, PRODUCT_LIMITS.imageMaxLength);
+      const inStock = input.inStock !== undefined ? Boolean(input.inStock) : true;
 
       if (!PRODUCT_LIMITS.idPattern.test(productId) || productId.length > PRODUCT_LIMITS.idMaxLength) {
         throw new Error('Invalid product ID.');
@@ -366,10 +382,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       const docPath = `productOverrides/${productId}`;
       const docRef = doc(db, 'productOverrides', productId);
-      const existsAlready = Boolean(overridesMap[productId]);
+      let op: OperationType = OperationType.CREATE;
 
       try {
-        if (existsAlready) {
+        const existingSnap = await getDoc(docRef);
+        const existsInDb = existingSnap.exists();
+        op = existsInDb ? OperationType.UPDATE : OperationType.CREATE;
+
+        if (existsInDb) {
           await updateDoc(docRef, {
             name,
             serving,
@@ -379,6 +399,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             subCategory,
             badge,
             image,
+            inStock,
             updatedBy: uid,
             updatedAt: serverTimestamp(),
           });
@@ -393,17 +414,45 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             subCategory,
             badge,
             image,
+            inStock,
             updatedBy: uid,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
         }
-        showToast(`Saved "${name}" live for all customers!`);
+
+        const savedOverride: ProductOverride = {
+          productId,
+          name,
+          serving,
+          price,
+          compareAtPrice,
+          description,
+          subCategory,
+          badge,
+          image,
+          inStock,
+          updatedBy: uid,
+          createdAt: existsInDb ? existingSnap.data()?.createdAt : new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        const nextMap = { ...overridesMapRef.current, [productId]: savedOverride };
+        overridesMapRef.current = nextMap;
+        setLiveProductOverrides(nextMap);
+        setOverridesMap(nextMap);
+
+        showToast('Saved successfully');
       } catch (error) {
-        handleFirestoreError(error, existsAlready ? OperationType.UPDATE : OperationType.CREATE, docPath);
+        const readable = extractReadableFirestoreError(error);
+        try {
+          handleFirestoreError(error, op, docPath);
+        } catch {
+          // Structured diagnostics already logged
+        }
+        throw new Error(readable);
       }
     },
-    [overridesMap, showToast]
+    [showToast]
   );
 
   const resetProductOverride = useCallback(
@@ -415,9 +464,20 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const docPath = `productOverrides/${productId}`;
       try {
         await deleteDoc(doc(db, 'productOverrides', productId));
+        const nextMap = { ...overridesMapRef.current };
+        delete nextMap[productId];
+        overridesMapRef.current = nextMap;
+        setLiveProductOverrides(nextMap);
+        setOverridesMap(nextMap);
         showToast('Restored product to default details', 'info');
       } catch (error) {
-        handleFirestoreError(error, OperationType.DELETE, docPath);
+        const readable = extractReadableFirestoreError(error);
+        try {
+          handleFirestoreError(error, OperationType.DELETE, docPath);
+        } catch {
+          // Structured diagnostics already logged
+        }
+        throw new Error(readable);
       }
     },
     [showToast]
