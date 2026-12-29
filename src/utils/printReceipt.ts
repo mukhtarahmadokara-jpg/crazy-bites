@@ -106,7 +106,7 @@ export function buildReceiptHtml(order: PrintableOrder): string {
         </div>`
       : '';
 
-  const deliveryLabel = order.deliveryFee === 0 ? 'FREE' : formatPrice(order.deliveryFee);
+  const deliveryLabel = order.deliveryFee === 0 ? 'FREE (Rs. 0)' : formatPrice(order.deliveryFee);
 
   return `<!DOCTYPE html>
 <html lang="en">

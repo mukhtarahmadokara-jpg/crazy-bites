@@ -101,10 +101,10 @@ export const CartPage: React.FC = () => {
             <div className="flex items-center justify-between text-xs font-medium mb-2">
               {cartSummary.amountToFreeDelivery > 0 ? (
                 <span>
-                  Add <strong className="tabular-nums">{formatPrice(cartSummary.amountToFreeDelivery)}</strong> more for <span className="font-bold text-[#0F172A]">FREE delivery</span>
+                  Add <strong className="tabular-nums">{formatPrice(cartSummary.amountToFreeDelivery)}</strong> more for FREE delivery
                 </span>
               ) : (
-                <span className="text-[#15803D] font-bold">You got FREE delivery!</span>
+                <span className="text-[#15803D] font-bold">FREE Delivery</span>
               )}
               <span className="tabular-nums text-[#52525B]">{freePct}%</span>
             </div>
@@ -253,9 +253,13 @@ export const CartPage: React.FC = () => {
               </div>
             )}
             <div className="flex justify-between text-[#52525B]">
-              <span>Delivery Fee</span>
-              <span className="font-medium text-[#111827] tabular-nums">
-                {cartSummary.deliveryFee === 0 ? 'FREE' : formatPrice(cartSummary.deliveryFee)}
+              <span>Delivery</span>
+              <span
+                className={`tabular-nums font-medium ${
+                  cartSummary.deliveryFee === 0 ? 'text-[#15803D] font-semibold' : 'text-[#111827]'
+                }`}
+              >
+                {formatPrice(cartSummary.deliveryFee)}
               </span>
             </div>
             {cartSummary.freeRaitaIncluded && (

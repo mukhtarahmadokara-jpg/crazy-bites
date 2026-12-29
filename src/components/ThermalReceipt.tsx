@@ -135,7 +135,7 @@ export const ThermalReceipt: React.FC<ThermalReceiptProps> = ({ order, onClose }
           )}
           <div className="receipt-row flex justify-between gap-2">
             <span>Delivery Charges</span>
-            <span>{order.deliveryFee === 0 ? 'FREE' : formatPrice(order.deliveryFee)}</span>
+            <span>{order.deliveryFee === 0 ? 'FREE (Rs. 0)' : formatPrice(order.deliveryFee)}</span>
           </div>
           <div className="receipt-divider-thin border-t border-black my-1" />
           <div className="receipt-row receipt-grand-total flex justify-between gap-2 text-[12px] font-bold">

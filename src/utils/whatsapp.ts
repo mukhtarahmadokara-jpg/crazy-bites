@@ -54,8 +54,8 @@ export function createSingleProductWhatsAppMessage(
   lines.push(`Subtotal: *${formatPrice(lineTotal)}*`);
   lines.push(
     lineTotal === 0 || lineTotal >= STORE_CONFIG.delivery.freeThreshold
-      ? 'Delivery: FREE'
-      : `Delivery: ${formatPrice(STORE_CONFIG.delivery.standardFee)} (Free above ${formatPrice(STORE_CONFIG.delivery.freeThreshold)})`
+      ? 'Delivery: FREE (Rs. 0)'
+      : `Delivery: ${formatPrice(STORE_CONFIG.delivery.standardFee)} (Free on orders of ${formatPrice(STORE_CONFIG.delivery.freeThreshold)} or more)`
   );
   lines.push('');
   lines.push('Please share your confirmation & delivery estimate. Thank you!');
@@ -120,7 +120,7 @@ export function createCartWhatsAppMessage(
   if (summary.discount > 0) {
     lines.push(`Discount${promoCode ? ` (${promoCode.toUpperCase()})` : ''}: -${formatPrice(summary.discount)}`);
   }
-  lines.push(`Delivery: ${summary.deliveryFee === 0 ? 'FREE' : formatPrice(summary.deliveryFee)}`);
+  lines.push(`Delivery: ${summary.deliveryFee === 0 ? 'FREE (Rs. 0)' : formatPrice(summary.deliveryFee)}`);
   lines.push(`💰 Grand Total: ${formatPrice(summary.total)}`);
 
   const resolvedMethod =

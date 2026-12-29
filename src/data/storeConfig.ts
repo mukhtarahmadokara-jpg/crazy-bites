@@ -37,7 +37,7 @@ export const STORE_CONFIG = {
 
   delivery: {
     standardFee: 100,
-    freeThreshold: 500,
+    freeThreshold: 1500,
     estimatedWindow: '30–40 min',
   },
 

@@ -460,6 +460,15 @@ export const CheckoutPage: React.FC = () => {
           )}
 
           <div className="space-y-2 text-sm pt-3 border-t border-[#E6DFD3]">
+            {cartSummary.amountToFreeDelivery > 0 ? (
+              <p className="text-xs text-[#52525B] bg-[#F3EFE8] rounded-lg px-3 py-2 mb-2">
+                Add <strong className="text-[#0F172A] tabular-nums">{formatPrice(cartSummary.amountToFreeDelivery)}</strong> more for FREE delivery
+              </p>
+            ) : (
+              <p className="text-xs text-[#15803D] font-bold bg-[#DCFCE7]/70 rounded-lg px-3 py-2 mb-2">
+                FREE Delivery
+              </p>
+            )}
             <div className="flex justify-between text-[#52525B]">
               <span>Subtotal</span>
               <span className="tabular-nums text-[#111827] font-medium">{formatPrice(cartSummary.subtotal)}</span>
@@ -472,8 +481,12 @@ export const CheckoutPage: React.FC = () => {
             )}
             <div className="flex justify-between text-[#52525B]">
               <span>Delivery</span>
-              <span className="tabular-nums text-[#111827] font-medium">
-                {cartSummary.deliveryFee === 0 ? 'FREE' : formatPrice(cartSummary.deliveryFee)}
+              <span
+                className={`tabular-nums font-medium ${
+                  cartSummary.deliveryFee === 0 ? 'text-[#15803D] font-semibold' : 'text-[#111827]'
+                }`}
+              >
+                {formatPrice(cartSummary.deliveryFee)}
               </span>
             </div>
             <div className="pt-2.5 border-t border-[#F3EFE8] flex justify-between text-lg font-bold text-[#0F172A]">

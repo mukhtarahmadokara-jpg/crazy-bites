@@ -141,7 +141,8 @@ test('WhatsApp messages clearly include selected weight and price with no add-on
   assert.ok(cartMsg.includes('• Chicken Nuggets (250g) x 1 = Rs. 350'), cartMsg);
   assert.ok(cartMsg.includes('• Chicken Nuggets (500g) x 1 = Rs. 700'), cartMsg);
   assert.ok(cartMsg.includes('Subtotal: Rs. 1,050'), cartMsg);
-  assert.ok(cartMsg.includes('💰 Grand Total: Rs. 1,050'), cartMsg);
+  assert.ok(cartMsg.includes('Delivery: Rs. 100'), cartMsg);
+  assert.ok(cartMsg.includes('💰 Grand Total: Rs. 1,150'), cartMsg);
   assert.ok(cartMsg.includes('💳 Payment Method: Cash on Delivery'), cartMsg);
   assert.doesNotMatch(cartMsg, /Add-ons:/i);
   assert.doesNotMatch(cartMsg, /Extra Insulated Cold Pack/i);
