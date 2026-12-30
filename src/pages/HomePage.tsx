@@ -11,7 +11,7 @@ import {
   Facebook,
 } from 'lucide-react';
 import { STORE_CONFIG } from '../data/storeConfig';
-import { CategorySlug } from '../types';
+import { CategoryId } from '../types';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
 import { SmartImage } from '../components/SmartImage';
@@ -22,8 +22,15 @@ import {
   useIsShopOpen,
 } from '../utils/shopHours';
 
+const DEFAULT_CATEGORY_THEME = {
+  frameBg: 'from-[#FB923C] via-[#FDBA74] to-[#FEF3C7]',
+  arrowBg: 'bg-[#EA580C]',
+  arrowHover: 'group-hover:bg-[#DC2626]',
+  ringColor: 'border-[#FDE8C8]',
+};
+
 const CATEGORY_THEMES: Record<
-  CategorySlug,
+  string,
   { frameBg: string; arrowBg: string; arrowHover: string; ringColor: string }
 > = {
   'ready-to-eat': {
@@ -61,7 +68,7 @@ const READY_TO_EAT_SHOWCASE_IDS = [
 
 export const HomePage: React.FC = () => {
   const { navigate, products, categories } = useStore();
-  const [activeTab, setActiveTab] = useState<'all' | CategorySlug>('all');
+  const [activeTab, setActiveTab] = useState<'all' | CategoryId>('all');
   const isShopOpen = useIsShopOpen();
 
   const visibleProducts = (() => {
@@ -206,7 +213,7 @@ export const HomePage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {categories.map((category) => {
-            const theme = CATEGORY_THEMES[category.slug];
+            const theme = CATEGORY_THEMES[category.slug] || DEFAULT_CATEGORY_THEME;
             if (category.comingSoon) {
               return (
                 <div

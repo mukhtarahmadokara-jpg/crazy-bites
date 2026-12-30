@@ -39,6 +39,27 @@ service cloud.firestore {
       );
     }
 
+    function isValidImage(val) {
+      return val is string
+        && val.size() >= 1
+        && val.size() <= 200000
+        && (
+          (val.size() >= 1 && val[0:1] == '/') ||
+          (val.size() >= 7 && val[0:7] == 'http://') ||
+          (val.size() >= 8 && val[0:8] == 'https://') ||
+          (
+            val.size() >= 22
+            && val[0:11] == 'data:image/'
+            && (
+              val[11:16] == 'jpeg;' ||
+              val[11:15] == 'jpg;' ||
+              val[11:15] == 'png;' ||
+              val[11:16] == 'webp;'
+            )
+          )
+        );
+    }
+
     function isValidBadge(val) {
       return val is string && val in [
         '',
@@ -157,11 +178,17 @@ service cloud.firestore {
         'price',
         'compareAtPrice',
         'description',
+        'category',
+        'categoryLabel',
+        'slug',
+        'prepTime',
         'subCategory',
         'badge',
         'image',
         'inStock',
         'isEdited',
+        'isCustom',
+        'isDeleted',
         'updatedBy',
         'createdAt',
         'updatedAt'
@@ -174,11 +201,65 @@ service cloud.firestore {
         && data.price is number && data.price > 0 && data.price <= 500000
         && (!('compareAtPrice' in data) || (data.compareAtPrice is number && data.compareAtPrice >= 0 && data.compareAtPrice <= 500000))
         && data.description is string && data.description.size() >= 5 && data.description.size() <= 400
+        && (!('category' in data) || (data.category is string && data.category.size() <= 80))
+        && (!('categoryLabel' in data) || (data.categoryLabel is string && data.categoryLabel.size() <= 80))
+        && (!('slug' in data) || (data.slug is string && data.slug.size() <= 128 && data.slug.matches('^[a-zA-Z0-9_\\-]+$')))
+        && (!('prepTime' in data) || (data.prepTime is string && data.prepTime.size() <= 60))
         && (!('subCategory' in data) || (data.subCategory is string && data.subCategory.size() <= 60))
         && (!('badge' in data) || isValidBadge(data.badge))
-        && data.image is string && data.image.size() >= 1 && data.image.size() <= 500
+        && isValidImage(data.image)
         && (!('inStock' in data) || data.inStock is bool)
         && (!('isEdited' in data) || data.isEdited is bool)
+        && (!('isCustom' in data) || data.isCustom is bool)
+        && (!('isDeleted' in data) || data.isDeleted is bool)
+        && data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCatalogCategory(data) {
+      let requiredKeys = [
+        'slug',
+        'name',
+        'shortName',
+        'tagline',
+        'description',
+        'image',
+        'subCategories',
+        'sortOrder',
+        'updatedBy',
+        'createdAt',
+        'updatedAt'
+      ];
+      let allowedKeys = [
+        'slug',
+        'name',
+        'shortName',
+        'tagline',
+        'description',
+        'image',
+        'subCategories',
+        'sortOrder',
+        'isCustom',
+        'isDeleted',
+        'updatedBy',
+        'createdAt',
+        'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && isValidId(data.slug)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.shortName is string && data.shortName.size() >= 1 && data.shortName.size() <= 60
+        && data.tagline is string && data.tagline.size() <= 160
+        && data.description is string && data.description.size() <= 400
+        && isValidImage(data.image)
+        && data.subCategories is list
+        && data.subCategories.size() <= 80
+        && (data.subCategories.size() == 0 || (data.subCategories[0] is string && data.subCategories[0].size() >= 1 && data.subCategories[0].size() <= 60))
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && (!('isCustom' in data) || data.isCustom is bool)
+        && (!('isDeleted' in data) || data.isDeleted is bool)
         && data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -209,7 +290,7 @@ service cloud.firestore {
         && isAdmin();
     }
 
-    // --- Public Catalog Product Overrides (Admin write only) ---
+    // --- Public Catalog Product Overrides & Custom Products (Admin write only) ---
     match /productOverrides/{productId} {
       // Catalog metadata contains no PII and is intentionally public for storefront shoppers
       allow get: if isValidId(productId);
@@ -235,11 +316,17 @@ service cloud.firestore {
           'price',
           'compareAtPrice',
           'description',
+          'category',
+          'categoryLabel',
+          'slug',
+          'prepTime',
           'subCategory',
           'badge',
           'image',
           'inStock',
           'isEdited',
+          'isCustom',
+          'isDeleted',
           'updatedBy',
           'updatedAt'
         ])
@@ -247,6 +334,46 @@ service cloud.firestore {
 
       allow delete: if isVerifiedUser()
         && isValidId(productId)
+        && isAdmin();
+    }
+
+    // --- Public Catalog Categories & Sub-Categories (Admin write only) ---
+    match /catalogCategories/{categorySlug} {
+      // Category metadata contains no PII and is intentionally public for storefront shoppers
+      allow get: if isValidId(categorySlug);
+      allow list: if resource.data.sortOrder >= 0;
+
+      allow create: if isVerifiedUser()
+        && isValidId(categorySlug)
+        && isValidCatalogCategory(incoming())
+        && incoming().slug == categorySlug
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerifiedUser()
+        && isValidId(categorySlug)
+        && isValidCatalogCategory(incoming())
+        && incoming().slug == existing().slug
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'shortName',
+          'tagline',
+          'description',
+          'image',
+          'subCategories',
+          'sortOrder',
+          'isCustom',
+          'isDeleted',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isVerifiedUser()
+        && isValidId(categorySlug)
         && isAdmin();
     }
   }

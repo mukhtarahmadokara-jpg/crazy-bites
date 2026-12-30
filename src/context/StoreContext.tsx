@@ -15,6 +15,8 @@ import {
 } from 'firebase/firestore';
 import {
   CartItem,
+  CatalogCategoryDoc,
+  CategoryId,
   CategoryInfo,
   CustomerProfile,
   OrderRecord,
@@ -31,11 +33,13 @@ import { buildCartKey, calculateCartSummary, formatCartItemName, generateOrderId
 import {
   CATEGORIES as BASE_CATEGORIES,
   PRODUCTS as BASE_PRODUCTS,
+  buildCustomProductFromOverride,
   mergeProductWithOverride,
   setLiveProductOverrides,
 } from '../data/menuData';
 import { STORE_CONFIG } from '../data/storeConfig';
 import { filterActiveProducts, isCategoryComingSoon } from '../utils/availability';
+import { isValidImageValue, toCatalogSlug } from '../utils/imageUpload';
 import {
   auth,
   db,
@@ -51,10 +55,40 @@ export interface ProductOverrideInput {
   price: number;
   compareAtPrice?: number;
   description: string;
+  category?: CategoryId;
+  categoryLabel?: string;
+  prepTime?: string;
   subCategory?: string;
   badge?: ProductBadge | '';
   image: string;
   inStock?: boolean;
+}
+
+export interface NewProductInput {
+  name: string;
+  serving: string;
+  price: number;
+  compareAtPrice?: number;
+  description: string;
+  category: CategoryId;
+  categoryLabel?: string;
+  subCategory?: string;
+  badge?: ProductBadge | '';
+  image: string;
+  inStock?: boolean;
+  prepTime?: string;
+}
+
+export interface CategoryInput {
+  slug?: string;
+  name: string;
+  shortName?: string;
+  tagline?: string;
+  description?: string;
+  image: string;
+  subCategories: string[];
+  sortOrder?: number;
+  isCustom?: boolean;
 }
 
 interface ToastState {
@@ -72,11 +106,19 @@ interface StoreContextValue {
   categories: CategoryInfo[];
   overridesMap: Record<string, ProductOverride>;
   overridesReady: boolean;
+  catalogCategoriesMap: Record<string, CatalogCategoryDoc>;
+  deletedBaseCategories: CategoryInfo[];
   getProductById: (id: string) => Product | undefined;
   getProductBySlug: (slug: string) => Product | undefined;
   ensureActiveProductsSeeded: () => Promise<{ seeded: number; error?: string }>;
   saveProductOverride: (input: ProductOverrideInput) => Promise<void>;
+  addProduct: (input: NewProductInput) => Promise<string>;
+  deleteProduct: (productId: string) => Promise<void>;
   resetProductOverride: (productId: string) => Promise<void>;
+  saveCategory: (input: CategoryInput) => Promise<string>;
+  deleteCategory: (slug: string) => Promise<void>;
+  restoreCategory: (slug: string) => Promise<void>;
+  renameSubCategory: (categorySlug: string, oldName: string, newName: string) => Promise<void>;
 
   cart: CartItem[];
   cartCount: number;
@@ -113,6 +155,7 @@ interface StoreContextValue {
     customer: CustomerProfile;
     paymentMethod: OrderRecord['paymentMethod'];
     notes?: string;
+    fulfillmentType?: 'pickup' | 'delivery';
   }) => OrderRecord;
   reorder: (order: OrderRecord) => void;
 
@@ -268,6 +311,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [overridesReady, setOverridesReady] = useState(false);
   const overridesMapRef = useRef<Record<string, ProductOverride>>(overridesMap);
   overridesMapRef.current = overridesMap;
+
+  const [catalogCategoriesMap, setCatalogCategoriesMap] = useState<Record<string, CatalogCategoryDoc>>({});
+  const catalogCategoriesMapRef = useRef<Record<string, CatalogCategoryDoc>>(catalogCategoriesMap);
+  catalogCategoriesMapRef.current = catalogCategoriesMap;
+
   const [cart, setCart] = useLocalStorage<CartItem[]>('spice_avenue_cart_v1', []);
   const [wishlist, setWishlist] = useLocalStorage<string[]>('spice_avenue_wishlist_v1', []);
   const [promoCode, setPromoCode] = useLocalStorage<string>('spice_avenue_promo_v1', '');
@@ -319,24 +367,104 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return unsubscribe;
   }, [showToast]);
 
-  const products = useMemo<Product[]>(
-    () => filterActiveProducts(BASE_PRODUCTS.map((p) => mergeProductWithOverride(p, overridesMap[p.id]))),
-    [overridesMap]
-  );
+  // Subscribe to live public catalog categories & sub-categories from Firestore
+  useEffect(() => {
+    const catQuery = query(
+      collection(db, 'catalogCategories'),
+      where('sortOrder', '>=', 0),
+      limit(100)
+    );
+    const unsubscribe = onSnapshot(
+      catQuery,
+      (snapshot) => {
+        const next: Record<string, CatalogCategoryDoc> = {};
+        snapshot.forEach((snap) => {
+          const data = snap.data() as CatalogCategoryDoc;
+          next[snap.id] = { ...data, slug: snap.id };
+        });
+        catalogCategoriesMapRef.current = next;
+        setCatalogCategoriesMap(next);
+      },
+      (error) => {
+        console.error('Could not load live catalog categories:', error);
+      }
+    );
+    return unsubscribe;
+  }, []);
 
-  const categories = useMemo<CategoryInfo[]>(
-    () =>
-      BASE_CATEGORIES.map((cat) => {
-        const comingSoon = isCategoryComingSoon(cat.slug);
-        const catItems = products.filter((p) => p.category === cat.slug);
+  const deletedCategorySlugs = useMemo(() => {
+    const set = new Set<string>();
+    Object.values(catalogCategoriesMap).forEach((cat) => {
+      if (cat.isDeleted) set.add(cat.slug);
+    });
+    return set;
+  }, [catalogCategoriesMap]);
+
+  const products = useMemo<Product[]>(() => {
+    const mergedBase = BASE_PRODUCTS.filter((p) => !overridesMap[p.id]?.isDeleted).map((p) =>
+      mergeProductWithOverride(p, overridesMap[p.id])
+    );
+    const customProducts = Object.values(overridesMap)
+      .filter((ov) => ov.isCustom && !ov.isDeleted)
+      .map((ov) => buildCustomProductFromOverride(ov));
+    return filterActiveProducts([...mergedBase, ...customProducts]).filter(
+      (p) => !deletedCategorySlugs.has(p.category)
+    );
+  }, [overridesMap, deletedCategorySlugs]);
+
+  const categories = useMemo<CategoryInfo[]>(() => {
+    const mergedBase: CategoryInfo[] = [];
+    BASE_CATEGORIES.forEach((cat, idx) => {
+      const ov = catalogCategoriesMap[cat.slug];
+      if (ov?.isDeleted) return;
+      const comingSoon = isCategoryComingSoon(cat.slug);
+      const catItems = products.filter((p) => p.category === cat.slug);
+      mergedBase.push({
+        ...cat,
+        name: ov?.name ?? cat.name,
+        shortName: ov?.shortName ?? cat.shortName,
+        tagline: ov?.tagline ?? cat.tagline,
+        description: ov?.description ?? cat.description,
+        image: ov?.image ?? cat.image,
+        subCategories: ov?.subCategories ?? cat.subCategories ?? [],
+        comingSoon,
+        itemCount: comingSoon ? 0 : catItems.length,
+        startingPrice:
+          catItems.length > 0 ? Math.min(...catItems.map((p) => p.price)) : cat.startingPrice,
+        isCustom: false,
+        sortOrder: ov?.sortOrder ?? (idx + 1) * 10,
+      });
+    });
+
+    const customCats: CategoryInfo[] = Object.values(catalogCategoriesMap)
+      .filter((ov) => ov.isCustom && !ov.isDeleted)
+      .map((ov) => {
+        const comingSoon = isCategoryComingSoon(ov.slug);
+        const catItems = products.filter((p) => p.category === ov.slug);
         return {
-          ...cat,
+          slug: ov.slug,
+          name: ov.name,
+          shortName: ov.shortName || ov.name,
+          tagline: ov.tagline || '',
+          description: ov.description || '',
+          image: ov.image,
+          subCategories: ov.subCategories || [],
           comingSoon,
           itemCount: comingSoon ? 0 : catItems.length,
-          startingPrice: catItems.length > 0 ? Math.min(...catItems.map((p) => p.price)) : cat.startingPrice,
+          startingPrice: catItems.length > 0 ? Math.min(...catItems.map((p) => p.price)) : 0,
+          isCustom: true,
+          sortOrder: ov.sortOrder ?? 100,
         };
-      }),
-    [products]
+      });
+
+    return [...mergedBase, ...customCats].sort(
+      (a, b) => (a.sortOrder ?? 100) - (b.sortOrder ?? 100)
+    );
+  }, [catalogCategoriesMap, products]);
+
+  const deletedBaseCategories = useMemo<CategoryInfo[]>(
+    () => BASE_CATEGORIES.filter((cat) => catalogCategoriesMap[cat.slug]?.isDeleted),
+    [catalogCategoriesMap]
   );
 
   const getProductById = useCallback(
@@ -469,8 +597,26 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const description = input.description.trim().slice(0, PRODUCT_LIMITS.descriptionMaxLength);
       const subCategory = (input.subCategory || '').trim().slice(0, PRODUCT_LIMITS.subCategoryMaxLength);
       const badge = (input.badge && (PRODUCT_BADGES as string[]).includes(input.badge) ? input.badge : '') as ProductBadge | '';
-      const image = input.image.trim().slice(0, PRODUCT_LIMITS.imageMaxLength);
+      const image = input.image.trim();
       const inStock = input.inStock !== undefined ? Boolean(input.inStock) : true;
+      const existingOv = overridesMapRef.current[productId];
+      const baseProd = BASE_PRODUCTS.find((p) => p.id === productId);
+      const category = (input.category || existingOv?.category || baseProd?.category || '').trim().slice(0, PRODUCT_LIMITS.categoryMaxLength);
+      const matchedCat =
+        catalogCategoriesMapRef.current[category] ||
+        BASE_CATEGORIES.find((c) => c.slug === category);
+      const categoryLabel = (
+        input.categoryLabel ||
+        matchedCat?.name ||
+        existingOv?.categoryLabel ||
+        baseProd?.categoryLabel ||
+        category
+      ).trim().slice(0, PRODUCT_LIMITS.categoryLabelMaxLength);
+      const prepTime = (input.prepTime || existingOv?.prepTime || baseProd?.prepTime || '20 min')
+        .trim()
+        .slice(0, PRODUCT_LIMITS.prepTimeMaxLength);
+      const isCustom = Boolean(existingOv?.isCustom);
+      const slug = existingOv?.slug || baseProd?.slug || productId;
 
       if (!PRODUCT_LIMITS.idPattern.test(productId) || productId.length > PRODUCT_LIMITS.idMaxLength) {
         throw new Error('Invalid product ID.');
@@ -487,13 +633,13 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (description.length < PRODUCT_LIMITS.descriptionMinLength) {
         throw new Error('Description must be at least 5 characters.');
       }
-      if (!image) {
-        throw new Error('Image path or URL is required.');
+      if (!isValidImageValue(image)) {
+        throw new Error('Please upload a valid photo or enter a valid image URL/path.');
       }
 
       const docPath = `productOverrides/${productId}`;
       const docRef = doc(db, 'productOverrides', productId);
-      const updatePayload = {
+      const updatePayload: Record<string, unknown> = {
         name,
         serving,
         price,
@@ -504,9 +650,21 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         image,
         inStock,
         isEdited: true,
+        isDeleted: false,
         updatedBy: uid,
         updatedAt: serverTimestamp(),
       };
+      if (category) {
+        updatePayload.category = category;
+        updatePayload.categoryLabel = categoryLabel;
+      }
+      if (prepTime) {
+        updatePayload.prepTime = prepTime;
+      }
+      if (isCustom) {
+        updatePayload.isCustom = true;
+        updatePayload.slug = slug;
+      }
       const createPayload = {
         productId,
         ...updatePayload,
@@ -558,11 +716,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           price,
           compareAtPrice,
           description,
+          category: category || undefined,
+          categoryLabel: categoryLabel || undefined,
+          prepTime: prepTime || undefined,
+          slug: isCustom ? slug : undefined,
           subCategory,
           badge,
           image,
           inStock,
           isEdited: true,
+          isCustom,
+          isDeleted: false,
           updatedBy: uid,
           createdAt: existsInDb && existingCreatedAt ? existingCreatedAt : new Date().toISOString(),
           updatedAt: new Date().toISOString(),
@@ -577,6 +741,230 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const readable = extractReadableFirestoreError(error);
         try {
           handleFirestoreError(error, op, docPath);
+        } catch {
+          // Structured diagnostics already logged
+        }
+        throw new Error(readable);
+      }
+    },
+    [showToast]
+  );
+
+  const addProduct = useCallback(
+    async (input: NewProductInput): Promise<string> => {
+      const uid = auth.currentUser?.uid;
+      if (!uid) {
+        throw new Error('Please sign in with the admin Google account first.');
+      }
+
+      const name = input.name.trim().slice(0, PRODUCT_LIMITS.nameMaxLength);
+      const serving = input.serving.trim().slice(0, PRODUCT_LIMITS.servingMaxLength);
+      const price = Math.round(Number(input.price));
+      const compareAtRaw = input.compareAtPrice !== undefined ? Math.round(Number(input.compareAtPrice)) : 0;
+      const compareAtPrice =
+        Number.isFinite(compareAtRaw) && compareAtRaw >= 0
+          ? Math.min(compareAtRaw, PRODUCT_LIMITS.priceMax)
+          : 0;
+      const description = input.description.trim().slice(0, PRODUCT_LIMITS.descriptionMaxLength);
+      const category = input.category.trim().slice(0, PRODUCT_LIMITS.categoryMaxLength);
+      const matchedCat =
+        catalogCategoriesMapRef.current[category] ||
+        BASE_CATEGORIES.find((c) => c.slug === category);
+      const categoryLabel = (input.categoryLabel || matchedCat?.name || category)
+        .trim()
+        .slice(0, PRODUCT_LIMITS.categoryLabelMaxLength);
+      const subCategory = (input.subCategory || '').trim().slice(0, PRODUCT_LIMITS.subCategoryMaxLength);
+      const badge = (
+        input.badge && (PRODUCT_BADGES as string[]).includes(input.badge) ? input.badge : ''
+      ) as ProductBadge | '';
+      const image = input.image.trim();
+      const inStock = input.inStock !== undefined ? Boolean(input.inStock) : true;
+      const prepTime = (input.prepTime || '20 min').trim().slice(0, PRODUCT_LIMITS.prepTimeMaxLength);
+
+      if (name.length < PRODUCT_LIMITS.nameMinLength) {
+        throw new Error('Product name must be at least 2 characters.');
+      }
+      if (serving.length < PRODUCT_LIMITS.servingMinLength) {
+        throw new Error('Size / serving is required.');
+      }
+      if (!category) {
+        throw new Error('Please select a category.');
+      }
+      if (!Number.isFinite(price) || price < PRODUCT_LIMITS.priceMin || price > PRODUCT_LIMITS.priceMax) {
+        throw new Error(`Price must be between Rs. ${PRODUCT_LIMITS.priceMin} and Rs. ${PRODUCT_LIMITS.priceMax}.`);
+      }
+      if (description.length < PRODUCT_LIMITS.descriptionMinLength) {
+        throw new Error('Description must be at least 5 characters.');
+      }
+      if (!isValidImageValue(image)) {
+        throw new Error('Please upload a product photo or enter a valid image URL/path.');
+      }
+
+      const baseSlug = toCatalogSlug(name) || 'item';
+      const existingIds = new Set([
+        ...BASE_PRODUCTS.map((p) => p.id),
+        ...Object.keys(overridesMapRef.current),
+      ]);
+      let productId = `custom-${baseSlug}`;
+      if (existingIds.has(productId)) {
+        productId = `custom-${baseSlug}-${Date.now().toString(36).slice(-5)}`;
+      }
+      productId = productId.slice(0, PRODUCT_LIMITS.idMaxLength);
+
+      const docPath = `productOverrides/${productId}`;
+      const docRef = doc(db, 'productOverrides', productId);
+      const createPayload = {
+        productId,
+        slug: productId,
+        name,
+        serving,
+        price,
+        compareAtPrice,
+        description,
+        category,
+        categoryLabel,
+        subCategory,
+        badge,
+        image,
+        inStock,
+        prepTime,
+        isEdited: true,
+        isCustom: true,
+        isDeleted: false,
+        updatedBy: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+
+      try {
+        await setDoc(docRef, createPayload);
+        const nowIso = new Date().toISOString();
+        const savedOverride: ProductOverride = {
+          productId,
+          slug: productId,
+          name,
+          serving,
+          price,
+          compareAtPrice,
+          description,
+          category,
+          categoryLabel,
+          subCategory,
+          badge,
+          image,
+          inStock,
+          prepTime,
+          isEdited: true,
+          isCustom: true,
+          isDeleted: false,
+          updatedBy: uid,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+        const nextMap = { ...overridesMapRef.current, [productId]: savedOverride };
+        overridesMapRef.current = nextMap;
+        setLiveProductOverrides(nextMap);
+        setOverridesMap(nextMap);
+        showToast('Saved successfully');
+        return productId;
+      } catch (error) {
+        const readable = extractReadableFirestoreError(error);
+        try {
+          handleFirestoreError(error, OperationType.CREATE, docPath);
+        } catch {
+          // Structured diagnostics already logged
+        }
+        throw new Error(readable);
+      }
+    },
+    [showToast]
+  );
+
+  const deleteProduct = useCallback(
+    async (productId: string) => {
+      const uid = auth.currentUser?.uid;
+      if (!uid) {
+        throw new Error('Please sign in with the admin Google account first.');
+      }
+
+      const existingOv = overridesMapRef.current[productId];
+      const baseProd = BASE_PRODUCTS.find((p) => p.id === productId);
+      const docPath = `productOverrides/${productId}`;
+      const docRef = doc(db, 'productOverrides', productId);
+
+      try {
+        if (existingOv?.isCustom && !baseProd) {
+          await deleteDoc(docRef);
+          const nextMap = { ...overridesMapRef.current };
+          delete nextMap[productId];
+          overridesMapRef.current = nextMap;
+          setLiveProductOverrides(nextMap);
+          setOverridesMap(nextMap);
+        } else {
+          const fallbackName = (existingOv?.name || baseProd?.name || productId).slice(
+            0,
+            PRODUCT_LIMITS.nameMaxLength
+          );
+          const fallbackServing = (existingOv?.serving || baseProd?.serving || 'Standard').slice(
+            0,
+            PRODUCT_LIMITS.servingMaxLength
+          );
+          const fallbackPrice = Math.max(
+            1,
+            Math.round(Number(existingOv?.price || baseProd?.price || 1))
+          );
+          const fallbackDesc = (
+            existingOv?.description ||
+            baseProd?.description ||
+            'Removed product'
+          ).slice(0, PRODUCT_LIMITS.descriptionMaxLength);
+          const fallbackImg = existingOv?.image || baseProd?.image || '/assets/hero-banner.webp';
+
+          const existingSnap = await getDoc(docRef);
+          const updateFields = {
+            name: fallbackName,
+            serving: fallbackServing,
+            price: fallbackPrice,
+            compareAtPrice: existingOv?.compareAtPrice ?? 0,
+            description: fallbackDesc,
+            subCategory: existingOv?.subCategory ?? baseProd?.subCategory ?? '',
+            badge: (existingOv?.badge ?? baseProd?.badge ?? '') as ProductBadge | '',
+            image: fallbackImg,
+            inStock: false,
+            isEdited: true,
+            isDeleted: true,
+            updatedBy: uid,
+            updatedAt: serverTimestamp(),
+          };
+          if (existingSnap.exists()) {
+            await updateDoc(docRef, updateFields);
+          } else {
+            await setDoc(docRef, {
+              productId,
+              ...updateFields,
+              createdAt: serverTimestamp(),
+            });
+          }
+
+          const nowIso = new Date().toISOString();
+          const savedOverride: ProductOverride = {
+            productId,
+            ...updateFields,
+            isEdited: true,
+            isDeleted: true,
+            createdAt: existingOv?.createdAt ?? nowIso,
+            updatedAt: nowIso,
+          };
+          const nextMap = { ...overridesMapRef.current, [productId]: savedOverride };
+          overridesMapRef.current = nextMap;
+          setLiveProductOverrides(nextMap);
+          setOverridesMap(nextMap);
+        }
+        showToast('Product deleted', 'info');
+      } catch (error) {
+        const readable = extractReadableFirestoreError(error);
+        try {
+          handleFirestoreError(error, OperationType.DELETE, docPath);
         } catch {
           // Structured diagnostics already logged
         }
@@ -612,6 +1000,289 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     },
     [showToast]
+  );
+
+  const saveCategory = useCallback(
+    async (input: CategoryInput): Promise<string> => {
+      const uid = auth.currentUser?.uid;
+      if (!uid) {
+        throw new Error('Please sign in with the admin Google account first.');
+      }
+
+      const name = input.name.trim().slice(0, PRODUCT_LIMITS.categoryLabelMaxLength);
+      if (name.length < 2) {
+        throw new Error('Category name must be at least 2 characters.');
+      }
+      const shortName = (input.shortName?.trim() || name).slice(0, 60);
+      const tagline = (input.tagline?.trim() || '').slice(0, PRODUCT_LIMITS.taglineMaxLength);
+      const description = (input.description?.trim() || '').slice(0, PRODUCT_LIMITS.descriptionMaxLength);
+      const image = input.image.trim() || '/assets/hero-banner.webp';
+      if (!isValidImageValue(image)) {
+        throw new Error('Please upload a valid category photo or enter a valid image URL/path.');
+      }
+
+      const cleanedSubs: string[] = [];
+      const seenSubs = new Set<string>();
+      for (const raw of input.subCategories || []) {
+        const s = raw.trim().slice(0, PRODUCT_LIMITS.subCategoryMaxLength);
+        if (s && !seenSubs.has(s.toLowerCase())) {
+          seenSubs.add(s.toLowerCase());
+          cleanedSubs.push(s);
+        }
+      }
+      if (cleanedSubs.length > PRODUCT_LIMITS.maxSubCategories) {
+        throw new Error(`Maximum ${PRODUCT_LIMITS.maxSubCategories} sub-categories allowed per category.`);
+      }
+
+      let slug = (input.slug || '').trim();
+      const isExisting = Boolean(
+        slug &&
+          (catalogCategoriesMapRef.current[slug] || BASE_CATEGORIES.some((c) => c.slug === slug))
+      );
+      if (!slug) {
+        const base = toCatalogSlug(name) || 'category';
+        slug = base;
+        const usedSlugs = new Set([
+          ...BASE_CATEGORIES.map((c) => c.slug),
+          ...Object.keys(catalogCategoriesMapRef.current),
+        ]);
+        if (usedSlugs.has(slug)) {
+          slug = `${base}-${Date.now().toString(36).slice(-4)}`;
+        }
+      }
+      if (!PRODUCT_LIMITS.idPattern.test(slug) || slug.length > PRODUCT_LIMITS.idMaxLength) {
+        throw new Error('Invalid category slug.');
+      }
+
+      const existingDoc = catalogCategoriesMapRef.current[slug];
+      const baseCatIdx = BASE_CATEGORIES.findIndex((c) => c.slug === slug);
+      const sortOrder =
+        input.sortOrder !== undefined
+          ? Math.max(0, Math.min(10000, Math.round(input.sortOrder)))
+          : existingDoc?.sortOrder ??
+            (baseCatIdx >= 0 ? (baseCatIdx + 1) * 10 : 50 + Object.keys(catalogCategoriesMapRef.current).length * 10);
+      const isCustom =
+        input.isCustom !== undefined
+          ? Boolean(input.isCustom)
+          : existingDoc?.isCustom !== undefined
+            ? Boolean(existingDoc.isCustom)
+            : baseCatIdx < 0;
+
+      const docPath = `catalogCategories/${slug}`;
+      const docRef = doc(db, 'catalogCategories', slug);
+      const updatePayload = {
+        name,
+        shortName,
+        tagline,
+        description,
+        image,
+        subCategories: cleanedSubs,
+        sortOrder,
+        isCustom,
+        isDeleted: false,
+        updatedBy: uid,
+        updatedAt: serverTimestamp(),
+      };
+      const createPayload = {
+        slug,
+        ...updatePayload,
+        createdAt: serverTimestamp(),
+      };
+
+      let op: OperationType = isExisting ? OperationType.UPDATE : OperationType.CREATE;
+      try {
+        const snap = await getDoc(docRef);
+        const nowIso = new Date().toISOString();
+        let existingCreatedAt: unknown = nowIso;
+        if (snap.exists()) {
+          op = OperationType.UPDATE;
+          existingCreatedAt = snap.data()?.createdAt ?? nowIso;
+          await updateDoc(docRef, updatePayload);
+        } else {
+          op = OperationType.CREATE;
+          await setDoc(docRef, createPayload);
+        }
+
+        const savedDoc: CatalogCategoryDoc = {
+          slug,
+          name,
+          shortName,
+          tagline,
+          description,
+          image,
+          subCategories: cleanedSubs,
+          sortOrder,
+          isCustom,
+          isDeleted: false,
+          updatedBy: uid,
+          createdAt: existingCreatedAt,
+          updatedAt: nowIso,
+        };
+        const nextMap = { ...catalogCategoriesMapRef.current, [slug]: savedDoc };
+        catalogCategoriesMapRef.current = nextMap;
+        setCatalogCategoriesMap(nextMap);
+
+        showToast('Saved successfully');
+        return slug;
+      } catch (error) {
+        const readable = extractReadableFirestoreError(error);
+        try {
+          handleFirestoreError(error, op, docPath);
+        } catch {
+          // Structured diagnostics already logged
+        }
+        throw new Error(readable);
+      }
+    },
+    [showToast]
+  );
+
+  const deleteCategory = useCallback(
+    async (slug: string) => {
+      const uid = auth.currentUser?.uid;
+      if (!uid) {
+        throw new Error('Please sign in with the admin Google account first.');
+      }
+
+      const existingDoc = catalogCategoriesMapRef.current[slug];
+      const baseCat = BASE_CATEGORIES.find((c) => c.slug === slug);
+      const docPath = `catalogCategories/${slug}`;
+      const docRef = doc(db, 'catalogCategories', slug);
+
+      try {
+        if (existingDoc?.isCustom && !baseCat) {
+          await deleteDoc(docRef);
+          const nextMap = { ...catalogCategoriesMapRef.current };
+          delete nextMap[slug];
+          catalogCategoriesMapRef.current = nextMap;
+          setCatalogCategoriesMap(nextMap);
+        } else {
+          const baseIdx = BASE_CATEGORIES.findIndex((c) => c.slug === slug);
+          const payload = {
+            name: (existingDoc?.name || baseCat?.name || slug).slice(0, PRODUCT_LIMITS.categoryLabelMaxLength),
+            shortName: (existingDoc?.shortName || baseCat?.shortName || slug).slice(0, 60),
+            tagline: (existingDoc?.tagline || baseCat?.tagline || '').slice(0, PRODUCT_LIMITS.taglineMaxLength),
+            description: (existingDoc?.description || baseCat?.description || '').slice(0, PRODUCT_LIMITS.descriptionMaxLength),
+            image: existingDoc?.image || baseCat?.image || '/assets/hero-banner.webp',
+            subCategories: existingDoc?.subCategories || baseCat?.subCategories || [],
+            sortOrder: existingDoc?.sortOrder ?? (baseIdx >= 0 ? (baseIdx + 1) * 10 : 100),
+            isCustom: false,
+            isDeleted: true,
+            updatedBy: uid,
+            updatedAt: serverTimestamp(),
+          };
+          const snap = await getDoc(docRef);
+          if (snap.exists()) {
+            await updateDoc(docRef, payload);
+          } else {
+            await setDoc(docRef, { slug, ...payload, createdAt: serverTimestamp() });
+          }
+
+          const nowIso = new Date().toISOString();
+          const savedDoc: CatalogCategoryDoc = {
+            slug,
+            ...payload,
+            createdAt: existingDoc?.createdAt ?? nowIso,
+            updatedAt: nowIso,
+          };
+          const nextMap = { ...catalogCategoriesMapRef.current, [slug]: savedDoc };
+          catalogCategoriesMapRef.current = nextMap;
+          setCatalogCategoriesMap(nextMap);
+        }
+        showToast('Category deleted', 'info');
+      } catch (error) {
+        const readable = extractReadableFirestoreError(error);
+        try {
+          handleFirestoreError(error, OperationType.DELETE, docPath);
+        } catch {
+          // Structured diagnostics already logged
+        }
+        throw new Error(readable);
+      }
+    },
+    [showToast]
+  );
+
+  const restoreCategory = useCallback(
+    async (slug: string) => {
+      const uid = auth.currentUser?.uid;
+      if (!uid) {
+        throw new Error('Please sign in with the admin Google account first.');
+      }
+      const existingDoc = catalogCategoriesMapRef.current[slug];
+      const baseCat = BASE_CATEGORIES.find((c) => c.slug === slug);
+      if (!baseCat) return;
+      await saveCategory({
+        slug,
+        name: existingDoc?.name || baseCat.name,
+        shortName: existingDoc?.shortName || baseCat.shortName,
+        tagline: existingDoc?.tagline || baseCat.tagline,
+        description: existingDoc?.description || baseCat.description,
+        image: existingDoc?.image || baseCat.image,
+        subCategories: existingDoc?.subCategories || baseCat.subCategories || [],
+        sortOrder: existingDoc?.sortOrder,
+        isCustom: false,
+      });
+    },
+    [saveCategory]
+  );
+
+  const renameSubCategory = useCallback(
+    async (categorySlug: string, oldName: string, newName: string) => {
+      const uid = auth.currentUser?.uid;
+      if (!uid) {
+        throw new Error('Please sign in with the admin Google account first.');
+      }
+      const trimmedNew = newName.trim().slice(0, PRODUCT_LIMITS.subCategoryMaxLength);
+      if (!trimmedNew) {
+        throw new Error('Sub-category name cannot be empty.');
+      }
+
+      const cat = categories.find((c) => c.slug === categorySlug);
+      if (!cat) {
+        throw new Error('Category not found.');
+      }
+
+      const nextSubs = (cat.subCategories || []).map((s) => (s === oldName ? trimmedNew : s));
+      if (!nextSubs.includes(trimmedNew)) {
+        nextSubs.push(trimmedNew);
+      }
+
+      await saveCategory({
+        slug: cat.slug,
+        name: cat.name,
+        shortName: cat.shortName,
+        tagline: cat.tagline,
+        description: cat.description,
+        image: cat.image,
+        subCategories: nextSubs,
+        sortOrder: cat.sortOrder,
+        isCustom: cat.isCustom,
+      });
+
+      // Also move products in this category that still carry oldName
+      const affected = products.filter(
+        (p) => p.category === categorySlug && p.subCategory === oldName
+      );
+      for (const p of affected) {
+        await saveProductOverride({
+          productId: p.id,
+          name: p.name,
+          serving: p.serving,
+          price: p.price,
+          compareAtPrice: p.compareAtPrice,
+          description: p.description,
+          category: p.category,
+          categoryLabel: p.categoryLabel,
+          prepTime: p.prepTime,
+          subCategory: trimmedNew,
+          badge: p.badge || '',
+          image: p.image,
+          inStock: p.inStock,
+        });
+      }
+    },
+    [categories, products, saveCategory, saveProductOverride]
   );
 
   useEffect(() => {
@@ -880,8 +1551,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       customer: CustomerProfile;
       paymentMethod: OrderRecord['paymentMethod'];
       notes?: string;
+      fulfillmentType?: 'pickup' | 'delivery';
     }): OrderRecord => {
       const summary = calculateCartSummary(cart, promoCode);
+      const isPickup = payload.fulfillmentType === 'pickup';
+      const deliveryFee = isPickup ? 0 : summary.deliveryFee;
+      const total = Math.max(0, summary.subtotal - summary.discount + deliveryFee);
       const order: OrderRecord = {
         id: payload.id || generateOrderId(),
         createdAt: new Date().toISOString(),
@@ -889,9 +1564,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         subtotal: summary.subtotal,
         discount: summary.discount,
         promoCode: promoCode.trim().toUpperCase() || undefined,
-        deliveryFee: summary.deliveryFee,
+        deliveryFee,
         freeRaitaIncluded: summary.freeRaitaIncluded,
-        total: summary.total,
+        total,
         customer: payload.customer,
         paymentMethod: payload.paymentMethod,
         notes: payload.notes?.trim() || undefined,
@@ -928,11 +1603,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         categories,
         overridesMap,
         overridesReady,
+        catalogCategoriesMap,
+        deletedBaseCategories,
         getProductById,
         getProductBySlug,
         ensureActiveProductsSeeded,
         saveProductOverride,
+        addProduct,
+        deleteProduct,
         resetProductOverride,
+        saveCategory,
+        deleteCategory,
+        restoreCategory,
+        renameSubCategory,
         cart,
         cartCount,
         cartSummary,

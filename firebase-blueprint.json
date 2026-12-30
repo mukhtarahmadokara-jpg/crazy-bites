@@ -56,11 +56,32 @@
             "Daily Essential"
           ]
         },
+        "category": {
+          "type": "string",
+          "description": "Category slug this product belongs to (built-in or custom).",
+          "maxLength": 80
+        },
+        "categoryLabel": {
+          "type": "string",
+          "description": "Human-readable category label.",
+          "maxLength": 80
+        },
+        "slug": {
+          "type": "string",
+          "description": "URL-safe product slug.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "prepTime": {
+          "type": "string",
+          "description": "Optional preparation/delivery note.",
+          "maxLength": 60
+        },
         "image": {
           "type": "string",
-          "description": "Product photo URL or bundled local asset path.",
+          "description": "Product photo URL, bundled local asset path, or compressed JPEG/PNG/WebP data URI.",
           "minLength": 1,
-          "maxLength": 500
+          "maxLength": 200000
         },
         "inStock": {
           "type": "boolean",
@@ -69,6 +90,14 @@
         "isEdited": {
           "type": "boolean",
           "description": "True when an administrator has explicitly edited and saved this product; false for initial seeded baseline entries."
+        },
+        "isCustom": {
+          "type": "boolean",
+          "description": "True for administrator-created products not present in the bundled catalog."
+        },
+        "isDeleted": {
+          "type": "boolean",
+          "description": "True when a built-in product has been soft-deleted by an administrator so it stays hidden across refreshes."
         },
         "updatedBy": {
           "type": "string",
@@ -215,6 +244,93 @@
         "createdAtIso",
         "createdAt"
       ]
+    },
+    "CatalogCategory": {
+      "title": "CatalogCategory",
+      "description": "Store category and sub-category definitions managed live by verified store administrators.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "Unique URL-safe category slug matching document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the category.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "shortName": {
+          "type": "string",
+          "description": "Short label used in compact filters and tabs.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short subtitle shown on category cards.",
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "description": "Category overview description.",
+          "maxLength": 400
+        },
+        "image": {
+          "type": "string",
+          "description": "Category photo URL, asset path, or compressed image data URI.",
+          "minLength": 1,
+          "maxLength": 200000
+        },
+        "subCategories": {
+          "type": "array",
+          "description": "Ordered list (0 to 80) of sub-category display labels."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Non-negative display ordering value."
+        },
+        "isCustom": {
+          "type": "boolean",
+          "description": "True for administrator-created categories not in the bundled catalog."
+        },
+        "isDeleted": {
+          "type": "boolean",
+          "description": "True when a built-in category has been hidden/deleted by an administrator."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Authenticated admin UID who saved this category.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": [
+        "slug",
+        "name",
+        "shortName",
+        "tagline",
+        "description",
+        "image",
+        "subCategories",
+        "sortOrder",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -222,7 +338,13 @@
       "schema": {
         "$ref": "#/entities/ProductOverride"
       },
-      "description": "Publicly readable catalog overrides writable strictly by verified store administrators."
+      "description": "Publicly readable catalog overrides, custom products, and deletion tombstones writable strictly by verified store administrators."
+    },
+    "/catalogCategories/{categorySlug}": {
+      "schema": {
+        "$ref": "#/entities/CatalogCategory"
+      },
+      "description": "Publicly readable store categories and sub-categories writable strictly by verified store administrators."
     },
     "/admins/{adminId}": {
       "schema": {

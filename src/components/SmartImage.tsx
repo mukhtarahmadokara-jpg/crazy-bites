@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { UtensilsCrossed } from 'lucide-react';
 
 interface SmartImageProps {
@@ -18,7 +18,11 @@ export const SmartImage: React.FC<SmartImageProps> = ({
 }) => {
   const [failed, setFailed] = useState(false);
 
-  if (failed) {
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (failed || !src) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-[#F3EFE8] text-[#52525B] px-4 text-center ${className}`}

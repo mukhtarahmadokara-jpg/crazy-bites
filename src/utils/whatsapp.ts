@@ -77,25 +77,37 @@ export function createCartWhatsAppMessage(
   notes?: string,
   paymentMethod?: PaymentMethod,
   orderId?: string,
-  advanceBooking?: boolean
+  advanceBooking?: boolean,
+  fulfillmentType?: 'pickup' | 'delivery'
 ): string {
   if (items.length === 0) {
     return createGeneralWhatsAppMessage();
   }
 
   const summary = calculateCartSummary(items, promoCode);
+  const isPickup = fulfillmentType === 'pickup';
+  const effectiveDeliveryFee = isPickup ? 0 : summary.deliveryFee;
+  const effectiveTotal = Math.max(0, summary.subtotal - summary.discount + effectiveDeliveryFee);
+
   const divider = '-------------------------';
   const lines = ['🛒 New Order - Chaska Bites'];
   if (orderId) {
     lines.push(`🧾 Order No: ${orderId}`);
+  }
+  if (isPickup) {
+    lines.push('🛍️ Order Type: Self Pickup');
+  } else if (fulfillmentType === 'delivery') {
+    lines.push('🚚 Order Type: Home Delivery');
   }
   lines.push(divider);
 
   if (customer && (customer.fullName || customer.phone || customer.address || customer.area)) {
     lines.push(`👤 Name: ${customer.fullName || ''}`);
     lines.push(`📞 Phone: ${customer.phone || ''}`);
-    lines.push(`🏠 Address: ${customer.address || ''}`);
-    lines.push(`📍 Area: ${customer.area || ''}`);
+    if (!isPickup) {
+      lines.push(`🏠 Address: ${customer.address || ''}`);
+      lines.push(`📍 Area: ${customer.area || ''}`);
+    }
     lines.push(divider);
   }
 
@@ -120,15 +132,21 @@ export function createCartWhatsAppMessage(
   if (summary.discount > 0) {
     lines.push(`Discount${promoCode ? ` (${promoCode.toUpperCase()})` : ''}: -${formatPrice(summary.discount)}`);
   }
-  lines.push(`Delivery: ${summary.deliveryFee === 0 ? 'FREE (Rs. 0)' : formatPrice(summary.deliveryFee)}`);
-  lines.push(`💰 Grand Total: ${formatPrice(summary.total)}`);
+  lines.push(
+    isPickup
+      ? 'Delivery Charges: Rs. 0 (Self Pickup)'
+      : `Delivery: ${effectiveDeliveryFee === 0 ? 'FREE (Rs. 0)' : formatPrice(effectiveDeliveryFee)}`
+  );
+  lines.push(`💰 Grand Total: ${formatPrice(effectiveTotal)}`);
 
   const resolvedMethod =
     paymentMethod ||
     (customer as (Partial<CustomerProfile> & { paymentMethod?: PaymentMethod }) | undefined)?.paymentMethod ||
     'cod';
   lines.push(`💳 Payment Method: ${PAYMENT_LABELS[resolvedMethod]}`);
-  lines.push(ESTIMATED_DELIVERY_TEXT);
+  if (!isPickup) {
+    lines.push(ESTIMATED_DELIVERY_TEXT);
+  }
 
   const shouldMarkAdvanceBooking =
     advanceBooking !== undefined ? advanceBooking : !isShopOpenNow();

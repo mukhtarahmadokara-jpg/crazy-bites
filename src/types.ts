@@ -1,5 +1,7 @@
 export type CategorySlug = 'ready-to-eat' | 'ready-to-cook' | 'bakery' | 'grocery';
 
+export type CategoryId = CategorySlug | (string & {});
+
 export type ReadyToEatSubCategory =
   | 'Burgers'
   | 'Seekh Kebab'
@@ -59,7 +61,12 @@ export const PRODUCT_LIMITS = {
   descriptionMinLength: 5,
   descriptionMaxLength: 400,
   subCategoryMaxLength: 60,
-  imageMaxLength: 500,
+  categoryMaxLength: 80,
+  categoryLabelMaxLength: 80,
+  taglineMaxLength: 160,
+  prepTimeMaxLength: 60,
+  maxSubCategories: 80,
+  imageMaxLength: 200000,
 } as const;
 
 export interface ProductOverride {
@@ -69,11 +76,33 @@ export interface ProductOverride {
   price: number;
   compareAtPrice?: number;
   description: string;
+  category?: CategoryId;
+  categoryLabel?: string;
+  slug?: string;
+  prepTime?: string;
   subCategory?: string;
   badge?: ProductBadge | '';
   image: string;
   inStock?: boolean;
   isEdited?: boolean;
+  isCustom?: boolean;
+  isDeleted?: boolean;
+  updatedBy: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface CatalogCategoryDoc {
+  slug: CategoryId;
+  name: string;
+  shortName: string;
+  tagline: string;
+  description: string;
+  image: string;
+  subCategories: string[];
+  sortOrder: number;
+  isCustom?: boolean;
+  isDeleted?: boolean;
   updatedBy: string;
   createdAt?: unknown;
   updatedAt?: unknown;
@@ -84,7 +113,7 @@ export interface Product {
   slug: string;
   name: string;
   cartDisplayName?: string;
-  category: CategorySlug;
+  category: CategoryId;
   categoryLabel: string;
   subCategory?: string;
   menuGroup?: string;
@@ -111,7 +140,7 @@ export interface Product {
 }
 
 export interface CategoryInfo {
-  slug: CategorySlug;
+  slug: CategoryId;
   name: string;
   shortName: string;
   tagline: string;
@@ -121,6 +150,8 @@ export interface CategoryInfo {
   startingPrice: number;
   subCategories?: string[];
   comingSoon?: boolean;
+  isCustom?: boolean;
+  sortOrder?: number;
 }
 
 export interface CartItem {

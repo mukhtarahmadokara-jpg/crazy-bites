@@ -64,7 +64,7 @@ const NAV_PILL_CLASS =
   'inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#EFE7DC] hover:border-[#EA580C] text-[#0F172A] hover:text-[#EA580C] text-xs font-bold shadow-2xs transition-colors cursor-pointer';
 
 const AppRouter: React.FC = () => {
-  const { currentPath, navigate, goBack } = useStore();
+  const { currentPath, navigate, goBack, categories } = useStore();
 
   const renderPage = () => {
     if (currentPath.startsWith('/product/')) {
@@ -77,7 +77,10 @@ const AppRouter: React.FC = () => {
         return <ComingSoonPage title="Grocery" />;
       }
       const subSlug = currentPath.replace('/grocery/', '').replace(/\/+$/, '');
-      const grocerySubs = CATEGORIES.find((c) => c.slug === 'grocery')?.subCategories || [];
+      const grocerySubs =
+        categories.find((c) => c.slug === 'grocery')?.subCategories ||
+        CATEGORIES.find((c) => c.slug === 'grocery')?.subCategories ||
+        [];
       const matchedSub = grocerySubs.find((s) => toSubCategorySlug(s) === subSlug);
       if (matchedSub) {
         return <MenuPage initialCategory="grocery" initialSubCategory={matchedSub} />;
@@ -128,8 +131,14 @@ const AppRouter: React.FC = () => {
         return <LegalPage type="privacy" />;
       case '/terms':
         return <LegalPage type="terms" />;
-      default:
+      default: {
+        const customSlug = currentPath.replace(/^\/+/, '').replace(/\/+$/, '');
+        const matchedCategory = categories.find((c) => c.slug === customSlug);
+        if (matchedCategory && !matchedCategory.comingSoon) {
+          return <MenuPage initialCategory={matchedCategory.slug} />;
+        }
         return <HomePage />;
+      }
     }
   };
 

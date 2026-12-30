@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Banknote, Building2, Check, Copy, Gift, MessageCircle, Smartphone } from 'lucide-react';
+import { ArrowLeft, Banknote, Building2, Check, Copy, Gift, MessageCircle, Smartphone, Store, Truck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { DELIVERY_AREAS } from '../data/storeConfig';
 import { getProductById } from '../data/menuData';
@@ -41,6 +41,7 @@ export const CheckoutPage: React.FC = () => {
     return id;
   });
 
+  const [fulfillmentType, setFulfillmentType] = useState<'delivery' | 'pickup'>('delivery');
   const [customer, setCustomer] = useState<CustomerProfile>({
     fullName: '',
     phone: '',
@@ -53,6 +54,17 @@ export const CheckoutPage: React.FC = () => {
   const [errors, setErrors] = useState<Partial<Record<keyof CustomerProfile, string>>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [savingOrder, setSavingOrder] = useState(false);
+
+  const isPickup = fulfillmentType === 'pickup';
+  const effectiveDeliveryFee = isPickup ? 0 : cartSummary.deliveryFee;
+  const effectiveTotal = Math.max(0, cartSummary.subtotal - cartSummary.discount + effectiveDeliveryFee);
+
+  const handleSelectFulfillment = (next: 'delivery' | 'pickup') => {
+    setFulfillmentType(next);
+    if (next === 'pickup') {
+      setErrors((prev) => ({ ...prev, area: undefined, address: undefined }));
+    }
+  };
 
   const handleCopyNumber = async (value: string, key: string, label: string) => {
     try {
@@ -93,11 +105,13 @@ export const CheckoutPage: React.FC = () => {
     if (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) {
       next.email = 'Enter a valid email address or leave blank.';
     }
-    if (!customer.area.trim()) {
-      next.area = 'Please select your delivery area.';
-    }
-    if (!customer.address.trim() || customer.address.trim().length < 8) {
-      next.address = 'Please include house/flat number, street, and nearby landmark.';
+    if (!isPickup) {
+      if (!customer.area.trim()) {
+        next.area = 'Please select your delivery area.';
+      }
+      if (!customer.address.trim() || customer.address.trim().length < 8) {
+        next.address = 'Please include house/flat number, street, and nearby landmark.';
+      }
     }
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -116,26 +130,45 @@ export const CheckoutPage: React.FC = () => {
   const handleConfirmWhatsApp = async () => {
     if (savingOrder) return;
     if (!validate()) {
-      showToast('Please fill in your name, phone number, area, and address to continue.', 'error');
+      showToast(
+        isPickup
+          ? 'Please fill in your name and phone number to continue.'
+          : 'Please fill in your name, phone number, area, and address to continue.',
+        'error'
+      );
       return;
     }
+
+    const orderCustomer: CustomerProfile = isPickup
+      ? {
+          ...customer,
+          area: 'Self Pickup',
+          address: 'Self Pickup (G. T Road, Okara)',
+        }
+      : { ...customer };
+
+    const orderNotes = isPickup
+      ? notes.trim()
+        ? `Order Type: Self Pickup | ${notes.trim()}`
+        : 'Order Type: Self Pickup'
+      : notes;
 
     setSavingOrder(true);
     try {
       const savedOrderId = await saveOrderToFirestore({
         id: orderNumber,
-        customer: { ...customer },
+        customer: orderCustomer,
         items: cart,
         products,
         subtotal: cartSummary.subtotal,
         discount: cartSummary.discount,
         promoCode,
-        deliveryFee: cartSummary.deliveryFee,
+        deliveryFee: effectiveDeliveryFee,
         freeRaitaIncluded: cartSummary.freeRaitaIncluded,
-        total: cartSummary.total,
+        total: effectiveTotal,
         paymentMethod,
-        notes,
-        estimatedMinutes: '30-50 minutes',
+        notes: orderNotes,
+        estimatedMinutes: isPickup ? 'Self Pickup' : '30-50 minutes',
         advanceBooking: !isShopOpen,
       });
 
@@ -143,19 +176,21 @@ export const CheckoutPage: React.FC = () => {
         createCartWhatsAppMessage(
           cart,
           promoCode,
-          customer,
+          orderCustomer,
           notes,
           paymentMethod,
           savedOrderId,
-          !isShopOpen
+          !isShopOpen,
+          fulfillmentType
         )
       );
 
       placeOrder({
         id: savedOrderId,
-        customer: { ...customer },
+        customer: orderCustomer,
         paymentMethod,
-        notes,
+        notes: orderNotes,
+        fulfillmentType,
       });
 
       openWhatsAppUrl(waHref);
@@ -169,7 +204,12 @@ export const CheckoutPage: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) {
-      showToast('Please fill in your name, phone number, area, and address to continue.', 'error');
+      showToast(
+        isPickup
+          ? 'Please fill in your name and phone number to continue.'
+          : 'Please fill in your name, phone number, area, and address to continue.',
+        'error'
+      );
     }
   };
 
@@ -206,7 +246,75 @@ export const CheckoutPage: React.FC = () => {
         {/* Left: Form */}
         <div className="lg:col-span-7 space-y-6">
           <section className="p-6 sm:p-7 rounded-2xl bg-white border border-[#E6DFD3] space-y-4">
-            <h2 className="font-display text-xl font-bold text-[#0F172A]">1. Delivery Details</h2>
+            <h2 className="font-display text-xl font-bold text-[#0F172A]">
+              {isPickup ? '1. Order Type & Pickup Details' : '1. Order Type & Delivery Details'}
+            </h2>
+
+            <div
+              className="grid grid-cols-2 gap-3"
+              role="radiogroup"
+              aria-label="Order fulfillment option"
+            >
+              <button
+                type="button"
+                role="radio"
+                aria-checked={!isPickup}
+                onClick={() => handleSelectFulfillment('delivery')}
+                className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
+                  !isPickup
+                    ? 'border-[#EA580C] bg-[#FFF6EC] ring-1 ring-[#EA580C]'
+                    : 'bg-[#FBF9F5] text-[#111827] border-[#E6DFD3] hover:border-[#CBD5E1]'
+                }`}
+              >
+                <div
+                  className={`p-2 rounded-lg shrink-0 ${
+                    !isPickup
+                      ? 'bg-[#EA580C] text-white'
+                      : 'bg-white text-[#475569] border border-[#E6DFD3]'
+                  }`}
+                >
+                  <Truck className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-xs sm:text-sm font-bold text-[#0F172A] leading-tight">
+                    Home Delivery
+                  </span>
+                  <span className="block text-[11px] text-[#52525B] tabular-nums mt-0.5">
+                    {cartSummary.deliveryFee === 0 ? 'Rs. 0' : formatPrice(cartSummary.deliveryFee)}
+                  </span>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                role="radio"
+                aria-checked={isPickup}
+                onClick={() => handleSelectFulfillment('pickup')}
+                className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
+                  isPickup
+                    ? 'border-[#EA580C] bg-[#FFF6EC] ring-1 ring-[#EA580C]'
+                    : 'bg-[#FBF9F5] text-[#111827] border-[#E6DFD3] hover:border-[#CBD5E1]'
+                }`}
+              >
+                <div
+                  className={`p-2 rounded-lg shrink-0 ${
+                    isPickup
+                      ? 'bg-[#EA580C] text-white'
+                      : 'bg-white text-[#475569] border border-[#E6DFD3]'
+                  }`}
+                >
+                  <Store className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <span className="block text-xs sm:text-sm font-bold text-[#0F172A] leading-tight">
+                    Self Pickup
+                  </span>
+                  <span className="block text-[11px] text-[#15803D] font-semibold tabular-nums mt-0.5">
+                    Rs. 0
+                  </span>
+                </div>
+              </button>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -246,7 +354,7 @@ export const CheckoutPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className={`grid grid-cols-1 ${!isPickup ? 'sm:grid-cols-2' : ''} gap-4`}>
               <div>
                 <label htmlFor="chk-email" className="block text-xs font-semibold text-[#111827] mb-1.5">
                   Email (optional)
@@ -265,53 +373,57 @@ export const CheckoutPage: React.FC = () => {
                 {errors.email && <p className="text-xs text-[#C2271D] mt-1">{errors.email}</p>}
               </div>
 
-              <div>
-                <label htmlFor="chk-area" className="block text-xs font-semibold text-[#111827] mb-1.5">
-                  Delivery Area *
-                </label>
-                <select
-                  id="chk-area"
-                  autoComplete="off"
-                  value={customer.area}
-                  onChange={(e) => setCustomer({ ...customer, area: e.target.value })}
-                  className={`w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border text-sm focus:outline-none ${
-                    customer.area ? 'text-[#111827]' : 'text-[#9CA3AF]'
-                  } ${
-                    errors.area ? 'border-[#C2271D]' : 'border-[#E6DFD3] focus:border-[#0F172A]'
-                  }`}
-                >
-                  <option value="">Select delivery area</option>
-                  {DELIVERY_AREAS.map((area) => (
-                    <option key={area} value={area} className="text-[#111827]">
-                      {area}
-                    </option>
-                  ))}
-                </select>
-                {errors.area && <p className="text-xs text-[#C2271D] mt-1">{errors.area}</p>}
-              </div>
+              {!isPickup && (
+                <div>
+                  <label htmlFor="chk-area" className="block text-xs font-semibold text-[#111827] mb-1.5">
+                    Delivery Area *
+                  </label>
+                  <select
+                    id="chk-area"
+                    autoComplete="off"
+                    value={customer.area}
+                    onChange={(e) => setCustomer({ ...customer, area: e.target.value })}
+                    className={`w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border text-sm focus:outline-none ${
+                      customer.area ? 'text-[#111827]' : 'text-[#9CA3AF]'
+                    } ${
+                      errors.area ? 'border-[#C2271D]' : 'border-[#E6DFD3] focus:border-[#0F172A]'
+                    }`}
+                  >
+                    <option value="">Select delivery area</option>
+                    {DELIVERY_AREAS.map((area) => (
+                      <option key={area} value={area} className="text-[#111827]">
+                        {area}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.area && <p className="text-xs text-[#C2271D] mt-1">{errors.area}</p>}
+                </div>
+              )}
             </div>
 
-            <div>
-              <label htmlFor="chk-address" className="block text-xs font-semibold text-[#111827] mb-1.5">
-                Complete Delivery Address *
-              </label>
-              <textarea
-                id="chk-address"
-                rows={3}
-                autoComplete="off"
-                value={customer.address}
-                onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
-                placeholder="House, street, area..."
-                className={`w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border text-sm placeholder:text-[#9CA3AF] focus:outline-none resize-none ${
-                  errors.address ? 'border-[#C2271D]' : 'border-[#E6DFD3] focus:border-[#0F172A]'
-                }`}
-              />
-              {errors.address && <p className="text-xs text-[#C2271D] mt-1">{errors.address}</p>}
-            </div>
+            {!isPickup && (
+              <div>
+                <label htmlFor="chk-address" className="block text-xs font-semibold text-[#111827] mb-1.5">
+                  Complete Delivery Address *
+                </label>
+                <textarea
+                  id="chk-address"
+                  rows={3}
+                  autoComplete="off"
+                  value={customer.address}
+                  onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
+                  placeholder="House, street, area..."
+                  className={`w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border text-sm placeholder:text-[#9CA3AF] focus:outline-none resize-none ${
+                    errors.address ? 'border-[#C2271D]' : 'border-[#E6DFD3] focus:border-[#0F172A]'
+                  }`}
+                />
+                {errors.address && <p className="text-xs text-[#C2271D] mt-1">{errors.address}</p>}
+              </div>
+            )}
 
             <div>
               <label htmlFor="chk-notes" className="block text-xs font-semibold text-[#111827] mb-1.5">
-                Delivery Notes (optional)
+                {isPickup ? 'Order Notes (optional)' : 'Delivery Notes (optional)'}
               </label>
               <input
                 id="chk-notes"
@@ -319,7 +431,7 @@ export const CheckoutPage: React.FC = () => {
                 autoComplete="off"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Any delivery instructions (optional)"
+                placeholder={isPickup ? 'Any pickup instructions (optional)' : 'Any delivery instructions (optional)'}
                 className="w-full px-3.5 py-2.5 rounded-lg bg-[#FBF9F5] border border-[#E6DFD3] text-sm placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#0F172A]"
               />
             </div>
@@ -460,15 +572,16 @@ export const CheckoutPage: React.FC = () => {
           )}
 
           <div className="space-y-2 text-sm pt-3 border-t border-[#E6DFD3]">
-            {cartSummary.amountToFreeDelivery > 0 ? (
-              <p className="text-xs text-[#52525B] bg-[#F3EFE8] rounded-lg px-3 py-2 mb-2">
-                Add <strong className="text-[#0F172A] tabular-nums">{formatPrice(cartSummary.amountToFreeDelivery)}</strong> more for FREE delivery
-              </p>
-            ) : (
-              <p className="text-xs text-[#15803D] font-bold bg-[#DCFCE7]/70 rounded-lg px-3 py-2 mb-2">
-                FREE Delivery
-              </p>
-            )}
+            {!isPickup &&
+              (cartSummary.amountToFreeDelivery > 0 ? (
+                <p className="text-xs text-[#52525B] bg-[#F3EFE8] rounded-lg px-3 py-2 mb-2">
+                  Add <strong className="text-[#0F172A] tabular-nums">{formatPrice(cartSummary.amountToFreeDelivery)}</strong> more for FREE delivery
+                </p>
+              ) : (
+                <p className="text-xs text-[#15803D] font-bold bg-[#DCFCE7]/70 rounded-lg px-3 py-2 mb-2">
+                  FREE Delivery
+                </p>
+              ))}
             <div className="flex justify-between text-[#52525B]">
               <span>Subtotal</span>
               <span className="tabular-nums text-[#111827] font-medium">{formatPrice(cartSummary.subtotal)}</span>
@@ -480,18 +593,18 @@ export const CheckoutPage: React.FC = () => {
               </div>
             )}
             <div className="flex justify-between text-[#52525B]">
-              <span>Delivery</span>
+              <span>Delivery Charges{isPickup ? ' (Self Pickup)' : ''}</span>
               <span
                 className={`tabular-nums font-medium ${
-                  cartSummary.deliveryFee === 0 ? 'text-[#15803D] font-semibold' : 'text-[#111827]'
+                  effectiveDeliveryFee === 0 ? 'text-[#15803D] font-semibold' : 'text-[#111827]'
                 }`}
               >
-                {formatPrice(cartSummary.deliveryFee)}
+                {formatPrice(effectiveDeliveryFee)}
               </span>
             </div>
             <div className="pt-2.5 border-t border-[#F3EFE8] flex justify-between text-lg font-bold text-[#0F172A]">
               <span>Grand Total</span>
-              <span className="tabular-nums">{formatPrice(cartSummary.total)}</span>
+              <span className="tabular-nums">{formatPrice(effectiveTotal)}</span>
             </div>
           </div>
 

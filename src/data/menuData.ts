@@ -2546,11 +2546,18 @@ export function mergeProductWithOverride(
     serving: override.serving,
     price: override.price,
     weightOptions: mergedWeightOptions,
+    category: override.category ? override.category : product.category,
+    categoryLabel: override.categoryLabel ? override.categoryLabel : product.categoryLabel,
+    prepTime: override.prepTime ? override.prepTime : product.prepTime,
     compareAtPrice:
       override.compareAtPrice && override.compareAtPrice > 0
         ? override.compareAtPrice
         : undefined,
     description: override.description,
+    longDescription:
+      override.description && override.description !== product.description
+        ? override.description
+        : product.longDescription,
     subCategory:
       override.subCategory !== undefined
         ? override.subCategory || undefined
@@ -2562,6 +2569,45 @@ export function mergeProductWithOverride(
     image: override.image || product.image,
     inStock:
       override.inStock !== undefined ? Boolean(override.inStock) : product.inStock,
+  };
+}
+
+export function buildCustomProductFromOverride(
+  override: import('../types').ProductOverride
+): Product {
+  const category = override.category || 'ready-to-eat';
+  const categoryLabel =
+    override.categoryLabel ||
+    CATEGORIES.find((c) => c.slug === category)?.name ||
+    category;
+
+  return {
+    id: override.productId,
+    slug: override.slug || override.productId,
+    name: override.name,
+    category,
+    categoryLabel,
+    subCategory: override.subCategory || undefined,
+    price: override.price,
+    compareAtPrice:
+      override.compareAtPrice && override.compareAtPrice > 0
+        ? override.compareAtPrice
+        : undefined,
+    description: override.description,
+    longDescription: override.description,
+    image: override.image,
+    isFlagship: false,
+    badge: override.badge ? override.badge : undefined,
+    rating: 4.9,
+    reviewCount: 0,
+    prepTime: override.prepTime || '20 min',
+    serving: override.serving,
+    defaultSpice: 'Standard',
+    availableSpiceLevels: ['Standard'],
+    ingredients: [],
+    addOns: [],
+    inStock: override.inStock !== undefined ? Boolean(override.inStock) : true,
+    reviews: [],
   };
 }
 
@@ -2581,7 +2627,15 @@ export function getProductBySlug(slug: string): Product | undefined {
       (slug === 'qorma' && p.slug === 'korma') ||
       (slug === 'karahi-gosht' && p.slug === 'chicken-karahi')
   );
-  return base ? mergeProductWithOverride(base, liveOverridesMap[base.id]) : undefined;
+  if (base) {
+    const ov = liveOverridesMap[base.id];
+    if (ov?.isDeleted) return undefined;
+    return mergeProductWithOverride(base, ov);
+  }
+  const custom = Object.values(liveOverridesMap).find(
+    (ov) => ov.isCustom && !ov.isDeleted && (ov.slug === slug || ov.productId === slug)
+  );
+  return custom ? buildCustomProductFromOverride(custom) : undefined;
 }
 
 export function getProductById(id: string): Product | undefined {
@@ -2592,11 +2646,24 @@ export function getProductById(id: string): Product | undefined {
       (id === 'qorma' && p.id === 'korma') ||
       (id === 'karahi-gosht' && p.id === 'chicken-karahi')
   );
-  return base ? mergeProductWithOverride(base, liveOverridesMap[base.id]) : undefined;
+  if (base) {
+    const ov = liveOverridesMap[base.id];
+    if (ov?.isDeleted) return undefined;
+    return mergeProductWithOverride(base, ov);
+  }
+  const custom = liveOverridesMap[id];
+  if (custom && custom.isCustom && !custom.isDeleted) {
+    return buildCustomProductFromOverride(custom);
+  }
+  return undefined;
 }
 
 export function getProductsByCategory(slug: string): Product[] {
-  return PRODUCTS.filter((p) => p.category === slug).map((p) =>
+  const mergedBase = PRODUCTS.filter((p) => !liveOverridesMap[p.id]?.isDeleted).map((p) =>
     mergeProductWithOverride(p, liveOverridesMap[p.id])
   );
+  const customProducts = Object.values(liveOverridesMap)
+    .filter((ov) => ov.isCustom && !ov.isDeleted)
+    .map((ov) => buildCustomProductFromOverride(ov));
+  return [...mergedBase, ...customProducts].filter((p) => p.category === slug);
 }

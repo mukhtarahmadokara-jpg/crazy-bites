@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Heart, Plus, Check, Search, Star, SlidersHorizontal, ArrowRight, ArrowLeft, Home } from 'lucide-react';
-import { CategorySlug, Product, WeightOption } from '../types';
+import { CategoryId, Product, WeightOption } from '../types';
 import { useStore } from '../context/StoreContext';
 import { SmartImage } from '../components/SmartImage';
 import { formatOptionServing, formatPrice, isPieceOption } from '../utils/format';
 import { GROCERY_BRAND_SIZE_SUB_CATEGORIES, toSubCategorySlug } from '../data/grocerySubMenus';
 
 interface MenuPageProps {
-  initialCategory?: CategorySlug | 'all';
+  initialCategory?: CategoryId | 'all';
   initialSubCategory?: string;
 }
 
