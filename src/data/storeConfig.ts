@@ -19,8 +19,8 @@ export const STORE_CONFIG = {
   },
 
   // Digits only with country code (no +, spaces, or dashes)
-  whatsappNumber: '923090991870',
-  displayPhone: '+92 309 099 1870',
+  whatsappNumber: '923217081870',
+  displayPhone: '+92 321 708 1870',
   email: 'mukhtar.ahmad.okara@gmail.com',
 
   address: {
