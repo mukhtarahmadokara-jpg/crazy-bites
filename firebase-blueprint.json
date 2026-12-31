@@ -218,6 +218,21 @@
           "type": "boolean",
           "description": "Whether placed outside 4 PM - 12 AM opening hours."
         },
+        "status": {
+          "type": "string",
+          "description": "Current fulfillment status managed by store administrators (defaults to Pending for legacy records).",
+          "enum": [
+            "Pending",
+            "Preparing",
+            "Delivered",
+            "Cancelled"
+          ]
+        },
+        "statusUpdatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest order status change by an administrator."
+        },
         "createdAtIso": {
           "type": "string",
           "description": "ISO timestamp string captured when the customer placed the order.",
@@ -356,7 +371,7 @@
       "schema": {
         "$ref": "#/entities/CustomerOrder"
       },
-      "description": "Create-only public checkout orders containing customer PII; read, list, and delete restricted strictly to verified store administrators."
+      "description": "Public checkout orders containing customer PII; read, list, status updates, and deletes restricted strictly to verified store administrators."
     }
   }
 }

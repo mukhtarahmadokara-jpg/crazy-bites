@@ -97,11 +97,15 @@ export function buildReceiptHtml(order: PrintableOrder): string {
         </div>`
     : '';
 
+  const discountLabel =
+    order.customer.area === 'Self Pickup' && !order.promoCode
+      ? 'Take Away Discount (Ready To Eat -5%)'
+      : 'Discount';
   const discountHtml =
     order.discount > 0
       ? `
         <div class="row">
-          <span>Discount</span>
+          <span>${escapeHtml(discountLabel)}</span>
           <span>-${escapeHtml(formatPrice(order.discount))}</span>
         </div>`
       : '';

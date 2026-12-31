@@ -202,6 +202,15 @@ export interface SavedOrderItem {
   specialInstructions?: string;
 }
 
+export type OrderStatus = 'Pending' | 'Preparing' | 'Delivered' | 'Cancelled';
+
+export const ORDER_STATUSES: OrderStatus[] = [
+  'Pending',
+  'Preparing',
+  'Delivered',
+  'Cancelled',
+];
+
 export interface SavedOrder {
   id: string;
   customer: CustomerProfile;
@@ -216,6 +225,8 @@ export interface SavedOrder {
   notes?: string;
   estimatedMinutes: string;
   advanceBooking: boolean;
+  status?: OrderStatus;
+  statusUpdatedAt?: unknown;
   createdAtIso: string;
   createdAt?: unknown;
 }

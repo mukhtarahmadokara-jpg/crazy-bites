@@ -81,6 +81,15 @@ service cloud.firestore {
       ];
     }
 
+    function isValidOrderStatus(val) {
+      return val is string && val in [
+        'Pending',
+        'Preparing',
+        'Delivered',
+        'Cancelled'
+      ];
+    }
+
     function isValidCustomerMap(customer) {
       return customer is map
         && customer.keys().hasAll(['fullName', 'phone', 'email', 'area', 'address'])
@@ -137,6 +146,8 @@ service cloud.firestore {
         'notes',
         'estimatedMinutes',
         'advanceBooking',
+        'status',
+        'statusUpdatedAt',
         'createdAtIso',
         'createdAt'
       ];
@@ -155,6 +166,8 @@ service cloud.firestore {
         && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
         && data.estimatedMinutes is string && data.estimatedMinutes.size() >= 1 && data.estimatedMinutes.size() <= 60
         && data.advanceBooking is bool
+        && (!('status' in data) || isValidOrderStatus(data.status))
+        && (!('statusUpdatedAt' in data) || data.statusUpdatedAt is timestamp)
         && data.createdAtIso is string && data.createdAtIso.size() >= 10 && data.createdAtIso.size() <= 40
         && data.createdAt is timestamp;
     }
@@ -272,18 +285,27 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    // --- Customer Orders (Public create at checkout, PII read/list/delete Admin only) ---
+    // --- Customer Orders (Public create at checkout, PII read/list/status-update/delete Admin only) ---
     match /orders/{orderId} {
       allow get: if isVerifiedUser() && isValidId(orderId) && isAdmin();
       allow list: if isVerifiedUser() && isAdmin();
 
-      // Public guest checkout creation guarded by strict schema, bounds, and server timestamp
+      // Public guest checkout creation guarded by strict schema, bounds, initial status, and server timestamp
       allow create: if isValidId(orderId)
         && isValidOrder(incoming())
         && incoming().id == orderId
-        && incoming().createdAt == request.time;
+        && incoming().createdAt == request.time
+        && (!('status' in incoming()) || incoming().status == 'Pending')
+        && !('statusUpdatedAt' in incoming());
 
-      allow update: if false;
+      allow update: if isVerifiedUser()
+        && isValidId(orderId)
+        && isAdmin()
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'statusUpdatedAt'])
+        && isValidOrderStatus(incoming().status)
+        && incoming().statusUpdatedAt == request.time;
 
       allow delete: if isVerifiedUser()
         && isValidId(orderId)

@@ -4,7 +4,7 @@ import { useStore } from '../context/StoreContext';
 import { DELIVERY_AREAS } from '../data/storeConfig';
 import { getProductById } from '../data/menuData';
 import { CustomerProfile, PaymentMethod } from '../types';
-import { calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice, generateOrderId } from '../utils/format';
+import { calculateCartSummary, calculateItemUnitPrice, formatCartItemName, formatOptionPrefix, formatPrice, generateOrderId } from '../utils/format';
 import { buildWhatsAppUrl, createCartWhatsAppMessage } from '../utils/whatsapp';
 import { saveOrderToFirestore } from '../lib/orders';
 import {
@@ -56,8 +56,9 @@ export const CheckoutPage: React.FC = () => {
   const [savingOrder, setSavingOrder] = useState(false);
 
   const isPickup = fulfillmentType === 'pickup';
-  const effectiveDeliveryFee = isPickup ? 0 : cartSummary.deliveryFee;
-  const effectiveTotal = Math.max(0, cartSummary.subtotal - cartSummary.discount + effectiveDeliveryFee);
+  const checkoutSummary = calculateCartSummary(cart, promoCode, fulfillmentType);
+  const effectiveDeliveryFee = checkoutSummary.deliveryFee;
+  const effectiveTotal = checkoutSummary.total;
 
   const handleSelectFulfillment = (next: 'delivery' | 'pickup') => {
     setFulfillmentType(next);
@@ -160,11 +161,11 @@ export const CheckoutPage: React.FC = () => {
         customer: orderCustomer,
         items: cart,
         products,
-        subtotal: cartSummary.subtotal,
-        discount: cartSummary.discount,
+        subtotal: checkoutSummary.subtotal,
+        discount: checkoutSummary.discount,
         promoCode,
         deliveryFee: effectiveDeliveryFee,
-        freeRaitaIncluded: cartSummary.freeRaitaIncluded,
+        freeRaitaIncluded: checkoutSummary.freeRaitaIncluded,
         total: effectiveTotal,
         paymentMethod,
         notes: orderNotes,
@@ -584,12 +585,22 @@ export const CheckoutPage: React.FC = () => {
               ))}
             <div className="flex justify-between text-[#52525B]">
               <span>Subtotal</span>
-              <span className="tabular-nums text-[#111827] font-medium">{formatPrice(cartSummary.subtotal)}</span>
+              <span className="tabular-nums text-[#111827] font-medium">{formatPrice(checkoutSummary.subtotal)}</span>
             </div>
-            {cartSummary.discount > 0 && (
+            {checkoutSummary.promoDiscount > 0 && (
               <div className="flex justify-between text-[#15803D]">
                 <span>Discount</span>
-                <span className="tabular-nums font-medium">-{formatPrice(cartSummary.discount)}</span>
+                <span className="tabular-nums font-medium">-{formatPrice(checkoutSummary.promoDiscount)}</span>
+              </div>
+            )}
+            {isPickup && (
+              <div className="flex justify-between text-[#15803D]">
+                <span>Take Away Discount (Ready To Eat -5%)</span>
+                <span className="tabular-nums font-semibold">
+                  {checkoutSummary.takeAwayDiscount > 0
+                    ? `-${formatPrice(checkoutSummary.takeAwayDiscount)}`
+                    : formatPrice(0)}
+                </span>
               </div>
             )}
             <div className="flex justify-between text-[#52525B]">

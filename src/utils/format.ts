@@ -33,8 +33,13 @@ export function calculateItemUnitPrice(item: CartItem): number {
   return item.selectedWeight ? item.selectedWeight.price : product.price;
 }
 
-export function calculateCartSummary(items: CartItem[], promoCodeInput?: string) {
+export function calculateCartSummary(
+  items: CartItem[],
+  promoCodeInput?: string,
+  fulfillmentType: 'delivery' | 'pickup' = 'delivery'
+) {
   let subtotal = 0;
+  let readyToEatSubtotal = 0;
   let hasKarahi = false;
 
   for (const item of items) {
@@ -43,18 +48,22 @@ export function calculateCartSummary(items: CartItem[], promoCodeInput?: string)
     if (product.subCategory === 'Chicken Karahi') {
       hasKarahi = true;
     }
-    subtotal += calculateItemUnitPrice(item) * item.quantity;
+    const lineTotal = calculateItemUnitPrice(item) * item.quantity;
+    subtotal += lineTotal;
+    if (product.category === 'ready-to-eat') {
+      readyToEatSubtotal += lineTotal;
+    }
   }
 
   const normalizedCode = (promoCodeInput || '').trim().toUpperCase();
-  let discount = 0;
+  let promoDiscount = 0;
   let freeRaitaIncluded = false;
   let appliedPromoLabel: string | undefined;
   let promoError: string | undefined;
 
   if (normalizedCode) {
     if (normalizedCode === 'SPICE10') {
-      discount = Math.round(subtotal * 0.1);
+      promoDiscount = Math.round(subtotal * 0.1);
       appliedPromoLabel = STORE_CONFIG.promoCodes.SPICE10.label;
     } else if (normalizedCode === 'KARAHIFREE') {
       if (hasKarahi) {
@@ -65,7 +74,7 @@ export function calculateCartSummary(items: CartItem[], promoCodeInput?: string)
       }
     } else if (normalizedCode === 'WELCOME200') {
       if (subtotal >= STORE_CONFIG.promoCodes.WELCOME200.minSubtotal) {
-        discount = STORE_CONFIG.promoCodes.WELCOME200.value;
+        promoDiscount = STORE_CONFIG.promoCodes.WELCOME200.value;
         appliedPromoLabel = STORE_CONFIG.promoCodes.WELCOME200.label;
       } else {
         promoError = `Spend ${formatPrice(STORE_CONFIG.promoCodes.WELCOME200.minSubtotal)} or more to use WELCOME200.`;
@@ -78,8 +87,14 @@ export function calculateCartSummary(items: CartItem[], promoCodeInput?: string)
     freeRaitaIncluded = true;
   }
 
+  const takeAwayDiscount =
+    fulfillmentType === 'pickup' ? Math.round(readyToEatSubtotal * 0.05) : 0;
+  const discount = Math.min(subtotal, promoDiscount + takeAwayDiscount);
+
   const deliveryFee =
-    subtotal === 0 || subtotal >= STORE_CONFIG.delivery.freeThreshold
+    fulfillmentType === 'pickup' ||
+    subtotal === 0 ||
+    subtotal >= STORE_CONFIG.delivery.freeThreshold
       ? 0
       : STORE_CONFIG.delivery.standardFee;
 
@@ -87,6 +102,9 @@ export function calculateCartSummary(items: CartItem[], promoCodeInput?: string)
 
   return {
     subtotal,
+    readyToEatSubtotal,
+    promoDiscount,
+    takeAwayDiscount,
     discount,
     deliveryFee,
     freeRaitaIncluded,

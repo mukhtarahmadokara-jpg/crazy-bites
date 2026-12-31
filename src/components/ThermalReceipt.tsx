@@ -129,7 +129,11 @@ export const ThermalReceipt: React.FC<ThermalReceiptProps> = ({ order, onClose }
           </div>
           {order.discount > 0 && (
             <div className="receipt-row flex justify-between gap-2">
-              <span>Discount</span>
+              <span>
+                {order.customer.area === 'Self Pickup' && !order.promoCode
+                  ? 'Take Away Discount (Ready To Eat -5%)'
+                  : 'Discount'}
+              </span>
               <span>-{formatPrice(order.discount)}</span>
             </div>
           )}

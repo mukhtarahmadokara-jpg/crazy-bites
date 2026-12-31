@@ -84,10 +84,10 @@ export function createCartWhatsAppMessage(
     return createGeneralWhatsAppMessage();
   }
 
-  const summary = calculateCartSummary(items, promoCode);
+  const summary = calculateCartSummary(items, promoCode, fulfillmentType);
   const isPickup = fulfillmentType === 'pickup';
-  const effectiveDeliveryFee = isPickup ? 0 : summary.deliveryFee;
-  const effectiveTotal = Math.max(0, summary.subtotal - summary.discount + effectiveDeliveryFee);
+  const effectiveDeliveryFee = summary.deliveryFee;
+  const effectiveTotal = summary.total;
 
   const divider = '-------------------------';
   const lines = ['🛒 New Order - Chaska Bites'];
@@ -129,8 +129,15 @@ export function createCartWhatsAppMessage(
 
   lines.push(divider);
   lines.push(`Subtotal: ${formatPrice(summary.subtotal)}`);
-  if (summary.discount > 0) {
-    lines.push(`Discount${promoCode ? ` (${promoCode.toUpperCase()})` : ''}: -${formatPrice(summary.discount)}`);
+  if (summary.promoDiscount > 0) {
+    lines.push(`Discount${promoCode ? ` (${promoCode.toUpperCase()})` : ''}: -${formatPrice(summary.promoDiscount)}`);
+  }
+  if (isPickup) {
+    lines.push(
+      summary.takeAwayDiscount > 0
+        ? `Take Away Discount (Ready To Eat -5%): -${formatPrice(summary.takeAwayDiscount)}`
+        : 'Take Away Discount (Ready To Eat -5%): Rs. 0'
+    );
   }
   lines.push(
     isPickup
@@ -168,6 +175,8 @@ export function createOrderRecordWhatsAppMessage(order: OrderRecord): string {
     order.customer,
     order.notes,
     order.paymentMethod,
-    order.id
+    order.id,
+    undefined,
+    order.customer.area === 'Self Pickup' ? 'pickup' : 'delivery'
   );
 }

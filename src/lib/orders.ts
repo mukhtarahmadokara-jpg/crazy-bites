@@ -1,5 +1,6 @@
 import {
   collection,
+  deleteDoc,
   doc,
   limit,
   onSnapshot,
@@ -7,10 +8,13 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
 } from 'firebase/firestore';
 import {
   CartItem,
   CustomerProfile,
+  ORDER_STATUSES,
+  OrderStatus,
   PaymentMethod,
   Product,
   SavedOrder,
@@ -106,6 +110,7 @@ function buildFirestoreOrderPayload(input: SaveOrderInput, orderId: string): Rec
       : 'cod',
     estimatedMinutes: clampText(input.estimatedMinutes || '30-50 minutes', 60),
     advanceBooking: Boolean(input.advanceBooking),
+    status: 'Pending',
     createdAtIso: new Date().toISOString().slice(0, 40),
     createdAt: serverTimestamp(),
   };
@@ -153,6 +158,45 @@ export async function saveOrderToFirestore(input: SaveOrderInput): Promise<strin
   handleFirestoreError(lastError, OperationType.CREATE, `orders/${input.id}`);
 }
 
+export function normalizeOrderStatus(status: unknown): OrderStatus {
+  if (typeof status === 'string' && ORDER_STATUSES.includes(status as OrderStatus)) {
+    return status as OrderStatus;
+  }
+  return 'Pending';
+}
+
+export async function updateOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
+  const safeOrderId = orderId.trim();
+  const docPath = `orders/${safeOrderId}`;
+  if (!safeOrderId) {
+    throw new Error('Order ID is missing.');
+  }
+  if (!ORDER_STATUSES.includes(status)) {
+    throw new Error(`Invalid order status: ${status}`);
+  }
+  try {
+    await updateDoc(doc(db, 'orders', safeOrderId), {
+      status,
+      statusUpdatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, docPath);
+  }
+}
+
+export async function deleteOrderFromFirestore(orderId: string): Promise<void> {
+  const safeOrderId = orderId.trim();
+  const docPath = `orders/${safeOrderId}`;
+  if (!safeOrderId) {
+    throw new Error('Order ID is missing.');
+  }
+  try {
+    await deleteDoc(doc(db, 'orders', safeOrderId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, docPath);
+  }
+}
+
 export function subscribeToOrders(
   onOrders: (orders: SavedOrder[]) => void,
   onError: (error: Error) => void
@@ -170,7 +214,11 @@ export function subscribeToOrders(
       const list: SavedOrder[] = [];
       snapshot.forEach((snap) => {
         const data = snap.data() as SavedOrder;
-        list.push({ ...data, id: data.id || snap.id });
+        list.push({
+          ...data,
+          id: data.id || snap.id,
+          status: normalizeOrderStatus(data.status),
+        });
       });
       onOrders(list);
     },

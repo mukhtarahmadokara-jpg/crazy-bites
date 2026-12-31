@@ -94,6 +94,13 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="w-full bg-[#FFFDF9]">
+      {/* Top Take Away Discount Banner */}
+      <div className="w-full bg-gradient-to-r from-[#DC2626] via-[#EA580C] to-[#DC2626] border-b-4 border-[#FACC15] px-4 py-4 sm:py-5 text-center shadow-md">
+        <p className="font-sans text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white drop-shadow-sm">
+          5% Discount on Take Away
+        </p>
+      </div>
+
       {/* 1. FULL-WIDTH TOP HERO BANNER + INTRO STACK */}
       <section className="w-full bg-gradient-to-br from-[#FFFDF8] via-[#FFF7EE] to-[#FFF3E4] border-b border-[#F2E9DD]">
         <h1 className="sr-only">

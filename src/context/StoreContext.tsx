@@ -1553,10 +1553,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       notes?: string;
       fulfillmentType?: 'pickup' | 'delivery';
     }): OrderRecord => {
-      const summary = calculateCartSummary(cart, promoCode);
-      const isPickup = payload.fulfillmentType === 'pickup';
-      const deliveryFee = isPickup ? 0 : summary.deliveryFee;
-      const total = Math.max(0, summary.subtotal - summary.discount + deliveryFee);
+      const fulfillmentType = payload.fulfillmentType === 'pickup' ? 'pickup' : 'delivery';
+      const summary = calculateCartSummary(cart, promoCode, fulfillmentType);
+      const deliveryFee = summary.deliveryFee;
+      const total = summary.total;
       const order: OrderRecord = {
         id: payload.id || generateOrderId(),
         createdAt: new Date().toISOString(),
