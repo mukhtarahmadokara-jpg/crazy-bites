@@ -45,6 +45,19 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ slug }) =>
     }
   }, [product?.id]);
 
+  useEffect(() => {
+    const options = product?.weightOptions;
+    if (!options || options.length === 0) {
+      setSelectedWeight(undefined);
+      return;
+    }
+    setSelectedWeight((prev) => {
+      if (!prev) return options[0];
+      const updated = options.find((opt) => opt.id === prev.id);
+      return updated || options[0];
+    });
+  }, [product?.weightOptions]);
+
   const relatedDishes = useMemo(() => {
     if (!product) return [];
     // Show flagship dishes from the other 3 categories so every related card has a unique photo

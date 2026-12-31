@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Heart, Plus, Check, Star, ArrowRight } from 'lucide-react';
 import { Product, WeightOption } from '../types';
 import { formatPrice } from '../utils/format';
@@ -35,6 +35,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, showImage = t
   const [selectedWeight, setSelectedWeight] = useState<WeightOption | undefined>(
     product.weightOptions?.[0]
   );
+
+  useEffect(() => {
+    const options = product.weightOptions;
+    if (!options || options.length === 0) {
+      setSelectedWeight(undefined);
+      return;
+    }
+    setSelectedWeight((prev) => {
+      if (!prev) return options[0];
+      const updated = options.find((opt) => opt.id === prev.id);
+      return updated || options[0];
+    });
+  }, [product.weightOptions]);
+
   const saved = isWishlisted(product.id);
   const outOfStock = !product.inStock;
   const activePrice = selectedWeight ? selectedWeight.price : product.price;

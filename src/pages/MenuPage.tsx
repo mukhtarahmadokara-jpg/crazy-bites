@@ -17,6 +17,20 @@ const MenuDishTile: React.FC<{ product: Product }> = ({ product }) => {
   const [selectedWeight, setSelectedWeight] = useState<WeightOption | undefined>(
     product.weightOptions?.[0]
   );
+
+  useEffect(() => {
+    const options = product.weightOptions;
+    if (!options || options.length === 0) {
+      setSelectedWeight(undefined);
+      return;
+    }
+    setSelectedWeight((prev) => {
+      if (!prev) return options[0];
+      const updated = options.find((opt) => opt.id === prev.id);
+      return updated || options[0];
+    });
+  }, [product.weightOptions]);
+
   const saved = isWishlisted(product.id);
   const outOfStock = !product.inStock;
   const activePrice = selectedWeight ? selectedWeight.price : product.price;

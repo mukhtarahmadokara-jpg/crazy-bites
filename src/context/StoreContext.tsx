@@ -4,6 +4,8 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocFromServer,
+  getDocsFromServer,
   limit,
   onSnapshot,
   query,
@@ -11,7 +13,6 @@ import {
   setDoc,
   updateDoc,
   where,
-  writeBatch,
 } from 'firebase/firestore';
 import {
   CartItem,
@@ -301,18 +302,53 @@ function getSeoMeta(path: string, products: Product[]): { title: string; descrip
   }
 }
 
+const OVERRIDES_CACHE_KEY = 'cb_product_overrides_cache_v1';
+const CATEGORIES_CACHE_KEY = 'cb_catalog_categories_cache_v1';
+
+function readCachedMap<T>(key: string): Record<string, T> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? (parsed as Record<string, T>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeCachedMap<T>(key: string, map: Record<string, T>): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(map));
+  } catch {
+    // Ignore localStorage quota limits (Firestore remains the authoritative source)
+  }
+}
+
 export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentPath, setCurrentPath] = useState<string>(readHashPath);
   const currentPathRef = useRef<string>(currentPath);
   currentPathRef.current = currentPath;
   const historyRef = useRef<string[]>([]);
   const skipNextHashPushRef = useRef<boolean>(false);
-  const [overridesMap, setOverridesMap] = useState<Record<string, ProductOverride>>({});
+
+  const [overridesMap, setOverridesMap] = useState<Record<string, ProductOverride>>(() => {
+    const cached = readCachedMap<ProductOverride>(OVERRIDES_CACHE_KEY);
+    if (Object.keys(cached).length > 0) {
+      setLiveProductOverrides(cached);
+    }
+    return cached;
+  });
   const [overridesReady, setOverridesReady] = useState(false);
   const overridesMapRef = useRef<Record<string, ProductOverride>>(overridesMap);
   overridesMapRef.current = overridesMap;
 
-  const [catalogCategoriesMap, setCatalogCategoriesMap] = useState<Record<string, CatalogCategoryDoc>>({});
+  const [catalogCategoriesMap, setCatalogCategoriesMap] = useState<Record<string, CatalogCategoryDoc>>(
+    () => readCachedMap<CatalogCategoryDoc>(CATEGORIES_CACHE_KEY)
+  );
   const catalogCategoriesMapRef = useRef<Record<string, CatalogCategoryDoc>>(catalogCategoriesMap);
   catalogCategoriesMapRef.current = catalogCategoriesMap;
 
@@ -341,27 +377,40 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       where('price', '>', 0),
       limit(500)
     );
+    const applySnapshot = (
+      snapshot: { forEach: (cb: (snap: { id: string; data: () => unknown }) => void) => void; metadata: { fromCache: boolean } }
+    ) => {
+      const next: Record<string, ProductOverride> = {};
+      snapshot.forEach((snap) => {
+        const data = snap.data() as ProductOverride;
+        next[snap.id] = { ...data, productId: snap.id };
+      });
+      overridesMapRef.current = next;
+      setLiveProductOverrides(next);
+      setOverridesMap(next);
+      if (!snapshot.metadata.fromCache) {
+        writeCachedMap(OVERRIDES_CACHE_KEY, next);
+        setOverridesReady(true);
+      }
+    };
+
     const unsubscribe = onSnapshot(
       liveQuery,
       (snapshot) => {
-        const next: Record<string, ProductOverride> = {};
-        snapshot.forEach((snap) => {
-          const data = snap.data() as ProductOverride;
-          next[snap.id] = { ...data, productId: snap.id };
-        });
-        overridesMapRef.current = next;
-        setLiveProductOverrides(next);
-        setOverridesMap(next);
-        if (!snapshot.metadata.fromCache) {
-          setOverridesReady(true);
-        }
+        applySnapshot(snapshot);
       },
       (error) => {
         console.error('Could not load live product overrides:', error);
-        showToast(
-          `Could not load saved prices: ${extractReadableFirestoreError(error)}`,
-          'error'
-        );
+        void getDocsFromServer(liveQuery)
+          .then((serverSnap) => {
+            applySnapshot(serverSnap);
+          })
+          .catch(() => {
+            showToast(
+              `Could not load saved prices: ${extractReadableFirestoreError(error)}`,
+              'error'
+            );
+          });
       }
     );
     return unsubscribe;
@@ -384,6 +433,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         });
         catalogCategoriesMapRef.current = next;
         setCatalogCategoriesMap(next);
+        if (!snapshot.metadata.fromCache) {
+          writeCachedMap(CATEGORIES_CACHE_KEY, next);
+        }
       },
       (error) => {
         console.error('Could not load live catalog categories:', error);
@@ -496,77 +548,90 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     try {
       const seededEntries: Record<string, ProductOverride> = {};
-      const chunkSize = 400;
-      for (let i = 0; i < missing.length; i += chunkSize) {
-        const chunk = missing.slice(i, i + chunkSize);
-        const batch = writeBatch(db);
-        const nowIso = new Date().toISOString();
+      const nowIso = new Date().toISOString();
 
-        for (const p of chunk) {
-          const productId = p.id.trim();
-          if (!PRODUCT_LIMITS.idPattern.test(productId) || productId.length > PRODUCT_LIMITS.idMaxLength) {
-            continue;
-          }
-          const name = p.name.trim().slice(0, PRODUCT_LIMITS.nameMaxLength);
-          const serving = p.serving.trim().slice(0, PRODUCT_LIMITS.servingMaxLength);
-          const price = Math.round(Number(p.price));
-          const compareAtRaw = p.compareAtPrice !== undefined ? Math.round(Number(p.compareAtPrice)) : 0;
-          const compareAtPrice =
-            Number.isFinite(compareAtRaw) && compareAtRaw >= 0
-              ? Math.min(compareAtRaw, PRODUCT_LIMITS.priceMax)
-              : 0;
-          const description = p.description.trim().slice(0, PRODUCT_LIMITS.descriptionMaxLength);
-          const subCategory = (p.subCategory || '').trim().slice(0, PRODUCT_LIMITS.subCategoryMaxLength);
-          const badge = (
-            p.badge && (PRODUCT_BADGES as string[]).includes(p.badge) ? p.badge : ''
-          ) as ProductBadge | '';
-          const image = p.image.trim().slice(0, PRODUCT_LIMITS.imageMaxLength);
-          const inStock = Boolean(p.inStock);
-
-          const docRef = doc(db, 'productOverrides', productId);
-          batch.set(docRef, {
-            productId,
-            name,
-            serving,
-            price,
-            compareAtPrice,
-            description,
-            subCategory,
-            badge,
-            image,
-            inStock,
-            isEdited: false,
-            updatedBy: uid,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-
-          seededEntries[productId] = {
-            productId,
-            name,
-            serving,
-            price,
-            compareAtPrice,
-            description,
-            subCategory,
-            badge,
-            image,
-            inStock,
-            isEdited: false,
-            updatedBy: uid,
-            createdAt: nowIso,
-            updatedAt: nowIso,
-          };
+      for (const p of missing) {
+        const productId = p.id.trim();
+        if (!PRODUCT_LIMITS.idPattern.test(productId) || productId.length > PRODUCT_LIMITS.idMaxLength) {
+          continue;
+        }
+        const docRef = doc(db, 'productOverrides', productId);
+        // Skip if document already exists on server (never overwrite saved edits)
+        const existingSnap = await getDoc(docRef);
+        if (existingSnap.exists()) {
+          continue;
         }
 
-        await batch.commit();
+        const name = p.name.trim().slice(0, PRODUCT_LIMITS.nameMaxLength);
+        const serving = p.serving.trim().slice(0, PRODUCT_LIMITS.servingMaxLength);
+        const price = Math.round(Number(p.price));
+        const compareAtRaw = p.compareAtPrice !== undefined ? Math.round(Number(p.compareAtPrice)) : 0;
+        const compareAtPrice =
+          Number.isFinite(compareAtRaw) && compareAtRaw >= 0
+            ? Math.min(compareAtRaw, PRODUCT_LIMITS.priceMax)
+            : 0;
+        const description = p.description.trim().slice(0, PRODUCT_LIMITS.descriptionMaxLength);
+        const subCategory = (p.subCategory || '').trim().slice(0, PRODUCT_LIMITS.subCategoryMaxLength);
+        const category = p.category.trim().slice(0, PRODUCT_LIMITS.categoryMaxLength);
+        const categoryLabel = p.categoryLabel.trim().slice(0, PRODUCT_LIMITS.categoryLabelMaxLength);
+        const prepTime = (p.prepTime || '').trim().slice(0, PRODUCT_LIMITS.prepTimeMaxLength);
+        const badge = (
+          p.badge && (PRODUCT_BADGES as string[]).includes(p.badge) ? p.badge : ''
+        ) as ProductBadge | '';
+        const image = p.image.trim().slice(0, PRODUCT_LIMITS.imageMaxLength);
+        const inStock = Boolean(p.inStock);
+
+        await setDoc(docRef, {
+          productId,
+          name,
+          serving,
+          price,
+          compareAtPrice,
+          description,
+          category,
+          categoryLabel,
+          prepTime,
+          subCategory,
+          badge,
+          image,
+          inStock,
+          isEdited: false,
+          isDeleted: false,
+          updatedBy: uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+
+        seededEntries[productId] = {
+          productId,
+          name,
+          serving,
+          price,
+          compareAtPrice,
+          description,
+          category,
+          categoryLabel,
+          prepTime,
+          subCategory,
+          badge,
+          image,
+          inStock,
+          isEdited: false,
+          isDeleted: false,
+          updatedBy: uid,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
       }
 
-      // Merge seeded baselines without ever overwriting any existing override
-      const nextMap = { ...seededEntries, ...overridesMapRef.current };
-      overridesMapRef.current = nextMap;
-      setLiveProductOverrides(nextMap);
-      setOverridesMap(nextMap);
+      if (Object.keys(seededEntries).length > 0) {
+        // Merge seeded baselines without ever overwriting any existing override
+        const nextMap = { ...seededEntries, ...overridesMapRef.current };
+        overridesMapRef.current = nextMap;
+        setLiveProductOverrides(nextMap);
+        setOverridesMap(nextMap);
+        writeCachedMap(OVERRIDES_CACHE_KEY, nextMap);
+      }
 
       return { seeded: Object.keys(seededEntries).length };
     } catch (error) {
@@ -612,7 +677,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         baseProd?.categoryLabel ||
         category
       ).trim().slice(0, PRODUCT_LIMITS.categoryLabelMaxLength);
-      const prepTime = (input.prepTime || existingOv?.prepTime || baseProd?.prepTime || '20 min')
+      const prepTime = (
+        input.prepTime !== undefined
+          ? input.prepTime
+          : existingOv?.prepTime ?? baseProd?.prepTime ?? ''
+      )
         .trim()
         .slice(0, PRODUCT_LIMITS.prepTimeMaxLength);
       const isCustom = Boolean(existingOv?.isCustom);
@@ -646,6 +715,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         compareAtPrice,
         description,
         subCategory,
+        prepTime,
         badge,
         image,
         inStock,
@@ -657,9 +727,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (category) {
         updatePayload.category = category;
         updatePayload.categoryLabel = categoryLabel;
-      }
-      if (prepTime) {
-        updatePayload.prepTime = prepTime;
       }
       if (isCustom) {
         updatePayload.isCustom = true;
@@ -709,32 +776,40 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           }
         }
 
+        // Confirm saved record directly from Firestore server before reporting success
+        const verifiedSnap = await getDocFromServer(docRef);
+        if (!verifiedSnap.exists()) {
+          throw new Error('Could not verify saved product on the server. Please try again.');
+        }
+        const verifiedData = verifiedSnap.data() as ProductOverride;
         const savedOverride: ProductOverride = {
+          ...verifiedData,
           productId,
           name,
           serving,
           price,
           compareAtPrice,
           description,
-          category: category || undefined,
-          categoryLabel: categoryLabel || undefined,
-          prepTime: prepTime || undefined,
-          slug: isCustom ? slug : undefined,
+          category: category || verifiedData.category,
+          categoryLabel: categoryLabel || verifiedData.categoryLabel,
+          prepTime,
+          slug: isCustom ? slug : verifiedData.slug,
           subCategory,
           badge,
           image,
           inStock,
           isEdited: true,
-          isCustom,
+          isCustom: Boolean(isCustom || verifiedData.isCustom),
           isDeleted: false,
           updatedBy: uid,
-          createdAt: existsInDb && existingCreatedAt ? existingCreatedAt : new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
+          createdAt: verifiedData.createdAt ?? (existsInDb && existingCreatedAt ? existingCreatedAt : new Date().toISOString()),
+          updatedAt: verifiedData.updatedAt ?? new Date().toISOString(),
         };
         const nextMap = { ...overridesMapRef.current, [productId]: savedOverride };
         overridesMapRef.current = nextMap;
         setLiveProductOverrides(nextMap);
         setOverridesMap(nextMap);
+        writeCachedMap(OVERRIDES_CACHE_KEY, nextMap);
 
         showToast('Saved successfully');
       } catch (error) {
@@ -865,6 +940,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         overridesMapRef.current = nextMap;
         setLiveProductOverrides(nextMap);
         setOverridesMap(nextMap);
+        writeCachedMap(OVERRIDES_CACHE_KEY, nextMap);
         showToast('Saved successfully');
         return productId;
       } catch (error) {
@@ -900,6 +976,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           overridesMapRef.current = nextMap;
           setLiveProductOverrides(nextMap);
           setOverridesMap(nextMap);
+          writeCachedMap(OVERRIDES_CACHE_KEY, nextMap);
         } else {
           const fallbackName = (existingOv?.name || baseProd?.name || productId).slice(
             0,
@@ -959,6 +1036,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           overridesMapRef.current = nextMap;
           setLiveProductOverrides(nextMap);
           setOverridesMap(nextMap);
+          writeCachedMap(OVERRIDES_CACHE_KEY, nextMap);
         }
         showToast('Product deleted', 'info');
       } catch (error) {
@@ -988,6 +1066,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         overridesMapRef.current = nextMap;
         setLiveProductOverrides(nextMap);
         setOverridesMap(nextMap);
+        writeCachedMap(OVERRIDES_CACHE_KEY, nextMap);
         showToast('Restored product to default details', 'info');
       } catch (error) {
         const readable = extractReadableFirestoreError(error);
@@ -1121,6 +1200,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const nextMap = { ...catalogCategoriesMapRef.current, [slug]: savedDoc };
         catalogCategoriesMapRef.current = nextMap;
         setCatalogCategoriesMap(nextMap);
+        writeCachedMap(CATEGORIES_CACHE_KEY, nextMap);
 
         showToast('Saved successfully');
         return slug;
@@ -1156,6 +1236,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           delete nextMap[slug];
           catalogCategoriesMapRef.current = nextMap;
           setCatalogCategoriesMap(nextMap);
+          writeCachedMap(CATEGORIES_CACHE_KEY, nextMap);
         } else {
           const baseIdx = BASE_CATEGORIES.findIndex((c) => c.slug === slug);
           const payload = {
@@ -1188,6 +1269,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           const nextMap = { ...catalogCategoriesMapRef.current, [slug]: savedDoc };
           catalogCategoriesMapRef.current = nextMap;
           setCatalogCategoriesMap(nextMap);
+          writeCachedMap(CATEGORIES_CACHE_KEY, nextMap);
         }
         showToast('Category deleted', 'info');
       } catch (error) {

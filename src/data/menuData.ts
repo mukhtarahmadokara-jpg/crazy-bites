@@ -2540,22 +2540,27 @@ export function mergeProductWithOverride(
     });
   }
 
+  const servingChanged =
+    Boolean(override.serving) && override.serving !== product.serving;
+
   return {
     ...product,
     name: override.name,
     serving: override.serving,
+    sizeLabel: servingChanged ? undefined : product.sizeLabel,
     price: override.price,
     weightOptions: mergedWeightOptions,
     category: override.category ? override.category : product.category,
     categoryLabel: override.categoryLabel ? override.categoryLabel : product.categoryLabel,
-    prepTime: override.prepTime ? override.prepTime : product.prepTime,
+    prepTime: override.prepTime !== undefined ? override.prepTime : product.prepTime,
     compareAtPrice:
       override.compareAtPrice && override.compareAtPrice > 0
         ? override.compareAtPrice
         : undefined,
     description: override.description,
     longDescription:
-      override.description && override.description !== product.description
+      override.description &&
+      (override.isEdited || override.description !== product.description)
         ? override.description
         : product.longDescription,
     subCategory:

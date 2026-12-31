@@ -1331,7 +1331,16 @@ export const AdminPage: React.FC = () => {
               </div>
 
               {/* Product Management Grid */}
-              {filteredProducts.length === 0 ? (
+              {!overridesReady && Object.keys(overridesMap).length === 0 ? (
+                <div className="py-16 text-center bg-white rounded-2xl border border-[#EFE7DC]">
+                  <p className="font-display text-xl font-bold text-[#0F172A] mb-1">
+                    Loading saved products...
+                  </p>
+                  <p className="text-sm text-[#52525B]">
+                    Fetching latest saved prices and details from the database.
+                  </p>
+                </div>
+              ) : filteredProducts.length === 0 ? (
                 <div className="py-16 text-center bg-white rounded-2xl border border-[#EFE7DC]">
                   <p className="font-display text-xl font-bold text-[#0F172A] mb-1">
                     No matching products
