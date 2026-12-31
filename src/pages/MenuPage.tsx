@@ -862,7 +862,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
                     onClick={() => handleSubCategorySelect(sub)}
                     className="inline-flex items-center gap-1 text-xs font-bold text-[#EA580C] hover:text-[#DC2626] cursor-pointer whitespace-nowrap"
                   >
-                    View Sub-Menus
+                    {subItems.some((p) => Boolean(p.menuGroup)) ? 'View Sub-Menus' : `View All ${sub}`}
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>

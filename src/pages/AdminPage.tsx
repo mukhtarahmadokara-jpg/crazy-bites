@@ -126,6 +126,7 @@ export const AdminPage: React.FC = () => {
   const [printOrder, setPrintOrder] = useState<SavedOrder | null>(null);
   const [busyOrderId, setBusyOrderId] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<'all' | CategoryId>('all');
+  const [selectedSubCategory, setSelectedSubCategory] = useState<'all' | string>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Product Add/Edit Modal State
@@ -270,10 +271,30 @@ export const AdminPage: React.FC = () => {
     (ov) => ov.isEdited !== false && !ov.isDeleted
   ).length;
 
+  const selectedCategoryInfo = useMemo(
+    () =>
+      selectedCategory === 'all'
+        ? undefined
+        : categories.find((c) => c.slug === selectedCategory),
+    [categories, selectedCategory]
+  );
+
+  const selectedCategorySubCategories = useMemo(
+    () => selectedCategoryInfo?.subCategories || [],
+    [selectedCategoryInfo]
+  );
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return products.filter((p) => {
       if (selectedCategory !== 'all' && p.category !== selectedCategory) return false;
+      if (
+        selectedCategory !== 'all' &&
+        selectedSubCategory !== 'all' &&
+        p.subCategory !== selectedSubCategory
+      ) {
+        return false;
+      }
       if (!q) return true;
       return (
         p.name.toLowerCase().includes(q) ||
@@ -282,7 +303,7 @@ export const AdminPage: React.FC = () => {
         (p.subCategory || '').toLowerCase().includes(q)
       );
     });
-  }, [products, selectedCategory, searchQuery]);
+  }, [products, selectedCategory, selectedSubCategory, searchQuery]);
 
   const openAddProduct = () => {
     const defaultCategory =
@@ -298,7 +319,10 @@ export const AdminPage: React.FC = () => {
       price: '',
       compareAtPrice: '',
       category: defaultCategory,
-      subCategory: '',
+      subCategory:
+        selectedCategory !== 'all' && selectedSubCategory !== 'all'
+          ? selectedSubCategory
+          : '',
       prepTime: '20 min',
       badge: '',
       description: '',
@@ -1159,12 +1183,29 @@ export const AdminPage: React.FC = () => {
                                   </div>
                                 );
                               }
+                              const subItemCount = products.filter(
+                                (p) => p.category === cat.slug && p.subCategory === sub
+                              ).length;
                               return (
                                 <span
                                   key={sub}
                                   className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-[#F8F5F0] border border-[#EFE7DC] text-xs font-semibold text-[#0F172A]"
                                 >
-                                  <span>{sub}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedCategory(cat.slug);
+                                      setSelectedSubCategory(sub);
+                                      setAdminTab('products');
+                                    }}
+                                    title={`View ${sub} items`}
+                                    className="inline-flex items-center gap-1 hover:text-[#EA580C] transition-colors cursor-pointer"
+                                  >
+                                    <span>{sub}</span>
+                                    <span className="text-[11px] font-bold text-[#64748B] tabular-nums">
+                                      ({subItemCount})
+                                    </span>
+                                  </button>
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -1283,7 +1324,10 @@ export const AdminPage: React.FC = () => {
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
                   <button
                     type="button"
-                    onClick={() => setSelectedCategory('all')}
+                    onClick={() => {
+                      setSelectedCategory('all');
+                      setSelectedSubCategory('all');
+                    }}
                     className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       selectedCategory === 'all'
                         ? 'bg-[#0F172A] text-white'
@@ -1296,7 +1340,10 @@ export const AdminPage: React.FC = () => {
                     <button
                       key={cat.slug}
                       type="button"
-                      onClick={() => setSelectedCategory(cat.slug)}
+                      onClick={() => {
+                        setSelectedCategory(cat.slug);
+                        setSelectedSubCategory('all');
+                      }}
                       className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                         selectedCategory === cat.slug
                           ? 'bg-[#0F172A] text-white'
@@ -1329,6 +1376,44 @@ export const AdminPage: React.FC = () => {
                   </button>
                 </div>
               </div>
+
+              {selectedCategory !== 'all' && selectedCategorySubCategories.length > 0 && (
+                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                  <span className="text-xs font-semibold text-[#64748B] shrink-0 mr-0.5">
+                    Sub-Category:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSubCategory('all')}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      selectedSubCategory === 'all'
+                        ? 'bg-[#EA580C] text-white'
+                        : 'bg-[#FFF6EC] text-[#334155] hover:bg-[#FFEDD5]'
+                    }`}
+                  >
+                    All ({products.filter((p) => p.category === selectedCategory).length})
+                  </button>
+                  {selectedCategorySubCategories.map((sub) => {
+                    const count = products.filter(
+                      (p) => p.category === selectedCategory && p.subCategory === sub
+                    ).length;
+                    return (
+                      <button
+                        key={sub}
+                        type="button"
+                        onClick={() => setSelectedSubCategory(sub)}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                          selectedSubCategory === sub
+                            ? 'bg-[#EA580C] text-white'
+                            : 'bg-[#FFF6EC] text-[#334155] hover:bg-[#FFEDD5]'
+                        }`}
+                      >
+                        {sub} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               {/* Product Management Grid */}
               {!overridesReady && Object.keys(overridesMap).length === 0 ? (
