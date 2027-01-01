@@ -30,7 +30,7 @@ import {
   WeightOption,
 } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { buildCartKey, calculateCartSummary, formatCartItemName, generateOrderId } from '../utils/format';
+import { buildCartKey, calculateCartSummary, formatCartItemName, generateOrderId, sortJuicesBySize } from '../utils/format';
 import {
   CATEGORIES as BASE_CATEGORIES,
   PRODUCTS as BASE_PRODUCTS,
@@ -474,9 +474,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const customProducts = Object.values(overridesMap)
       .filter((ov) => ov.isCustom && !ov.isDeleted)
       .map((ov) => buildCustomProductFromOverride(ov));
-    return filterActiveProducts([...mergedBase, ...customProducts]).filter(
+    const active = filterActiveProducts([...mergedBase, ...customProducts]).filter(
       (p) => !deletedCategorySlugs.has(p.category)
     );
+    return sortJuicesBySize(active);
   }, [overridesMap, deletedCategorySlugs]);
 
   const products = useMemo<Product[]>(() => {

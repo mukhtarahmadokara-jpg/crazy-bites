@@ -129,3 +129,45 @@ export function generateOrderId(): string {
   const num = Math.floor(1000 + Math.random() * 9000);
   return `CB-${num}`;
 }
+
+export function parseDrinkVolumeMl(text: string): number {
+  const value = (text || '').toLowerCase();
+  const litreMatch = value.match(/(\d+(?:\.\d+)?)\s*(?:litres?|liters?|l)\b/);
+  if (litreMatch) {
+    return Math.round(parseFloat(litreMatch[1]) * 1000);
+  }
+  const mlMatch = value.match(/(\d+(?:\.\d+)?)\s*ml\b/);
+  if (mlMatch) {
+    return Math.round(parseFloat(mlMatch[1]));
+  }
+  return 0;
+}
+
+export function sortJuicesBySize<
+  T extends { category: string; subCategory?: string; serving: string; name: string },
+>(items: T[]): T[] {
+  const juiceIndices: number[] = [];
+  const juices: { item: T; originalIndex: number; volume: number }[] = [];
+
+  items.forEach((item, idx) => {
+    if (item.category === 'cold-drinks-juices' && item.subCategory === 'Juices') {
+      juiceIndices.push(idx);
+      const vol = parseDrinkVolumeMl(item.serving) || parseDrinkVolumeMl(item.name);
+      juices.push({ item, originalIndex: idx, volume: vol });
+    }
+  });
+
+  if (juices.length <= 1) return items;
+
+  juices.sort((a, b) => {
+    if (b.volume !== a.volume) return b.volume - a.volume;
+    return a.originalIndex - b.originalIndex;
+  });
+
+  const result = [...items];
+  juiceIndices.forEach((targetIdx, i) => {
+    result[targetIdx] = juices[i].item;
+  });
+  return result;
+}
+

@@ -3,7 +3,7 @@ import { Heart, Plus, Check, Search, Star, SlidersHorizontal, ArrowRight, ArrowL
 import { CategoryId, Product, WeightOption } from '../types';
 import { useStore } from '../context/StoreContext';
 import { SmartImage } from '../components/SmartImage';
-import { formatOptionServing, formatPrice, isPieceOption } from '../utils/format';
+import { formatOptionServing, formatPrice, isPieceOption, parseDrinkVolumeMl } from '../utils/format';
 import { GROCERY_BRAND_SIZE_SUB_CATEGORIES, toSubCategorySlug } from '../data/grocerySubMenus';
 
 interface MenuPageProps {
@@ -320,19 +320,26 @@ export const MenuPage: React.FC<MenuPageProps> = ({
     [subCategoryProducts]
   );
 
+  const isJuicesSubCategory =
+    initialCategory === 'cold-drinks-juices' && subCategory === 'Juices';
+
   const availableSizes = useMemo(() => {
     if (subCategoryProducts.length === 0) return [];
     const seen = new Set<string>();
     const sizes: string[] = [];
     subCategoryProducts.forEach((p) => {
       if (menuGroupFilter !== 'All' && p.menuGroup !== menuGroupFilter) return;
-      if (p.sizeLabel && !seen.has(p.sizeLabel)) {
-        seen.add(p.sizeLabel);
-        sizes.push(p.sizeLabel);
+      const label = isJuicesSubCategory ? p.sizeLabel || p.serving : p.sizeLabel;
+      if (label && !seen.has(label)) {
+        seen.add(label);
+        sizes.push(label);
       }
     });
+    if (isJuicesSubCategory && sizes.length > 1) {
+      sizes.sort((a, b) => parseDrinkVolumeMl(b) - parseDrinkVolumeMl(a));
+    }
     return sizes.length > 1 ? sizes : [];
-  }, [subCategoryProducts, menuGroupFilter]);
+  }, [subCategoryProducts, menuGroupFilter, isJuicesSubCategory]);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -340,7 +347,10 @@ export const MenuPage: React.FC<MenuPageProps> = ({
       if (initialCategory !== 'all' && p.category !== initialCategory) return false;
       if (subCategory !== 'All' && p.subCategory !== subCategory) return false;
       if (menuGroupFilter !== 'All' && p.menuGroup !== menuGroupFilter) return false;
-      if (sizeFilter !== 'All' && p.sizeLabel !== sizeFilter) return false;
+      if (sizeFilter !== 'All') {
+        const itemSize = isJuicesSubCategory ? p.sizeLabel || p.serving : p.sizeLabel;
+        if (itemSize !== sizeFilter) return false;
+      }
       if (
         q &&
         !(
