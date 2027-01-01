@@ -12,13 +12,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: [
-          'favicon.ico',
-          'apple-touch-icon.png',
-          'pwa-192x192.png',
-          'pwa-512x512.png',
-          'pwa-maskable-512x512.png',
-        ],
+        includeAssets: [],
         manifest: {
           id: '/',
           name: 'Chaska Bites',
@@ -26,7 +20,7 @@ export default defineConfig(() => {
           description:
             'Order fresh burgers, biryani, karahi, frozen foods, bakery items, cold drinks & juices online from Chaska Bites Okara.',
           theme_color: '#C2271D',
-          background_color: '#F7F3E8',
+          background_color: '#FFF9E6',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
@@ -54,6 +48,7 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          globIgnores: ['**/assets/aistudio/**', '**/node_modules/**', '**/chaska_app_icon_user.png'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           navigateFallbackDenylist: [/^\/api/],
           runtimeCaching: [
