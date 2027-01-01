@@ -3695,6 +3695,7 @@ export function mergeProductWithOverride(
     image: override.image || product.image,
     inStock:
       override.inStock !== undefined ? Boolean(override.inStock) : product.inStock,
+    isOffline: Boolean(override.isOffline),
   };
 }
 
@@ -3733,6 +3734,7 @@ export function buildCustomProductFromOverride(
     ingredients: [],
     addOns: [],
     inStock: override.inStock !== undefined ? Boolean(override.inStock) : true,
+    isOffline: Boolean(override.isOffline),
     reviews: [],
   };
 }

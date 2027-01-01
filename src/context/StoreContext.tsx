@@ -63,6 +63,7 @@ export interface ProductOverrideInput {
   badge?: ProductBadge | '';
   image: string;
   inStock?: boolean;
+  isOffline?: boolean;
 }
 
 export interface NewProductInput {
@@ -77,6 +78,7 @@ export interface NewProductInput {
   badge?: ProductBadge | '';
   image: string;
   inStock?: boolean;
+  isOffline?: boolean;
   prepTime?: string;
 }
 
@@ -90,6 +92,7 @@ export interface CategoryInput {
   subCategories: string[];
   sortOrder?: number;
   isCustom?: boolean;
+  isOffline?: boolean;
 }
 
 interface ToastState {
@@ -105,6 +108,8 @@ interface StoreContextValue {
 
   products: Product[];
   categories: CategoryInfo[];
+  adminProducts: Product[];
+  adminCategories: CategoryInfo[];
   overridesMap: Record<string, ProductOverride>;
   overridesReady: boolean;
   catalogCategoriesMap: Record<string, CatalogCategoryDoc>;
@@ -113,10 +118,12 @@ interface StoreContextValue {
   getProductBySlug: (slug: string) => Product | undefined;
   ensureActiveProductsSeeded: () => Promise<{ seeded: number; error?: string }>;
   saveProductOverride: (input: ProductOverrideInput) => Promise<void>;
+  setProductOffline: (productId: string, isOffline: boolean) => Promise<void>;
   addProduct: (input: NewProductInput) => Promise<string>;
   deleteProduct: (productId: string) => Promise<void>;
   resetProductOverride: (productId: string) => Promise<void>;
   saveCategory: (input: CategoryInput) => Promise<string>;
+  setCategoryOffline: (slug: string, isOffline: boolean) => Promise<void>;
   deleteCategory: (slug: string) => Promise<void>;
   restoreCategory: (slug: string) => Promise<void>;
   renameSubCategory: (categorySlug: string, oldName: string, newName: string) => Promise<void>;
@@ -452,7 +459,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return set;
   }, [catalogCategoriesMap]);
 
-  const products = useMemo<Product[]>(() => {
+  const offlineCategorySlugs = useMemo(() => {
+    const set = new Set<string>();
+    Object.values(catalogCategoriesMap).forEach((cat) => {
+      if (cat.isOffline && !cat.isDeleted) set.add(cat.slug);
+    });
+    return set;
+  }, [catalogCategoriesMap]);
+
+  const adminProducts = useMemo<Product[]>(() => {
     const mergedBase = BASE_PRODUCTS.filter((p) => !overridesMap[p.id]?.isDeleted).map((p) =>
       mergeProductWithOverride(p, overridesMap[p.id])
     );
@@ -464,13 +479,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     );
   }, [overridesMap, deletedCategorySlugs]);
 
-  const categories = useMemo<CategoryInfo[]>(() => {
+  const products = useMemo<Product[]>(() => {
+    return adminProducts.filter(
+      (p) => !p.isOffline && !offlineCategorySlugs.has(p.category)
+    );
+  }, [adminProducts, offlineCategorySlugs]);
+
+  const adminCategories = useMemo<CategoryInfo[]>(() => {
     const mergedBase: CategoryInfo[] = [];
     BASE_CATEGORIES.forEach((cat, idx) => {
       const ov = catalogCategoriesMap[cat.slug];
       if (ov?.isDeleted) return;
       const comingSoon = isCategoryComingSoon(cat.slug);
-      const catItems = products.filter((p) => p.category === cat.slug);
+      const catItems = adminProducts.filter((p) => p.category === cat.slug);
       mergedBase.push({
         ...cat,
         name: ov?.name ?? cat.name,
@@ -480,6 +501,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         image: ov?.image ?? cat.image,
         subCategories: ov?.subCategories ?? cat.subCategories ?? [],
         comingSoon,
+        isOffline: Boolean(ov?.isOffline),
         itemCount: comingSoon ? 0 : catItems.length,
         startingPrice:
           catItems.length > 0 ? Math.min(...catItems.map((p) => p.price)) : cat.startingPrice,
@@ -492,7 +514,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       .filter((ov) => ov.isCustom && !ov.isDeleted)
       .map((ov) => {
         const comingSoon = isCategoryComingSoon(ov.slug);
-        const catItems = products.filter((p) => p.category === ov.slug);
+        const catItems = adminProducts.filter((p) => p.category === ov.slug);
         return {
           slug: ov.slug,
           name: ov.name,
@@ -502,6 +524,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           image: ov.image,
           subCategories: ov.subCategories || [],
           comingSoon,
+          isOffline: Boolean(ov.isOffline),
           itemCount: comingSoon ? 0 : catItems.length,
           startingPrice: catItems.length > 0 ? Math.min(...catItems.map((p) => p.price)) : 0,
           isCustom: true,
@@ -512,7 +535,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return [...mergedBase, ...customCats].sort(
       (a, b) => (a.sortOrder ?? 100) - (b.sortOrder ?? 100)
     );
-  }, [catalogCategoriesMap, products]);
+  }, [catalogCategoriesMap, adminProducts]);
+
+  const categories = useMemo<CategoryInfo[]>(() => {
+    return adminCategories
+      .filter((cat) => !cat.isOffline)
+      .map((cat) => {
+        const visibleItems = products.filter((p) => p.category === cat.slug);
+        return {
+          ...cat,
+          itemCount: cat.comingSoon ? 0 : visibleItems.length,
+          startingPrice:
+            visibleItems.length > 0
+              ? Math.min(...visibleItems.map((p) => p.price))
+              : cat.startingPrice,
+        };
+      });
+  }, [adminCategories, products]);
 
   const deletedBaseCategories = useMemo<CategoryInfo[]>(
     () => BASE_CATEGORIES.filter((cat) => catalogCategoriesMap[cat.slug]?.isDeleted),
@@ -706,6 +745,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         throw new Error('Please upload a valid photo or enter a valid image URL/path.');
       }
 
+      const existingOverrideForOffline = overridesMapRef.current[productId];
+      const isOffline =
+        input.isOffline !== undefined
+          ? Boolean(input.isOffline)
+          : Boolean(existingOverrideForOffline?.isOffline);
+
       const docPath = `productOverrides/${productId}`;
       const docRef = doc(db, 'productOverrides', productId);
       const updatePayload: Record<string, unknown> = {
@@ -721,6 +766,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         inStock,
         isEdited: true,
         isDeleted: false,
+        isOffline,
         updatedBy: uid,
         updatedAt: serverTimestamp(),
       };
@@ -801,6 +847,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           isEdited: true,
           isCustom: Boolean(isCustom || verifiedData.isCustom),
           isDeleted: false,
+          isOffline,
           updatedBy: uid,
           createdAt: verifiedData.createdAt ?? (existsInDb && existingCreatedAt ? existingCreatedAt : new Date().toISOString()),
           updatedAt: verifiedData.updatedAt ?? new Date().toISOString(),
@@ -1147,6 +1194,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             ? Boolean(existingDoc.isCustom)
             : baseCatIdx < 0;
 
+      const isOffline =
+        input.isOffline !== undefined
+          ? Boolean(input.isOffline)
+          : Boolean(existingDoc?.isOffline);
+
       const docPath = `catalogCategories/${slug}`;
       const docRef = doc(db, 'catalogCategories', slug);
       const updatePayload = {
@@ -1159,6 +1211,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         sortOrder,
         isCustom,
         isDeleted: false,
+        isOffline,
         updatedBy: uid,
         updatedAt: serverTimestamp(),
       };
@@ -1193,6 +1246,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           sortOrder,
           isCustom,
           isDeleted: false,
+          isOffline,
           updatedBy: uid,
           createdAt: existingCreatedAt,
           updatedAt: nowIso,
@@ -1204,6 +1258,193 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
         showToast('Saved successfully');
         return slug;
+      } catch (error) {
+        const readable = extractReadableFirestoreError(error);
+        try {
+          handleFirestoreError(error, op, docPath);
+        } catch {
+          // Structured diagnostics already logged
+        }
+        throw new Error(readable);
+      }
+    },
+    [showToast]
+  );
+
+  const setProductOffline = useCallback(
+    async (productId: string, isOffline: boolean) => {
+      const uid = auth.currentUser?.uid;
+      if (!uid) {
+        throw new Error('Please sign in with the admin Google account first.');
+      }
+      const cleanId = productId.trim();
+      if (!PRODUCT_LIMITS.idPattern.test(cleanId) || cleanId.length > PRODUCT_LIMITS.idMaxLength) {
+        throw new Error('Invalid product ID.');
+      }
+
+      const docPath = `productOverrides/${cleanId}`;
+      const docRef = doc(db, 'productOverrides', cleanId);
+      let op: OperationType = OperationType.UPDATE;
+
+      try {
+        const existingSnap = await getDoc(docRef);
+        const nowIso = new Date().toISOString();
+
+        if (existingSnap.exists()) {
+          op = OperationType.UPDATE;
+          await updateDoc(docRef, {
+            isOffline: Boolean(isOffline),
+            updatedBy: uid,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          const baseProduct = BASE_PRODUCTS.find((p) => p.id === cleanId);
+          if (!baseProduct) {
+            throw new Error('Product not found.');
+          }
+          op = OperationType.CREATE;
+          const compareAtRaw =
+            baseProduct.compareAtPrice !== undefined ? Math.round(Number(baseProduct.compareAtPrice)) : 0;
+          const compareAtPrice =
+            Number.isFinite(compareAtRaw) && compareAtRaw >= 0
+              ? Math.min(compareAtRaw, PRODUCT_LIMITS.priceMax)
+              : 0;
+          const badge =
+            baseProduct.badge && PRODUCT_BADGES.includes(baseProduct.badge) ? baseProduct.badge : '';
+          await setDoc(docRef, {
+            productId: cleanId,
+            name: baseProduct.name.trim().slice(0, PRODUCT_LIMITS.nameMaxLength),
+            serving: baseProduct.serving.trim().slice(0, PRODUCT_LIMITS.servingMaxLength),
+            price: Math.max(1, Math.min(PRODUCT_LIMITS.priceMax, Math.round(Number(baseProduct.price)))),
+            compareAtPrice,
+            description: baseProduct.description.trim().slice(0, PRODUCT_LIMITS.descriptionMaxLength),
+            category: baseProduct.category.trim().slice(0, PRODUCT_LIMITS.categoryMaxLength),
+            categoryLabel: baseProduct.categoryLabel.trim().slice(0, PRODUCT_LIMITS.categoryLabelMaxLength),
+            subCategory: (baseProduct.subCategory || '').trim().slice(0, PRODUCT_LIMITS.subCategoryMaxLength),
+            prepTime: (baseProduct.prepTime || '').trim().slice(0, PRODUCT_LIMITS.prepTimeMaxLength),
+            badge,
+            image: baseProduct.image.trim(),
+            inStock: Boolean(baseProduct.inStock),
+            isEdited: false,
+            isDeleted: false,
+            isOffline: Boolean(isOffline),
+            updatedBy: uid,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+
+        const verifiedSnap = await getDocFromServer(docRef);
+        if (!verifiedSnap.exists()) {
+          throw new Error('Could not verify saved status on the server. Please try again.');
+        }
+        const verifiedData = verifiedSnap.data() as ProductOverride;
+        const savedOverride: ProductOverride = {
+          ...verifiedData,
+          productId: cleanId,
+          isOffline: Boolean(isOffline),
+          updatedBy: uid,
+          createdAt: verifiedData.createdAt ?? nowIso,
+          updatedAt: verifiedData.updatedAt ?? nowIso,
+        };
+        const nextMap = { ...overridesMapRef.current, [cleanId]: savedOverride };
+        overridesMapRef.current = nextMap;
+        setLiveProductOverrides(nextMap);
+        setOverridesMap(nextMap);
+        writeCachedMap(OVERRIDES_CACHE_KEY, nextMap);
+
+        showToast(
+          isOffline
+            ? 'Product is now Offline (hidden from customers)'
+            : 'Product is now Online (visible to customers)'
+        );
+      } catch (error) {
+        const readable = extractReadableFirestoreError(error);
+        try {
+          handleFirestoreError(error, op, docPath);
+        } catch {
+          // Structured diagnostics already logged
+        }
+        throw new Error(readable);
+      }
+    },
+    [showToast]
+  );
+
+  const setCategoryOffline = useCallback(
+    async (slug: string, isOffline: boolean) => {
+      const uid = auth.currentUser?.uid;
+      if (!uid) {
+        throw new Error('Please sign in with the admin Google account first.');
+      }
+      const cleanSlug = slug.trim();
+      if (!PRODUCT_LIMITS.idPattern.test(cleanSlug) || cleanSlug.length > PRODUCT_LIMITS.idMaxLength) {
+        throw new Error('Invalid category slug.');
+      }
+
+      const docPath = `catalogCategories/${cleanSlug}`;
+      const docRef = doc(db, 'catalogCategories', cleanSlug);
+      let op: OperationType = OperationType.UPDATE;
+
+      try {
+        const existingSnap = await getDoc(docRef);
+        const nowIso = new Date().toISOString();
+
+        if (existingSnap.exists()) {
+          op = OperationType.UPDATE;
+          await updateDoc(docRef, {
+            isOffline: Boolean(isOffline),
+            updatedBy: uid,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          const baseIdx = BASE_CATEGORIES.findIndex((c) => c.slug === cleanSlug);
+          const baseCat = baseIdx >= 0 ? BASE_CATEGORIES[baseIdx] : undefined;
+          if (!baseCat) {
+            throw new Error('Category not found.');
+          }
+          op = OperationType.CREATE;
+          await setDoc(docRef, {
+            slug: cleanSlug,
+            name: baseCat.name.trim().slice(0, PRODUCT_LIMITS.categoryLabelMaxLength),
+            shortName: baseCat.shortName.trim().slice(0, 60),
+            tagline: (baseCat.tagline || '').trim().slice(0, PRODUCT_LIMITS.taglineMaxLength),
+            description: (baseCat.description || '').trim().slice(0, PRODUCT_LIMITS.descriptionMaxLength),
+            image: baseCat.image.trim(),
+            subCategories: (baseCat.subCategories || []).slice(0, PRODUCT_LIMITS.maxSubCategories),
+            sortOrder: (baseIdx + 1) * 10,
+            isCustom: false,
+            isDeleted: false,
+            isOffline: Boolean(isOffline),
+            updatedBy: uid,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+
+        const verifiedSnap = await getDocFromServer(docRef);
+        if (!verifiedSnap.exists()) {
+          throw new Error('Could not verify saved status on the server. Please try again.');
+        }
+        const verifiedData = verifiedSnap.data() as CatalogCategoryDoc;
+        const savedDoc: CatalogCategoryDoc = {
+          ...verifiedData,
+          slug: cleanSlug,
+          isOffline: Boolean(isOffline),
+          updatedBy: uid,
+          createdAt: verifiedData.createdAt ?? nowIso,
+          updatedAt: verifiedData.updatedAt ?? nowIso,
+        };
+        const nextMap = { ...catalogCategoriesMapRef.current, [cleanSlug]: savedDoc };
+        catalogCategoriesMapRef.current = nextMap;
+        setCatalogCategoriesMap(nextMap);
+        writeCachedMap(CATEGORIES_CACHE_KEY, nextMap);
+
+        showToast(
+          isOffline
+            ? 'Category is now Offline (hidden from customers)'
+            : 'Category is now Online (visible to customers)'
+        );
       } catch (error) {
         const readable = extractReadableFirestoreError(error);
         try {
@@ -1683,6 +1924,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         goBack,
         products,
         categories,
+        adminProducts,
+        adminCategories,
         overridesMap,
         overridesReady,
         catalogCategoriesMap,
@@ -1691,10 +1934,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         getProductBySlug,
         ensureActiveProductsSeeded,
         saveProductOverride,
+        setProductOffline,
         addProduct,
         deleteProduct,
         resetProductOverride,
         saveCategory,
+        setCategoryOffline,
         deleteCategory,
         restoreCategory,
         renameSubCategory,

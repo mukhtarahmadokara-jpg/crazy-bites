@@ -96,25 +96,53 @@ const AppRouter: React.FC = () => {
       case '/menu':
         return <MenuPage initialCategory="all" />;
       case '/ready-to-eat':
-        return <MenuPage initialCategory="ready-to-eat" />;
+        return categories.some((c) => c.slug === 'ready-to-eat') ? (
+          <MenuPage initialCategory="ready-to-eat" />
+        ) : (
+          <ComingSoonPage title="Ready to Eat" />
+        );
       case '/ready-to-cook':
-        return <MenuPage initialCategory="ready-to-cook" />;
+        return categories.some((c) => c.slug === 'ready-to-cook') ? (
+          <MenuPage initialCategory="ready-to-cook" />
+        ) : (
+          <ComingSoonPage title="Ready to Cook" />
+        );
       case '/bakery':
-        return <MenuPage initialCategory="bakery" />;
+        return categories.some((c) => c.slug === 'bakery') ? (
+          <MenuPage initialCategory="bakery" />
+        ) : (
+          <ComingSoonPage title="Bakery Items" />
+        );
       case '/grocery':
-        return isCategoryComingSoon('grocery') ? (
+        return isCategoryComingSoon('grocery') || !categories.some((c) => c.slug === 'grocery') ? (
           <ComingSoonPage title="Grocery" />
         ) : (
           <MenuPage initialCategory="grocery" />
         );
       case '/burgers':
-        return <MenuPage initialCategory="ready-to-eat" initialSubCategory="Burgers" />;
+        return categories.some((c) => c.slug === 'ready-to-eat') ? (
+          <MenuPage initialCategory="ready-to-eat" initialSubCategory="Burgers" />
+        ) : (
+          <ComingSoonPage title="Ready to Eat" />
+        );
       case '/seekh-kebab':
-        return <MenuPage initialCategory="ready-to-eat" initialSubCategory="Seekh Kebab" />;
+        return categories.some((c) => c.slug === 'ready-to-eat') ? (
+          <MenuPage initialCategory="ready-to-eat" initialSubCategory="Seekh Kebab" />
+        ) : (
+          <ComingSoonPage title="Ready to Eat" />
+        );
       case '/karahi':
-        return <MenuPage initialCategory="ready-to-eat" initialSubCategory="Chicken Karahi" />;
+        return categories.some((c) => c.slug === 'ready-to-eat') ? (
+          <MenuPage initialCategory="ready-to-eat" initialSubCategory="Chicken Karahi" />
+        ) : (
+          <ComingSoonPage title="Ready to Eat" />
+        );
       case '/biryani':
-        return <MenuPage initialCategory="ready-to-eat" initialSubCategory="Biryani" />;
+        return categories.some((c) => c.slug === 'ready-to-eat') ? (
+          <MenuPage initialCategory="ready-to-eat" initialSubCategory="Biryani" />
+        ) : (
+          <ComingSoonPage title="Ready to Eat" />
+        );
       case '/about':
         return <AboutPage />;
       case '/contact':

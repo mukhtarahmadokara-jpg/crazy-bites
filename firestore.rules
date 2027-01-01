@@ -202,6 +202,7 @@ service cloud.firestore {
         'isEdited',
         'isCustom',
         'isDeleted',
+        'isOffline',
         'updatedBy',
         'createdAt',
         'updatedAt'
@@ -225,6 +226,7 @@ service cloud.firestore {
         && (!('isEdited' in data) || data.isEdited is bool)
         && (!('isCustom' in data) || data.isCustom is bool)
         && (!('isDeleted' in data) || data.isDeleted is bool)
+        && (!('isOffline' in data) || data.isOffline is bool)
         && data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -255,6 +257,7 @@ service cloud.firestore {
         'sortOrder',
         'isCustom',
         'isDeleted',
+        'isOffline',
         'updatedBy',
         'createdAt',
         'updatedAt'
@@ -273,6 +276,7 @@ service cloud.firestore {
         && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
         && (!('isCustom' in data) || data.isCustom is bool)
         && (!('isDeleted' in data) || data.isDeleted is bool)
+        && (!('isOffline' in data) || data.isOffline is bool)
         && data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -349,6 +353,7 @@ service cloud.firestore {
           'isEdited',
           'isCustom',
           'isDeleted',
+          'isOffline',
           'updatedBy',
           'updatedAt'
         ])
@@ -389,6 +394,7 @@ service cloud.firestore {
           'sortOrder',
           'isCustom',
           'isDeleted',
+          'isOffline',
           'updatedBy',
           'updatedAt'
         ])

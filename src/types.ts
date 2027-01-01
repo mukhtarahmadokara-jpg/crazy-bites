@@ -87,6 +87,7 @@ export interface ProductOverride {
   isEdited?: boolean;
   isCustom?: boolean;
   isDeleted?: boolean;
+  isOffline?: boolean;
   updatedBy: string;
   createdAt?: unknown;
   updatedAt?: unknown;
@@ -103,6 +104,7 @@ export interface CatalogCategoryDoc {
   sortOrder: number;
   isCustom?: boolean;
   isDeleted?: boolean;
+  isOffline?: boolean;
   updatedBy: string;
   createdAt?: unknown;
   updatedAt?: unknown;
@@ -135,6 +137,7 @@ export interface Product {
   ingredients: string[];
   addOns: AddOn[];
   inStock: boolean;
+  isOffline?: boolean;
   weightOptions?: WeightOption[];
   reviews: ProductReview[];
 }
@@ -150,6 +153,7 @@ export interface CategoryInfo {
   startingPrice: number;
   subCategories?: string[];
   comingSoon?: boolean;
+  isOffline?: boolean;
   isCustom?: boolean;
   sortOrder?: number;
 }

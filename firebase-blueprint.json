@@ -99,6 +99,10 @@
           "type": "boolean",
           "description": "True when a built-in product has been soft-deleted by an administrator so it stays hidden across refreshes."
         },
+        "isOffline": {
+          "type": "boolean",
+          "description": "True when an administrator switches this product Offline so it is hidden from customers on the website while staying manageable in the Admin Panel."
+        },
         "updatedBy": {
           "type": "string",
           "description": "Authenticated admin UID who saved this override.",
@@ -315,6 +319,10 @@
         "isDeleted": {
           "type": "boolean",
           "description": "True when a built-in category has been hidden/deleted by an administrator."
+        },
+        "isOffline": {
+          "type": "boolean",
+          "description": "True when an administrator switches this category Offline so the category and its products are hidden from customers on the website while staying manageable in the Admin Panel."
         },
         "updatedBy": {
           "type": "string",

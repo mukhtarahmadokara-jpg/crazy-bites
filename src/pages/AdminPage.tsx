@@ -4,6 +4,8 @@ import {
   Check,
   CheckCircle2,
   Edit3,
+  Eye,
+  EyeOff,
   FolderPlus,
   Layers,
   Lock,
@@ -74,6 +76,7 @@ interface ProductFormState {
   description: string;
   image: string;
   inStock: boolean;
+  isOffline: boolean;
 }
 
 interface CategoryFormState {
@@ -87,6 +90,7 @@ interface CategoryFormState {
   subCategories: string[];
   newSubInput: string;
   isCustom: boolean;
+  isOffline: boolean;
   sortOrder?: number;
 }
 
@@ -102,8 +106,8 @@ interface ConfirmDeleteState {
 export const AdminPage: React.FC = () => {
   const { user, authReady, isAdmin, authBusy, authError, signInWithGoogle, logout } = useAuth();
   const {
-    products,
-    categories,
+    adminProducts: products,
+    adminCategories: categories,
     overridesMap,
     overridesReady,
     deletedBaseCategories,
@@ -112,10 +116,12 @@ export const AdminPage: React.FC = () => {
     addProduct,
     deleteProduct,
     resetProductOverride,
+    setProductOffline,
     saveCategory,
     deleteCategory,
     restoreCategory,
     renameSubCategory,
+    setCategoryOffline,
     showToast,
   } = useStore();
 
@@ -156,6 +162,10 @@ export const AdminPage: React.FC = () => {
   // Delete confirmation modal
   const [confirmDelete, setConfirmDelete] = useState<ConfirmDeleteState | null>(null);
   const [deleting, setDeleting] = useState(false);
+
+  // Online / Offline toggle busy states
+  const [togglingProductId, setTogglingProductId] = useState<string | null>(null);
+  const [togglingCategorySlug, setTogglingCategorySlug] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authReady || !isAdmin) {
@@ -328,6 +338,7 @@ export const AdminPage: React.FC = () => {
       description: '',
       image: '',
       inStock: true,
+      isOffline: false,
     });
   };
 
@@ -347,6 +358,7 @@ export const AdminPage: React.FC = () => {
       description: product.description,
       image: product.image,
       inStock: product.inStock,
+      isOffline: Boolean(product.isOffline),
     });
   };
 
@@ -456,6 +468,7 @@ export const AdminPage: React.FC = () => {
           description: editing.description,
           image: editing.image,
           inStock: editing.inStock,
+          isOffline: editing.isOffline,
         });
       } else {
         await saveProductOverride({
@@ -472,6 +485,7 @@ export const AdminPage: React.FC = () => {
           description: editing.description,
           image: editing.image,
           inStock: editing.inStock,
+          isOffline: editing.isOffline,
         });
       }
 
@@ -492,6 +506,7 @@ export const AdminPage: React.FC = () => {
               subCategories: [...(targetCat.subCategories || []), trimmedSub],
               sortOrder: targetCat.sortOrder,
               isCustom: targetCat.isCustom,
+              isOffline: Boolean(targetCat.isOffline),
             });
           } catch {
             // Product already saved; avoid blocking close
@@ -539,6 +554,38 @@ export const AdminPage: React.FC = () => {
     });
   };
 
+  const handleToggleProductOffline = async (product: Product, offline: boolean) => {
+    if (Boolean(product.isOffline) === offline) return;
+    setTogglingProductId(product.id);
+    try {
+      await setProductOffline(product.id, offline);
+    } catch (error) {
+      const msg =
+        error instanceof Error && error.message.trim()
+          ? error.message
+          : 'Could not update product visibility.';
+      showToast(msg, 'error');
+    } finally {
+      setTogglingProductId(null);
+    }
+  };
+
+  const handleToggleCategoryOffline = async (cat: CategoryInfo, offline: boolean) => {
+    if (Boolean(cat.isOffline) === offline) return;
+    setTogglingCategorySlug(cat.slug);
+    try {
+      await setCategoryOffline(cat.slug, offline);
+    } catch (error) {
+      const msg =
+        error instanceof Error && error.message.trim()
+          ? error.message
+          : 'Could not update category visibility.';
+      showToast(msg, 'error');
+    } finally {
+      setTogglingCategorySlug(null);
+    }
+  };
+
   // Category Handlers
   const openAddCategory = () => {
     setCategoryFormError(null);
@@ -553,6 +600,7 @@ export const AdminPage: React.FC = () => {
       subCategories: [],
       newSubInput: '',
       isCustom: true,
+      isOffline: false,
     });
   };
 
@@ -569,6 +617,7 @@ export const AdminPage: React.FC = () => {
       subCategories: [...(cat.subCategories || [])],
       newSubInput: '',
       isCustom: Boolean(cat.isCustom),
+      isOffline: Boolean(cat.isOffline),
       sortOrder: cat.sortOrder,
     });
   };
@@ -625,6 +674,7 @@ export const AdminPage: React.FC = () => {
         subCategories: finalSubs,
         sortOrder: editingCategory.sortOrder,
         isCustom: editingCategory.isCustom,
+        isOffline: editingCategory.isOffline,
       });
       setEditingCategory(null);
     } catch (error) {
@@ -1069,17 +1119,25 @@ export const AdminPage: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {categories.map((cat) => {
                   const subList = cat.subCategories || [];
+                  const isOffline = Boolean(cat.isOffline);
+                  const isToggling = togglingCategorySlug === cat.slug;
                   return (
                     <div
                       key={cat.slug}
-                      className="p-5 rounded-2xl bg-white border border-[#EFE7DC] flex flex-col gap-4"
+                      className={`p-5 rounded-2xl border flex flex-col gap-4 transition-colors ${
+                        isOffline
+                          ? 'bg-[#FFFDFD] border-[#FCA5A5]'
+                          : 'bg-white border-[#EFE7DC]'
+                      }`}
                     >
                       <div className="flex items-start gap-3.5">
                         <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#FFF6EC] shrink-0">
                           <SmartImage
                             src={cat.image}
                             alt={cat.name}
-                            className="w-full h-full object-cover"
+                            className={`w-full h-full object-cover transition-opacity ${
+                              isOffline ? 'opacity-55 grayscale-[35%]' : ''
+                            }`}
                           />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -1087,6 +1145,11 @@ export const AdminPage: React.FC = () => {
                             <h3 className="font-display text-lg font-bold text-[#0F172A] truncate">
                               {cat.name}
                             </h3>
+                            {isOffline && (
+                              <span className="px-2 py-0.5 rounded-full bg-[#FEE2E2] text-[#DC2626] text-[10px] font-extrabold">
+                                Offline
+                              </span>
+                            )}
                             {cat.isCustom && (
                               <span className="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-[10px] font-extrabold">
                                 Custom
@@ -1122,6 +1185,38 @@ export const AdminPage: React.FC = () => {
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
+                      </div>
+
+                      {/* Online / Offline Visibility Toggle */}
+                      <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#F3EFE8]">
+                        <button
+                          type="button"
+                          aria-pressed={!isOffline}
+                          disabled={isToggling}
+                          onClick={() => void handleToggleCategoryOffline(cat, false)}
+                          className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 ${
+                            !isOffline
+                              ? 'bg-[#16A34A] text-white shadow-xs'
+                              : 'bg-[#F8F5F0] border border-[#E2E8F0] text-[#475569] hover:border-[#16A34A] hover:text-[#16A34A]'
+                          }`}
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          Online
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={isOffline}
+                          disabled={isToggling}
+                          onClick={() => void handleToggleCategoryOffline(cat, true)}
+                          className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 ${
+                            isOffline
+                              ? 'bg-[#DC2626] text-white shadow-xs'
+                              : 'bg-[#F8F5F0] border border-[#E2E8F0] text-[#475569] hover:border-[#DC2626] hover:text-[#DC2626]'
+                          }`}
+                        >
+                          <EyeOff className="w-3.5 h-3.5" />
+                          Offline
+                        </button>
                       </div>
 
                       {/* Sub-Categories List */}
@@ -1350,7 +1445,7 @@ export const AdminPage: React.FC = () => {
                           : 'bg-white border border-[#EFE7DC] text-[#334155] hover:border-[#0F172A]'
                       }`}
                     >
-                      {cat.shortName} ({cat.itemCount})
+                      {cat.shortName} ({cat.itemCount}){cat.isOffline ? ' · Off' : ''}
                     </button>
                   ))}
                 </div>
@@ -1440,19 +1535,27 @@ export const AdminPage: React.FC = () => {
                     const override = overridesMap[product.id];
                     const isEdited = Boolean(override && override.isEdited !== false);
                     const isCustom = Boolean(override?.isCustom);
+                    const isOffline = Boolean(product.isOffline);
+                    const isToggling = togglingProductId === product.id;
                     return (
                       <div
                         key={product.id}
-                        className={`flex flex-col justify-between p-4 rounded-2xl bg-white border transition-all ${
-                          isEdited ? 'border-[#16A34A]/50 shadow-xs' : 'border-[#EFE7DC]'
+                        className={`flex flex-col justify-between p-4 rounded-2xl border transition-all ${
+                          isOffline
+                            ? 'bg-[#FFFDFD] border-[#FCA5A5]'
+                            : isEdited
+                              ? 'bg-white border-[#16A34A]/50 shadow-xs'
+                              : 'bg-white border-[#EFE7DC]'
                         }`}
                       >
-                        <div className="flex items-start gap-3.5 mb-4">
+                        <div className="flex items-start gap-3.5 mb-3">
                           <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#FFF6EC] shrink-0">
                             <SmartImage
                               src={product.image}
                               alt={product.name}
-                              className="w-full h-full object-cover"
+                              className={`w-full h-full object-cover transition-opacity ${
+                                isOffline ? 'opacity-55 grayscale-[35%]' : ''
+                              }`}
                             />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -1460,6 +1563,11 @@ export const AdminPage: React.FC = () => {
                               <span className="text-[10px] font-bold text-[#64748B]">
                                 {product.subCategory || product.categoryLabel}
                               </span>
+                              {isOffline && (
+                                <span className="px-2 py-0.5 rounded-full bg-[#FEE2E2] text-[#DC2626] text-[10px] font-extrabold">
+                                  Offline
+                                </span>
+                              )}
                               {isCustom && (
                                 <span className="px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8] text-[10px] font-extrabold">
                                   New
@@ -1490,7 +1598,39 @@ export const AdminPage: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="pt-3 border-t border-[#F3EFE8] flex items-center gap-2">
+                        {/* Online / Offline Visibility Toggle */}
+                        <div className="grid grid-cols-2 gap-2 py-2.5 border-t border-[#F3EFE8]">
+                          <button
+                            type="button"
+                            aria-pressed={!isOffline}
+                            disabled={isToggling}
+                            onClick={() => void handleToggleProductOffline(product, false)}
+                            className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-full text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 ${
+                              !isOffline
+                                ? 'bg-[#16A34A] text-white shadow-xs'
+                                : 'bg-[#F8F5F0] border border-[#E2E8F0] text-[#475569] hover:border-[#16A34A] hover:text-[#16A34A]'
+                            }`}
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            Online
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={isOffline}
+                            disabled={isToggling}
+                            onClick={() => void handleToggleProductOffline(product, true)}
+                            className={`inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-full text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 ${
+                              isOffline
+                                ? 'bg-[#DC2626] text-white shadow-xs'
+                                : 'bg-[#F8F5F0] border border-[#E2E8F0] text-[#475569] hover:border-[#DC2626] hover:text-[#DC2626]'
+                            }`}
+                          >
+                            <EyeOff className="w-3.5 h-3.5" />
+                            Offline
+                          </button>
+                        </div>
+
+                        <div className="pt-2.5 border-t border-[#F3EFE8] flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => openEditor(product)}
@@ -1791,6 +1931,41 @@ export const AdminPage: React.FC = () => {
                 </div>
               </div>
 
+              {/* Customer Visibility Toggle */}
+              <div>
+                <p className="block text-xs font-bold text-[#0F172A] mb-1.5">
+                  Customer Visibility
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={!editing.isOffline}
+                    onClick={() => setEditing({ ...editing, isOffline: false })}
+                    className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                      !editing.isOffline
+                        ? 'bg-[#16A34A] text-white shadow-xs'
+                        : 'bg-[#F8F5F0] border border-[#E2E8F0] text-[#475569] hover:border-[#16A34A] hover:text-[#16A34A]'
+                    }`}
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    Online
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={editing.isOffline}
+                    onClick={() => setEditing({ ...editing, isOffline: true })}
+                    className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                      editing.isOffline
+                        ? 'bg-[#DC2626] text-white shadow-xs'
+                        : 'bg-[#F8F5F0] border border-[#E2E8F0] text-[#475569] hover:border-[#DC2626] hover:text-[#DC2626]'
+                    }`}
+                  >
+                    <EyeOff className="w-3.5 h-3.5" />
+                    Offline
+                  </button>
+                </div>
+              </div>
+
               <div>
                 <label
                   htmlFor="edit-description"
@@ -2008,6 +2183,41 @@ export const AdminPage: React.FC = () => {
                   }
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E2E8F0] text-sm resize-none focus:outline-none focus:border-[#EA580C]"
                 />
+              </div>
+
+              {/* Customer Visibility Toggle */}
+              <div>
+                <p className="block text-xs font-bold text-[#0F172A] mb-1.5">
+                  Customer Visibility
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={!editingCategory.isOffline}
+                    onClick={() => setEditingCategory({ ...editingCategory, isOffline: false })}
+                    className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                      !editingCategory.isOffline
+                        ? 'bg-[#16A34A] text-white shadow-xs'
+                        : 'bg-[#F8F5F0] border border-[#E2E8F0] text-[#475569] hover:border-[#16A34A] hover:text-[#16A34A]'
+                    }`}
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    Online
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={editingCategory.isOffline}
+                    onClick={() => setEditingCategory({ ...editingCategory, isOffline: true })}
+                    className={`inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                      editingCategory.isOffline
+                        ? 'bg-[#DC2626] text-white shadow-xs'
+                        : 'bg-[#F8F5F0] border border-[#E2E8F0] text-[#475569] hover:border-[#DC2626] hover:text-[#DC2626]'
+                    }`}
+                  >
+                    <EyeOff className="w-3.5 h-3.5" />
+                    Offline
+                  </button>
+                </div>
               </div>
 
               {/* Sub-Categories Builder */}
