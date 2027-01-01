@@ -320,8 +320,9 @@ export const MenuPage: React.FC<MenuPageProps> = ({
     [subCategoryProducts]
   );
 
-  const isJuicesSubCategory =
-    initialCategory === 'cold-drinks-juices' && subCategory === 'Juices';
+  const isDrinkSubCategory =
+    initialCategory === 'cold-drinks-juices' &&
+    (subCategory === 'Juices' || subCategory === 'Cold Drinks');
 
   const availableSizes = useMemo(() => {
     if (subCategoryProducts.length === 0) return [];
@@ -329,17 +330,17 @@ export const MenuPage: React.FC<MenuPageProps> = ({
     const sizes: string[] = [];
     subCategoryProducts.forEach((p) => {
       if (menuGroupFilter !== 'All' && p.menuGroup !== menuGroupFilter) return;
-      const label = isJuicesSubCategory ? p.sizeLabel || p.serving : p.sizeLabel;
+      const label = isDrinkSubCategory ? p.sizeLabel || p.serving : p.sizeLabel;
       if (label && !seen.has(label)) {
         seen.add(label);
         sizes.push(label);
       }
     });
-    if (isJuicesSubCategory && sizes.length > 1) {
+    if (isDrinkSubCategory && sizes.length > 1) {
       sizes.sort((a, b) => parseDrinkVolumeMl(b) - parseDrinkVolumeMl(a));
     }
     return sizes.length > 1 ? sizes : [];
-  }, [subCategoryProducts, menuGroupFilter, isJuicesSubCategory]);
+  }, [subCategoryProducts, menuGroupFilter, isDrinkSubCategory]);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -348,7 +349,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
       if (subCategory !== 'All' && p.subCategory !== subCategory) return false;
       if (menuGroupFilter !== 'All' && p.menuGroup !== menuGroupFilter) return false;
       if (sizeFilter !== 'All') {
-        const itemSize = isJuicesSubCategory ? p.sizeLabel || p.serving : p.sizeLabel;
+        const itemSize = isDrinkSubCategory ? p.sizeLabel || p.serving : p.sizeLabel;
         if (itemSize !== sizeFilter) return false;
       }
       if (
@@ -375,7 +376,7 @@ export const MenuPage: React.FC<MenuPageProps> = ({
     else if (sortBy === 'popular') sorted.sort((a, b) => Number(b.isFlagship) - Number(a.isFlagship) || b.reviewCount - a.reviewCount);
 
     return sorted;
-  }, [products, initialCategory, subCategory, menuGroupFilter, sizeFilter, searchQuery, sortBy]);
+  }, [products, initialCategory, subCategory, menuGroupFilter, sizeFilter, isDrinkSubCategory, searchQuery, sortBy]);
 
   const activeCategories = useMemo(() => categories.filter((c) => !c.comingSoon), [categories]);
 

@@ -143,31 +143,43 @@ export function parseDrinkVolumeMl(text: string): number {
   return 0;
 }
 
-export function sortJuicesBySize<
+function sortSubCategoryByVolume<
   T extends { category: string; subCategory?: string; serving: string; name: string },
->(items: T[]): T[] {
-  const juiceIndices: number[] = [];
-  const juices: { item: T; originalIndex: number; volume: number }[] = [];
+>(items: T[], targetSubCategory: 'Cold Drinks' | 'Juices'): T[] {
+  const targetIndices: number[] = [];
+  const entries: { item: T; originalIndex: number; volume: number }[] = [];
 
   items.forEach((item, idx) => {
-    if (item.category === 'cold-drinks-juices' && item.subCategory === 'Juices') {
-      juiceIndices.push(idx);
+    if (item.category === 'cold-drinks-juices' && item.subCategory === targetSubCategory) {
+      targetIndices.push(idx);
       const vol = parseDrinkVolumeMl(item.serving) || parseDrinkVolumeMl(item.name);
-      juices.push({ item, originalIndex: idx, volume: vol });
+      entries.push({ item, originalIndex: idx, volume: vol });
     }
   });
 
-  if (juices.length <= 1) return items;
+  if (entries.length <= 1) return items;
 
-  juices.sort((a, b) => {
+  entries.sort((a, b) => {
     if (b.volume !== a.volume) return b.volume - a.volume;
     return a.originalIndex - b.originalIndex;
   });
 
   const result = [...items];
-  juiceIndices.forEach((targetIdx, i) => {
-    result[targetIdx] = juices[i].item;
+  targetIndices.forEach((targetIdx, i) => {
+    result[targetIdx] = entries[i].item;
   });
   return result;
+}
+
+export function sortDrinksBySize<
+  T extends { category: string; subCategory?: string; serving: string; name: string },
+>(items: T[]): T[] {
+  return sortSubCategoryByVolume(sortSubCategoryByVolume(items, 'Cold Drinks'), 'Juices');
+}
+
+export function sortJuicesBySize<
+  T extends { category: string; subCategory?: string; serving: string; name: string },
+>(items: T[]): T[] {
+  return sortSubCategoryByVolume(items, 'Juices');
 }
 
