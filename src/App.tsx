@@ -8,6 +8,7 @@ import { SearchModal } from './components/SearchModal';
 import { CartDrawer } from './components/CartDrawer';
 import { AccountDrawer } from './components/AccountDrawer';
 import { Toast } from './components/Toast';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { HomePage } from './pages/HomePage';
 import { MenuPage } from './pages/MenuPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
@@ -204,6 +205,7 @@ const AppRouter: React.FC = () => {
       <CartDrawer />
       <AccountDrawer />
       <Toast />
+      <OfflineIndicator />
     </div>
   );
 };

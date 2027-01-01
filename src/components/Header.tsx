@@ -9,6 +9,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 import { useStore } from '../context/StoreContext';
 import { STORE_CONFIG } from '../data/storeConfig';
 import { isCategoryComingSoon } from '../utils/availability';
@@ -127,6 +128,8 @@ export const Header: React.FC = () => {
             <User className="w-[17px] h-[17px]" />
           </button>
 
+          <PWAInstallButton variant="header" />
+
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!isMobileMenuOpen)}
@@ -180,6 +183,7 @@ export const Header: React.FC = () => {
           </nav>
 
           <div className="mt-4 pt-4 border-t border-[#EFE7DC] flex flex-col gap-2.5">
+            <PWAInstallButton variant="mobile" />
             <button
               type="button"
               onClick={() => {

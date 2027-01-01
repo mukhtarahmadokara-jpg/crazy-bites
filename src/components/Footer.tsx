@@ -1,6 +1,7 @@
 import React from 'react';
 import { Clock, Globe, Lock, Mail, MapPin, Phone } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { PWAInstallButton } from './PWAInstallButton';
 import { STORE_CONFIG } from '../data/storeConfig';
 import { useStore } from '../context/StoreContext';
 import { isCategoryComingSoon } from '../utils/availability';
@@ -30,6 +31,9 @@ export const Footer: React.FC = () => {
             <p className="text-sm text-slate-300 leading-relaxed max-w-xs">
               Freshly ground spices, live charcoal kebabs, sizzling iron-wok karahi, crispy zingers, and saffron dum biryani delivered hot to your door.
             </p>
+            <div className="mt-4">
+              <PWAInstallButton variant="footer" />
+            </div>
           </div>
 
           {/* Menu Categories */}
