@@ -9,6 +9,7 @@ export const CATEGORY_IMAGES = {
   readyToCook: '/src/assets/images/category_frozen_ready_to_cook_1798397429216.jpg',
   bakery: '/src/assets/images/category_bakery_1798087649943.jpg',
   grocery: '/src/assets/images/category_grocery_essentials_1798088206027.jpg',
+  butterDesiGhee: '/src/assets/images/butter_desi_ghee_category_1798899446126.jpg',
 };
 
 export const PRODUCT_IMAGES = {
@@ -98,6 +99,8 @@ export const PRODUCT_IMAGES = {
   fruitaVitalsPeach1lBottle: '/src/assets/images/fruita_vitals_peach_1l_bottle_1798799900276.jpg',
   nesfruitaMango1lBottle: '/src/assets/images/nesfruita_mango_1l_bottle_1798799901075.jpg',
   nesfruitaMango200mlReal: '/src/assets/images/nesfruita_mango_200ml_real_1798799900581.jpg',
+  freshDesiButter: '/src/assets/images/fresh_desi_butter_1kg_1798905212018.jpg',
+  pureDesiGhee: '/src/assets/images/pure_desi_ghee_1kg_1798905212575.jpg',
 };
 
 const FROZEN_WEIGHT_OPTIONS: WeightOption[] = [
@@ -3630,6 +3633,58 @@ export const PRODUCTS: Product[] = [
     inStock: true,
     reviews: [],
   },
+  {
+    id: 'fresh-desi-butter',
+    slug: 'fresh-desi-butter',
+    name: 'Fresh Desi Butter',
+    category: 'butter-desi-ghee',
+    categoryLabel: 'Butter & Desi Ghee',
+    subCategory: 'Butter',
+    price: 3000,
+    description:
+      'Fresh creamy homemade white butter (makkhan) — rich, soft, and ideal for parathas, toast, and cooking.',
+    longDescription:
+      'Freshly churned creamy white butter (makkhan) made from rich dairy cream. Ideal for hot parathas, breakfast toast, baking, and everyday home cooking.',
+    image: PRODUCT_IMAGES.freshDesiButter,
+    isFlagship: false,
+    badge: 'Fresh Daily',
+    rating: 4.9,
+    reviewCount: 0,
+    prepTime: 'Fresh Daily',
+    serving: '1 KG',
+    defaultSpice: 'Standard',
+    availableSpiceLevels: ['Standard'],
+    ingredients: ['Fresh dairy cream', 'Pure homemade butter'],
+    addOns: [],
+    inStock: true,
+    reviews: [],
+  },
+  {
+    id: 'pure-desi-ghee',
+    slug: 'pure-desi-ghee',
+    name: 'Pure Desi Ghee',
+    category: 'butter-desi-ghee',
+    categoryLabel: 'Butter & Desi Ghee',
+    subCategory: 'Desi Ghee',
+    price: 3600,
+    description:
+      'Pure golden granular desi ghee with authentic aroma — ideal for parathas, daal tarka, biryani, and sweets.',
+    longDescription:
+      'Slow-simmered pure golden granular desi ghee with rich traditional aroma and taste. Perfect for parathas, daal tarka, karahi, biryani, and homemade mithai.',
+    image: PRODUCT_IMAGES.pureDesiGhee,
+    isFlagship: false,
+    badge: 'Fresh Daily',
+    rating: 4.9,
+    reviewCount: 0,
+    prepTime: 'Fresh Daily',
+    serving: '1 KG',
+    defaultSpice: 'Standard',
+    availableSpiceLevels: ['Standard'],
+    ingredients: ['Pure clarified butter', 'Traditional desi ghee'],
+    addOns: [],
+    inStock: true,
+    reviews: [],
+  },
 ];
 
 export const CATEGORIES: CategoryInfo[] = [
@@ -3719,6 +3774,21 @@ export const CATEGORIES: CategoryInfo[] = [
       'Diapers',
       'Custard & Jellies',
     ],
+  },
+  {
+    slug: 'butter-desi-ghee',
+    name: 'Butter & Desi Ghee',
+    shortName: 'Butter & Ghee',
+    tagline: 'Fresh Butter & Pure Desi Ghee',
+    description:
+      'Fresh creamy butter and pure golden desi ghee for everyday cooking, parathas, and traditional dishes.',
+    image: CATEGORY_IMAGES.butterDesiGhee,
+    itemCount: PRODUCTS.filter((p) => p.category === 'butter-desi-ghee').length,
+    startingPrice: (() => {
+      const items = PRODUCTS.filter((p) => p.category === 'butter-desi-ghee');
+      return items.length > 0 ? Math.min(...items.map((p) => p.price)) : 0;
+    })(),
+    subCategories: ['Butter', 'Desi Ghee'],
   },
 ];
 

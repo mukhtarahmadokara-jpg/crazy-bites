@@ -1,4 +1,4 @@
-export type CategorySlug = 'ready-to-eat' | 'ready-to-cook' | 'bakery' | 'grocery';
+export type CategorySlug = 'ready-to-eat' | 'ready-to-cook' | 'bakery' | 'grocery' | 'butter-desi-ghee';
 
 export type CategoryId = CategorySlug | (string & {});
 

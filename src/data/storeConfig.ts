@@ -10,12 +10,13 @@ export const STORE_CONFIG = {
   currencyCode: 'PKR',
 
   // Single toggle to mark categories as "Coming Soon" without deleting any data.
-  // Change `grocery: true` to `grocery: false` to re-enable Grocery everywhere.
+  // Change a category flag to `false` to re-enable it everywhere.
   comingSoonCategories: {
     'ready-to-eat': false,
     'ready-to-cook': false,
     bakery: false,
     grocery: true,
+    'butter-desi-ghee': true,
   },
 
   // Digits only with country code (no +, spaces, or dashes)

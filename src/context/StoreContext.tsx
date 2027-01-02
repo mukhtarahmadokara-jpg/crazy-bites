@@ -1692,10 +1692,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const navigate = useCallback((path: string) => {
     const normalized = path.startsWith('/') ? path : `/${path}`;
-    if (
-      isCategoryComingSoon('grocery') &&
-      (normalized === '/grocery' || normalized.startsWith('/grocery/'))
-    ) {
+    const isBlockedComingSoon =
+      (isCategoryComingSoon('grocery') &&
+        (normalized === '/grocery' || normalized.startsWith('/grocery/'))) ||
+      (isCategoryComingSoon('butter-desi-ghee') &&
+        (normalized === '/butter-desi-ghee' || normalized.startsWith('/butter-desi-ghee/')));
+    if (isBlockedComingSoon) {
       return;
     }
     if (normalized !== currentPathRef.current) {
