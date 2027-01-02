@@ -392,7 +392,6 @@ export const MenuPage: React.FC<MenuPageProps> = ({
     sizeFilter !== 'All' ||
     sortBy !== 'menu';
 
-  const activeSubCategoryLead = subCategoryProducts[0];
 
   return (
     <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8 md:pt-5 md:pb-12">
@@ -489,41 +488,31 @@ export const MenuPage: React.FC<MenuPageProps> = ({
 
       {/* Category Hero / Header */}
       {activeCategoryInfo ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-8 items-center rounded-3xl bg-white border border-[#EFE7DC] overflow-hidden mb-8 shadow-2xs">
-          <div className="lg:col-span-7 px-6 pt-5 pb-4 sm:px-8 sm:pt-6 sm:pb-4 lg:p-12">
-            {hasBrandSizeSubMenus && subCategory !== 'All' ? (
-              <>
-                <p className="text-xs font-bold text-[#EA580C] mb-1.5">
-                  {activeCategoryInfo.name} · Brand &amp; Size Sub-Menus
-                </p>
-                <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#0F172A] mb-1.5">
-                  {subCategory}
-                </h1>
-                <p className="text-xs font-semibold text-[#64748B] tabular-nums">
-                  {availableMenuGroups.length} brands · {subCategoryProducts.length} sizes available
-                </p>
-              </>
-            ) : (
-              <>
-                <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#0F172A] mb-1.5">
-                  {activeCategoryInfo.name}
-                </h1>
-                <p className="text-xs font-semibold text-[#64748B] tabular-nums">
-                  {initialCategory === 'grocery'
-                    ? `${availableSubCategories.length} grocery menus available`
-                    : `${activeCategoryInfo.itemCount} items available`}
-                </p>
-              </>
-            )}
-          </div>
-          <div className="lg:col-span-5 h-64 lg:h-full min-h-[260px] bg-[#FFF6EC]">
-            <SmartImage
-              src={hasBrandSizeSubMenus && activeSubCategoryLead ? activeSubCategoryLead.image : activeCategoryInfo.image}
-              alt={hasBrandSizeSubMenus && subCategory !== 'All' ? subCategory : activeCategoryInfo.name}
-              loading="eager"
-              className="w-full h-full object-cover"
-            />
-          </div>
+        <div className="rounded-3xl bg-white border border-[#EFE7DC] px-6 py-5 sm:px-8 sm:py-6 mb-6 shadow-2xs">
+          {hasBrandSizeSubMenus && subCategory !== 'All' ? (
+            <>
+              <p className="text-xs font-bold text-[#EA580C] mb-1.5">
+                {activeCategoryInfo.name} · Brand &amp; Size Sub-Menus
+              </p>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] mb-1.5">
+                {subCategory}
+              </h1>
+              <p className="text-xs font-semibold text-[#64748B] tabular-nums">
+                {availableMenuGroups.length} brands · {subCategoryProducts.length} sizes available
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0F172A] mb-1.5">
+                {activeCategoryInfo.name}
+              </h1>
+              <p className="text-xs font-semibold text-[#64748B] tabular-nums">
+                {initialCategory === 'grocery'
+                  ? `${availableSubCategories.length} grocery menus available`
+                  : `${activeCategoryInfo.itemCount} items available`}
+              </p>
+            </>
+          )}
         </div>
       ) : (
         <div className="mb-8">

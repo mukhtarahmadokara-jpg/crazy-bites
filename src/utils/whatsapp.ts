@@ -5,8 +5,12 @@ import { calculateCartSummary, calculateItemUnitPrice, formatCartItemName, forma
 import { ADVANCE_BOOKING_WA_TEXT, ESTIMATED_DELIVERY_TEXT, isShopOpenNow } from './shopHours';
 
 export function buildWhatsAppUrl(message: string): string {
+  const rawDigits = STORE_CONFIG.whatsappNumber.replace(/\D/g, '');
+  const cleanPhone = rawDigits.startsWith('0')
+    ? `92${rawDigits.slice(1)}`
+    : rawDigits;
   const encoded = encodeURIComponent(message);
-  return `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encoded}`;
+  return `https://wa.me/${cleanPhone}?text=${encoded}`;
 }
 
 export function createGeneralWhatsAppMessage(): string {
@@ -169,14 +173,68 @@ export function createCartWhatsAppMessage(
 }
 
 export function createOrderRecordWhatsAppMessage(order: OrderRecord): string {
-  return createCartWhatsAppMessage(
-    order.items,
-    order.promoCode,
-    order.customer,
-    order.notes,
-    order.paymentMethod,
-    order.id,
-    undefined,
-    order.customer.area === 'Self Pickup' ? 'pickup' : 'delivery'
+  const isPickup = order.customer.area === 'Self Pickup';
+  const divider = '-------------------------';
+  const lines = [
+    `🛒 New Order - ${STORE_CONFIG.brandName}`,
+    `🧾 Order No: ${order.id}`,
+    isPickup ? '🛍️ Order Type: Self Pickup' : '🚚 Order Type: Home Delivery',
+    divider,
+    `👤 Name: ${order.customer.fullName || ''}`,
+    `📞 Phone: ${order.customer.phone || ''}`,
+  ];
+
+  if (!isPickup) {
+    lines.push(`🏠 Address: ${order.customer.address || ''}`);
+    if (order.customer.area) {
+      lines.push(`📍 Area: ${order.customer.area}`);
+    }
+  }
+
+  lines.push(divider);
+  lines.push('📦 Order Items:');
+  order.items.forEach((item) => {
+    const product = getProductById(item.productId);
+    const unitPrice = item.selectedWeight
+      ? item.selectedWeight.price
+      : product
+        ? calculateItemUnitPrice(item)
+        : 0;
+    const displayName = product
+      ? formatCartItemName(product.name, item.selectedWeight, product.cartDisplayName)
+      : formatCartItemName(item.productId, item.selectedWeight);
+    const lineAmount = unitPrice > 0 ? ` = ${formatPrice(unitPrice * item.quantity)}` : '';
+    lines.push(`• ${displayName} x ${item.quantity}${lineAmount}`);
+    if (item.specialInstructions) {
+      lines.push(`  Note: ${item.specialInstructions}`);
+    }
+  });
+
+  if (order.freeRaitaIncluded) {
+    lines.push('• Fresh Mint Raita (FREE with Karahi)');
+  }
+
+  lines.push(divider);
+  lines.push(`Subtotal: ${formatPrice(order.subtotal)}`);
+  if (order.discount > 0) {
+    lines.push(
+      `Discount${order.promoCode ? ` (${order.promoCode.toUpperCase()})` : ''}: -${formatPrice(order.discount)}`
+    );
+  }
+  lines.push(
+    isPickup
+      ? 'Delivery Charges: Rs. 0 (Self Pickup)'
+      : `Delivery Charges: ${order.deliveryFee === 0 ? 'FREE (Rs. 0)' : formatPrice(order.deliveryFee)}`
   );
+  lines.push(`💰 Grand Total: ${formatPrice(order.total)}`);
+  lines.push(`💳 Payment Method: ${PAYMENT_LABELS[order.paymentMethod]}`);
+
+  if (!isPickup) {
+    lines.push(ESTIMATED_DELIVERY_TEXT);
+  }
+  if (order.notes && order.notes.trim()) {
+    lines.push(`Note: ${order.notes.trim()}`);
+  }
+
+  return lines.join('\n');
 }

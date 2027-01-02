@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Banknote, Building2, Check, Copy, Gift, MessageCircle, Smartphone, Store, Truck } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { DELIVERY_AREAS } from '../data/storeConfig';
@@ -54,6 +54,7 @@ export const CheckoutPage: React.FC = () => {
   const [errors, setErrors] = useState<Partial<Record<keyof CustomerProfile, string>>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [savingOrder, setSavingOrder] = useState(false);
+  const submittingRef = useRef(false);
 
   const isPickup = fulfillmentType === 'pickup';
   const checkoutSummary = calculateCartSummary(cart, promoCode, fulfillmentType);
@@ -118,88 +119,114 @@ export const CheckoutPage: React.FC = () => {
     return Object.keys(next).length === 0;
   };
 
-  const openWhatsAppUrl = (url: string) => {
-    const link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  };
+  const orderCustomer = useMemo<CustomerProfile>(
+    () =>
+      isPickup
+        ? {
+            ...customer,
+            area: 'Self Pickup',
+            address: 'Self Pickup (G. T Road, Okara)',
+          }
+        : { ...customer },
+    [customer, isPickup]
+  );
 
-  const handleConfirmWhatsApp = async () => {
-    if (savingOrder) return;
-    if (!validate()) {
-      showToast(
-        isPickup
-          ? 'Please fill in your name and phone number to continue.'
-          : 'Please fill in your name, phone number, area, and address to continue.',
-        'error'
-      );
-      return;
+  const orderNotes = useMemo(
+    () =>
+      isPickup
+        ? notes.trim()
+          ? `Order Type: Self Pickup | ${notes.trim()}`
+          : 'Order Type: Self Pickup'
+        : notes,
+    [isPickup, notes]
+  );
+
+  const isFormValid = useMemo(() => {
+    if (!customer.fullName.trim() || customer.fullName.trim().length < 2) return false;
+    if (customer.phone.replace(/\D/g, '').length < 10) return false;
+    if (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) return false;
+    if (!isPickup) {
+      if (!customer.area.trim()) return false;
+      if (!customer.address.trim() || customer.address.trim().length < 8) return false;
     }
+    return true;
+  }, [customer, isPickup]);
 
-    const orderCustomer: CustomerProfile = isPickup
-      ? {
-          ...customer,
-          area: 'Self Pickup',
-          address: 'Self Pickup (G. T Road, Okara)',
-        }
-      : { ...customer };
-
-    const orderNotes = isPickup
-      ? notes.trim()
-        ? `Order Type: Self Pickup | ${notes.trim()}`
-        : 'Order Type: Self Pickup'
-      : notes;
-
-    setSavingOrder(true);
-    try {
-      const savedOrderId = await saveOrderToFirestore({
-        id: orderNumber,
-        customer: orderCustomer,
-        items: cart,
-        products,
-        subtotal: checkoutSummary.subtotal,
-        discount: checkoutSummary.discount,
-        promoCode,
-        deliveryFee: effectiveDeliveryFee,
-        freeRaitaIncluded: checkoutSummary.freeRaitaIncluded,
-        total: effectiveTotal,
-        paymentMethod,
-        notes: orderNotes,
-        estimatedMinutes: isPickup ? 'Self Pickup' : '30-50 minutes',
-        advanceBooking: !isShopOpen,
-      });
-
-      const waHref = buildWhatsAppUrl(
+  const whatsappUrl = useMemo(
+    () =>
+      buildWhatsAppUrl(
         createCartWhatsAppMessage(
           cart,
           promoCode,
           orderCustomer,
           notes,
           paymentMethod,
-          savedOrderId,
+          orderNumber,
           !isShopOpen,
           fulfillmentType
         )
-      );
+      ),
+    [cart, promoCode, orderCustomer, notes, paymentMethod, orderNumber, isShopOpen, fulfillmentType]
+  );
 
+  const handleDirectWhatsAppOrder = () => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+
+    const snapshotCart = [...cart];
+    const snapshotCustomer = { ...orderCustomer };
+    const snapshotNotes = orderNotes;
+    const snapshotSummary = { ...checkoutSummary };
+    const snapshotPayment = paymentMethod;
+    const snapshotPromo = promoCode;
+    const snapshotFulfillment = fulfillmentType;
+    const snapshotAdvance = !isShopOpen;
+    const snapshotOrderId = orderNumber;
+
+    // Save to Firestore without blocking the native <a href="https://wa.me/..."> tap.
+    // Waiting on an async call before opening WhatsApp breaks the user gesture in
+    // installed standalone PWAs on Android and iOS.
+    void saveOrderToFirestore({
+      id: snapshotOrderId,
+      customer: snapshotCustomer,
+      items: snapshotCart,
+      products,
+      subtotal: snapshotSummary.subtotal,
+      discount: snapshotSummary.discount,
+      promoCode: snapshotPromo,
+      deliveryFee: snapshotSummary.deliveryFee,
+      freeRaitaIncluded: snapshotSummary.freeRaitaIncluded,
+      total: snapshotSummary.total,
+      paymentMethod: snapshotPayment,
+      notes: snapshotNotes,
+      estimatedMinutes: snapshotFulfillment === 'pickup' ? 'Self Pickup' : '30-50 minutes',
+      advanceBooking: snapshotAdvance,
+    }).catch(() => {
+      // Order is still delivered via WhatsApp and saved locally in order history
+    });
+
+    // Defer state update + navigation slightly so the browser completes launching WhatsApp first
+    window.setTimeout(() => {
+      setSavingOrder(true);
       placeOrder({
-        id: savedOrderId,
-        customer: orderCustomer,
-        paymentMethod,
-        notes: orderNotes,
-        fulfillmentType,
+        id: snapshotOrderId,
+        customer: snapshotCustomer,
+        paymentMethod: snapshotPayment,
+        notes: snapshotNotes,
+        fulfillmentType: snapshotFulfillment,
       });
-
-      openWhatsAppUrl(waHref);
       navigate('/order-confirmation');
-    } catch {
-      showToast('Could not save your order. Please check your connection and try again.', 'error');
-      setSavingOrder(false);
-    }
+    }, 300);
+  };
+
+  const handleInvalidWhatsAppClick = () => {
+    validate();
+    showToast(
+      isPickup
+        ? 'Please fill in your name and phone number to continue.'
+        : 'Please fill in your name, phone number, area, and address to continue.',
+      'error'
+    );
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -620,15 +647,32 @@ export const CheckoutPage: React.FC = () => {
           </div>
 
           <div className="space-y-2.5">
-            <button
-              type="button"
-              onClick={() => void handleConfirmWhatsApp()}
-              disabled={savingOrder}
-              className="w-full py-4 px-5 rounded-xl bg-[#15803D] hover:bg-[#166534] active:scale-[0.99] text-white text-base font-bold flex items-center justify-center gap-2.5 shadow-sm transition-all cursor-pointer disabled:opacity-75 disabled:cursor-wait"
-            >
-              <MessageCircle className="w-5 h-5 shrink-0" />
-              {savingOrder ? 'Saving Order...' : 'Confirm Order via WhatsApp'}
-            </button>
+            {isFormValid && !savingOrder ? (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={handleDirectWhatsAppOrder}
+                className="w-full py-4 px-6 rounded-2xl bg-[#16A34A] hover:bg-[#15803D] active:bg-[#166534] text-white text-base sm:text-lg font-extrabold flex items-center justify-center gap-3 shadow-lg shadow-[#16A34A]/25 transition-all cursor-pointer"
+              >
+                <MessageCircle className="w-6 h-6 shrink-0" />
+                <span dir="rtl">واٹس ایپ پر آرڈر بھیجیں</span>
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={handleInvalidWhatsAppClick}
+                disabled={savingOrder}
+                className="w-full py-4 px-6 rounded-2xl bg-[#16A34A] hover:bg-[#15803D] active:bg-[#166534] text-white text-base sm:text-lg font-extrabold flex items-center justify-center gap-3 shadow-lg shadow-[#16A34A]/25 transition-all cursor-pointer disabled:opacity-75 disabled:cursor-wait"
+              >
+                <MessageCircle className="w-6 h-6 shrink-0" />
+                {savingOrder ? (
+                  'Saving Order...'
+                ) : (
+                  <span dir="rtl">واٹس ایپ پر آرڈر بھیجیں</span>
+                )}
+              </button>
+            )}
           </div>
 
           <div className="text-center space-y-0.5">
